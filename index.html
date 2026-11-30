@@ -43,7 +43,7 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
 #msg{margin:10px 0 0;color:var(--yellow);min-height:1.4em}
 
 /* ---------- Scène 16:9 ---------- */
-#show{position:fixed;inset:0;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:none}
+#show{position:fixed;inset:0;z-index:10;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:none}
 #stage{width:1280px;height:720px;position:relative;overflow:hidden;transform-origin:center center;flex:none}
 .scr{position:absolute;inset:0;opacity:0;transition:opacity .35s;pointer-events:none}
 .scr.on{opacity:1}
@@ -68,9 +68,13 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
 .label{border-radius:50%;background:var(--accent);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--ink)}
 .sticker{position:absolute}
 .abs{position:absolute}
-#ytwrap{position:absolute;left:72px;top:150px;width:420px;height:420px;z-index:6;opacity:0;transition:opacity .35s;pointer-events:none;transform:rotate(-4deg);background:#000;overflow:hidden}
-#ytwrap.on{opacity:1}
-#ytwrap iframe,#ytwrap>div{position:absolute;left:-200px;top:0;width:820px;height:420px;border:0}
+#ytwrap{position:fixed;right:16px;bottom:16px;width:240px;height:240px;z-index:5;pointer-events:none;background:#000;overflow:hidden;border-radius:8px}
+#ytwrap.on{z-index:30;border-radius:0}
+#ytwrap iframe,#ytwrap>div{position:absolute;top:0;height:100%;width:177.8%;left:-38.9%;border:0}
+#ytlabel{position:fixed;right:16px;bottom:262px;z-index:5;font-size:12px;color:#9C9483}
+#ctrl{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:40;display:flex;gap:8px;background:rgba(20,20,20,.85);padding:8px;border-radius:999px}
+#ctrl button{background:#F1E9D8;color:#141414;border:0;border-radius:999px;padding:10px 16px;font-weight:700;cursor:pointer;min-height:44px}
+#show.preview{cursor:default}
 .tile{height:150px;background:var(--cream);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:14px 0;box-shadow:0 6px 0 var(--ink);transition:transform .15s,background .15s}
 .tile.lit{background:var(--ink);color:var(--cream);transform:translateY(-14px)}
 .tile.done{opacity:.45}
@@ -83,7 +87,7 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
 <!-- =================== PRÉPARATION =================== -->
 <main id="setup">
   <h1>GAMEMUSIC <span>· LECTEUR BLINDTEST</span></h1>
-  <p class="lead">Vérifie les liens, ajuste si besoin la seconde de départ de chaque extrait, puis lance. Le blindtest s'enchaîne tout seul en plein écran : il n'y a plus qu'à l'enregistrer avec OBS. Touche <b>Échap</b> pour arrêter.</p>
+  <p class="lead">Vérifie les liens, puis règle le début de chaque extrait : « Depuis 0 » lance le morceau, « Marquer ici » enregistre le moment en cours (choisis un passage chanté, sans le titre). Ensuite, lance. Le blindtest s'enchaîne tout seul en plein écran : il n'y a plus qu'à l'enregistrer avec OBS. « Aperçu rapide » joue tout en accéléré, sans plein écran, pour vérifier. Pendant la lecture : <b>Espace</b> = pause, <b>→</b> = titre suivant, <b>Échap</b> = arrêter.</p>
 
   <div class="bar">
     <label>Titre de la vidéo<input id="cfgTitle" style="width:200px"></label>
@@ -96,6 +100,7 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
     <label style="flex-direction:row;align-items:center;gap:8px"><input id="cfgDing" type="checkbox" checked style="width:auto">« Ding » à la réponse</label>
     <span style="flex:1"></span>
     <button class="btn ghost" id="btnCheck">Vérifier les liens</button>
+    <button class="btn ghost" id="btnPreview">Aperçu rapide</button>
     <button class="btn go" id="btnGo">▶ Lancer en plein écran</button>
   </div>
   <p id="msg" role="status"></p>
@@ -134,11 +139,14 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
   </div>
 </main>
 
+<div id="ytwrap"><div id="yt"></div></div>
+<span id="ytlabel">Lecteur YouTube (aperçu)</span>
+
 <!-- =================== SCÈNE =================== -->
 <div id="show" class="hide" aria-live="off">
+ <div id="ctrl" class="hide"><button id="cPause">Pause</button><button id="cNext">Suivant</button><button id="cQuit">Quitter</button></div>
  <div id="stage">
 
-  <div id="ytwrap"><div id="yt"></div></div>
 
   <!-- Attente -->
   <section class="scr night" id="sWait" style="display:flex;align-items:center;justify-content:center">
@@ -294,43 +302,43 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
 const DEFAULT = {
   title: 'ANNÉES 50', color: '#FF4B1F', q: 10, a: 5, next: 'ANNÉES 60',
   tracks: [
-    ['normal','Rock Around the Clock','Bill Haley & His Comets',1954,'hzYBEJgKjv0',0],
+    ['normal','Rock Around the Clock','Bill Haley & His Comets',1954,'hzYBEJgKjv0',33],
     ['normal','Milord','Édith Piaf',1959,'GZR8QCmWmwM',30],
     ['normal','Heartbreak Hotel','Elvis Presley',1956,'e9BLw4W5KU8',20],
-    ['normal','Tutti Frutti','Little Richard',1955,'L32usj28t9o',0],
+    ['normal','Tutti Frutti','Little Richard',1955,'L32usj28t9o',14],
     ['normal','Bambino','Dalida',1956,'YM-xhNVfzkg',30],
     ['normal','Only You','The Platters',1955,'ydHlFjKegTU',8],
-    ['normal','Johnny B. Goode','Chuck Berry',1958,'uFeZ_x--aRg',0],
+    ['normal','Johnny B. Goode','Chuck Berry',1958,'uFeZ_x--aRg',17],
     ['normal','Ne me quitte pas','Jacques Brel',1959,'e0esAGxzP6Y',20],
-    ['normal','Great Balls of Fire','Jerry Lee Lewis',1957,'83fQJnI6EZY',0],
+    ['normal','Great Balls of Fire','Jerry Lee Lewis',1957,'83fQJnI6EZY',25],
     ['normal','La Bamba','Ritchie Valens',1958,'BycLmWI97Nc',0],
     ['normal','Le Poinçonneur des Lilas','Serge Gainsbourg',1958,'qdrQU20ATBE',20],
     ['normal','Diana','Paul Anka',1957,'pGDh3rVWuMQ',5],
     ['normal','Mexico','Luis Mariano',1951,'kFygIgqmmgE',40],
-    ['normal','Jailhouse Rock','Elvis Presley',1957,'PpsUOOfb-vE',0],
-    ['normal','Blue Suede Shoes','Carl Perkins',1956,'DZVZ9J6OvHg',0],
+    ['normal','Jailhouse Rock','Elvis Presley',1957,'PpsUOOfb-vE',5],
+    ['normal','Blue Suede Shoes','Carl Perkins',1956,'DZVZ9J6OvHg',18],
     ['normal','Salade de fruits','Bourvil',1959,'iX60t8QT8OI',10],
-    ['normal','Peggy Sue','Buddy Holly',1957,'1sWvwBYEzvE',0],
+    ['normal','Peggy Sue','Buddy Holly',1957,'1sWvwBYEzvE',45],
     ['normal','Volare (Nel blu dipinto di blu)','Domenico Modugno',1958,'g_znDHyG1I0',50],
     ['normal','Le Gorille','Georges Brassens',1952,'FqwlQHhYejI',10],
-    ['normal','Mr. Sandman','The Chordettes',1954,'xatZLVL99BM',0],
-    ['normal','Summertime Blues','Eddie Cochran',1958,'pA8Yy_brDEM',0],
+    ['normal','Mr. Sandman','The Chordettes',1954,'xatZLVL99BM',8],
+    ['normal','Summertime Blues','Eddie Cochran',1958,'pA8Yy_brDEM',3],
     ['normal','Sous le ciel de Paris','Juliette Gréco',1951,'Y0oSnMYK3t4',15],
     ['normal','Mack the Knife','Bobby Darin',1959,'ygVgxGSQIsw',10],
     ['normal','Que Sera, Sera','Doris Day',1956,'r1C69fzfGBM',35],
     ['normal','Les Grands Boulevards','Yves Montand',1951,'Hy6aJVHGzLs',20],
-    ['normal','Bye Bye Love','The Everly Brothers',1957,'8mMGkopA58c',0],
+    ['normal','Bye Bye Love','The Everly Brothers',1957,'8mMGkopA58c',30],
     ['normal','Le Déserteur','Boris Vian',1954,'CQkHOoJPi8M',10],
     ['normal','Tequila','The Champs',1958,'_JG6TIAxSIw',20],
     ['normal','Sur ma vie','Charles Aznavour',1956,'m0bkT1RBlVI',20],
-    ['normal',"What'd I Say",'Ray Charles',1959,'6uTDa3771HM',0],
+    ['normal',"What'd I Say",'Ray Charles',1959,'6uTDa3771HM',45],
     ['accelere','Love Me Tender','Elvis Presley',1956,'v5SkY9WHekg',10],
     ['envers','Lollipop','The Chordettes',1958,'_kXKUSAbvuM',5],
     ['puzzle',"That's Amore",'Dean Martin',1953,'yHEojamzcTE',20]
   ]
 };
 const TYPES = { normal:'Titre', accelere:'Bonus accéléré', envers:"Bonus à l'envers", puzzle:'Bonus 10 × 1 s' };
-const KEY = 'gamemusic-lecteur-v1';
+const KEY = 'gamemusic-lecteur-v2';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => Array.from(document.querySelectorAll(s));
@@ -374,7 +382,15 @@ function renderRows() {
       () => inputCell(tr, 'y', 'num'),
       () => inputCell(tr, 'v', 'text'),
       () => inputCell(tr, 's', 'num'),
-      () => { const td = document.createElement('td'); const b = document.createElement('button'); b.className = 'mini'; b.textContent = '▶ 10 s'; b.addEventListener('click', () => preview(i)); td.appendChild(b); return td; },
+      () => {
+        const td = document.createElement('td'); td.style.whiteSpace = 'nowrap';
+        const mk = (txt, title, fn) => { const b = document.createElement('button'); b.className = 'mini'; b.textContent = txt; b.title = title; b.style.marginRight = '4px'; b.addEventListener('click', fn); td.appendChild(b); };
+        mk('▶ Extrait', "Écouter l'extrait de 10 s", () => preview(i, false));
+        mk('▶ Depuis 0', 'Écouter le morceau depuis le début pour trouver le bon moment', () => preview(i, true));
+        mk('Marquer ici', "Le début de l'extrait devient le moment en cours d'écoute", () => markHere(i));
+        mk('■', 'Arrêter', () => { previewToken++; stopYT(); });
+        return td;
+      },
       () => { const td = document.createElement('td'); td.className = 'st'; td.id = 'st' + i; paintStatus(td, status[i]); return td; }
     ];
     cells.forEach((c) => row.appendChild(c()));
@@ -438,7 +454,7 @@ let player = null, ytReady = false, lastState = -1, lastError = null;
 const stateWaiters = [];
 window.onYouTubeIframeAPIReady = () => {
   player = new YT.Player('yt', {
-    width: 820, height: 420,
+    width: '100%', height: '100%',
     playerVars: { controls: 0, disablekb: 1, modestbranding: 1, rel: 0, playsinline: 1, iv_load_policy: 3, fs: 0 },
     events: {
       onReady: () => { ytReady = true; say('Lecteur YouTube prêt.'); },
@@ -473,12 +489,26 @@ async function playYT(id, start, rate) {
 }
 function stopYT() { try { player && player.pauseVideo(); player && player.setPlaybackRate(1); } catch (e) {} }
 
-async function preview(i) {
+let previewIdx = -1, previewToken = 0;
+async function preview(i, full) {
   const tr = S.tracks[i];
   if (!ytId(tr.v)) { setStatus(i, 'lien manquant'); return; }
+  const tok = ++previewToken;
+  previewIdx = i;
   setStatus(i, 'wait');
-  try { await playYT(ytId(tr.v), tr.s || 0, tr.type === 'accelere' ? 2 : 1); setStatus(i, 'ok'); await sleep(10000); stopYT(); }
-  catch (e) { setStatus(i, e.message); stopYT(); }
+  try {
+    await playYT(ytId(tr.v), full ? 0 : (tr.s || 0), !full && tr.type === 'accelere' ? 2 : 1);
+    setStatus(i, 'ok');
+    if (full) { say('Lecture de « ' + tr.t + ' » depuis le début. Clique « Marquer ici » au bon moment.'); return; }
+    await sleep(10000);
+    if (tok === previewToken) stopYT();
+  } catch (e) { setStatus(i, e.message); stopYT(); }
+}
+function markHere(i) {
+  if (previewIdx !== i || !player || lastState !== 1) { say("Lance d'abord « Depuis 0 » sur cette ligne, puis clique « Marquer ici » pendant l'écoute."); return; }
+  const t = Math.max(0, Math.floor(player.getCurrentTime()));
+  S.tracks[i].s = t; save(); renderRows();
+  say('Début de « ' + S.tracks[i].t + ' » réglé à ' + Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0') + ' (' + t + ' s).');
 }
 $('#btnCheck').addEventListener('click', async () => {
   if (!ytReady) { say('YouTube pas encore prêt, réessaie dans quelques secondes.'); return; }
@@ -551,12 +581,20 @@ function ding() {
 // ------------------------------------------------------------------
 // Scène
 // ------------------------------------------------------------------
+let K = 1;
 function fit() {
-  const k = Math.min(innerWidth / 1280, innerHeight / 720);
-  $('#stage').style.transform = 'scale(' + k + ')';
+  K = Math.min(innerWidth / 1280, innerHeight / 720);
+  $('#stage').style.transform = 'scale(' + K + ')';
+  placeClip();
+}
+function placeClip() {
+  const w = $('#ytwrap');
+  if (!w.classList.contains('on')) { w.removeAttribute('style'); return; }
+  const r = $('#stage').getBoundingClientRect();
+  w.style.cssText = 'left:' + (r.left + 72 * K) + 'px;top:' + (r.top + 150 * K) + 'px;width:' + (420 * K) + 'px;height:' + (420 * K) + 'px;right:auto;bottom:auto;transform:rotate(-4deg)';
 }
 addEventListener('resize', fit);
-function show(id) { $$('.scr').forEach((s) => s.classList.toggle('on', s.id === id)); $('#ytwrap').classList.toggle('on', id === 'sA' && clipVisible); }
+function show(id) { $$('.scr').forEach((s) => s.classList.toggle('on', s.id === id)); $('#ytwrap').classList.toggle('on', id === 'sA' && clipVisible); placeClip(); }
 let clipVisible = false;
 
 // égaliseur
@@ -634,9 +672,23 @@ function fillDots(total, idx) {
   box.style.gap = many ? '4px' : '7px';
 }
 
-let running = false, abortFlag = false;
-const guard = () => { if (abortFlag) throw new Error('__stop'); };
-async function wait(ms) { const t0 = Date.now(); while (Date.now() - t0 < ms) { guard(); await sleep(Math.min(100, ms - (Date.now() - t0))); } }
+let running = false, abortFlag = false, skipFlag = false, paused = false, T = {}, failures = [];
+const guard = () => { if (abortFlag) throw new Error('__stop'); if (skipFlag) { skipFlag = false; throw new Error('__skip'); } };
+async function wait(ms) {
+  let left = ms;
+  while (left > 0) {
+    guard();
+    const t = Math.min(100, left);
+    await sleep(t);
+    if (!paused) left -= t;
+  }
+  guard();
+}
+function setPause(on) {
+  paused = on;
+  $('#cPause').textContent = on ? 'Reprendre' : 'Pause';
+  try { if (on) player.pauseVideo(); else if (lastState === 2) player.playVideo(); } catch (e) {}
+}
 
 async function countdown(sec, onTick) {
   for (let k = sec; k > 0; k--) { $('#qCount').textContent = pad(k); if (onTick) onTick(k); await wait(1000); }
@@ -662,7 +714,7 @@ async function playTrack(tr, label, number, total, bonusIdx, bonusTotal) {
     $('#bVinyl').className = 'vinyl grooves ' + info[3];
     $('#bLines').classList.toggle('hide', tr.type !== 'accelere');
     show('sBonus');
-    await wait(5000);
+    await wait(T.bonus);
   }
   // question
   $('#qTrack').textContent = isB ? 'BONUS ' + bonusIdx + ' / ' + bonusTotal : 'TRACK ' + pad(number) + ' / ' + pad(total);
@@ -674,7 +726,7 @@ async function playTrack(tr, label, number, total, bonusIdx, bonusTotal) {
   $('#qCassette').classList.toggle('hide', puzzle);
   $('#qTiles').classList.toggle('hide', !puzzle);
   $$('#qTiles .tile').forEach((t) => t.classList.remove('lit', 'done'));
-  $('#qCount').textContent = pad(puzzle ? 10 : S.q);
+  $('#qCount').textContent = pad(puzzle ? 10 : T.q);
   setReels(null);
   show('sQ');
 
@@ -703,19 +755,21 @@ async function playTrack(tr, label, number, total, bonusIdx, bonusTotal) {
       await wait(2000);
     } else if (useBuffer) {
       setReels('spinback');
-      playBuffer(revBuf, Math.min(start, Math.max(0, revBuf.duration - S.q)), S.q, true);
-      await countdown(S.q);
+      playBuffer(revBuf, Math.min(start, Math.max(0, revBuf.duration - T.q)), T.q, true);
+      await countdown(T.q);
       stopBuffer();
     } else {
       await playYT(id, start, tr.type === 'accelere' ? 2 : 1);
       setReels(tr.type === 'accelere' ? 'spinfast' : tr.type === 'envers' ? 'spinback' : 'spin');
-      await countdown(S.q);
+      await countdown(T.q);
     }
   } catch (e) {
-    if (e.message === '__stop') throw e;
+    if (e.message === '__stop' || e.message === '__skip') throw e;
     ok = false;
-    console.warn('Titre ignoré :', tr.t, e.message);
-    await countdown(Math.min(3, S.q));
+    failures.push(tr.t + ' (' + e.message + ')');
+    console.warn('Extrait indisponible :', tr.t, e.message);
+    $('#qAsk').textContent = 'extrait indisponible';
+    await countdown(T.q);
   }
   guard();
 
@@ -731,20 +785,25 @@ async function playTrack(tr, label, number, total, bonusIdx, bonusTotal) {
   clipVisible = ok && !useBuffer;
   ding();
   if (ok) {
-    if (useBuffer) { playBuffer(revBuf, Math.min(start, Math.max(0, revBuf.duration - S.a)), S.a, false); }
+    if (useBuffer) { playBuffer(revBuf, Math.min(start, Math.max(0, revBuf.duration - T.a)), T.a, false); }
     else if (tr.type !== 'normal') { player.setPlaybackRate(1); player.seekTo(start, true); player.playVideo(); }
   }
   if (useBuffer) $('#aSleeve').textContent = "à l'envers !";
   show('sA');
-  await wait(S.a * 1000);
+  await wait(T.a * 1000);
   stopYT(); stopBuffer();
-  clipVisible = false; $('#ytwrap').classList.remove('on');
+  clipVisible = false; $('#ytwrap').classList.remove('on'); placeClip();
 }
 
-async function run() {
+async function run(preview) {
   if (running) return;
   if (!ytReady) { say('YouTube pas encore prêt, réessaie dans quelques secondes.'); return; }
-  running = true; abortFlag = false;
+  running = true; abortFlag = false; skipFlag = false; failures = [];
+  T = preview ? { intro: 2000, rules: 3000, bonus: 2000, end: 4000, q: 3, a: 2, count: 1 }
+              : { intro: 6000, rules: 12000, bonus: 5000, end: 15000, q: S.q, a: S.a, count: 3 };
+  $('#show').classList.toggle('preview', !!preview);
+  $('#ctrl').classList.toggle('hide', !preview);
+  setPause(false);
   actx = actx || new AudioContext();
   try { await actx.resume(); } catch (e) {}
   const normals = S.tracks.filter((t) => t.type === 'normal');
@@ -753,24 +812,24 @@ async function run() {
   $('#setup').classList.add('hide');
   $('#show').classList.remove('hide');
   fit();
-  try { await document.documentElement.requestFullscreen(); } catch (e) {}
+  if (!preview) { try { await document.documentElement.requestFullscreen(); } catch (e) {} }
   fit();
   try {
     show('sWait');
-    for (let k = 3; k > 0; k--) { $('#waitNum').textContent = k; await wait(1000); }
+    for (let k = T.count; k > 0; k--) { $('#waitNum').textContent = k; await wait(1000); }
     const from = Math.max(1, parseInt($('#cfgFrom').value) || 1);
     if ($('#cfgIntro').checked && from === 1) {
-      show('sIntro'); await wait(6000);
-      show('sRules'); await wait(12000);
+      try { show('sIntro'); await wait(T.intro); show('sRules'); await wait(T.rules); } catch (e) { if (e.message !== '__skip') throw e; }
     }
+    const step = async (fn) => { try { await fn(); } catch (e) { if (e.message !== '__skip') throw e; stopYT(); stopBuffer(); clipVisible = false; $('#ytwrap').classList.remove('on'); placeClip(); } };
     for (let i = from - 1; i < normals.length; i++) {
-      await playTrack(normals[i], 'normal', i + 1, normals.length);
+      await step(() => playTrack(normals[i], 'normal', i + 1, normals.length));
     }
     for (let b = 0; b < bonus.length; b++) {
-      await playTrack(bonus[b], 'bonus', 0, normals.length, b + 1, bonus.length);
+      await step(() => playTrack(bonus[b], 'bonus', 0, normals.length, b + 1, bonus.length));
     }
     show('sEnd');
-    await wait(15000);
+    await step(() => wait(T.end));
   } catch (e) {
     if (e.message !== '__stop') console.error(e);
   }
@@ -779,10 +838,20 @@ async function run() {
   $('#show').classList.add('hide');
   $('#setup').classList.remove('hide');
   running = false;
-  say(abortFlag ? 'Arrêté.' : 'Terminé ! Tu peux arrêter l’enregistrement OBS.');
+  const fails = failures.length ? ' Extraits qui n’ont pas marché : ' + failures.join(', ') + '. Remplace ces liens et relance.' : '';
+  say((abortFlag ? 'Arrêté.' : preview ? 'Aperçu terminé.' : 'Terminé ! Tu peux arrêter l’enregistrement OBS.') + fails);
 }
-$('#btnGo').addEventListener('click', run);
-addEventListener('keydown', (e) => { if (e.key === 'Escape' && running) abortFlag = true; });
+$('#btnGo').addEventListener('click', () => run(false));
+$('#btnPreview').addEventListener('click', () => run(true));
+$('#cPause').addEventListener('click', () => setPause(!paused));
+$('#cNext').addEventListener('click', () => { skipFlag = true; });
+$('#cQuit').addEventListener('click', () => { abortFlag = true; });
+addEventListener('keydown', (e) => {
+  if (!running) return;
+  if (e.key === 'Escape') abortFlag = true;
+  else if (e.key === 'ArrowRight') { e.preventDefault(); skipFlag = true; }
+  else if (e.key === ' ') { e.preventDefault(); setPause(!paused); }
+});
 // Échap en plein écran : le navigateur quitte le plein écran sans envoyer la touche
 let wasFS = false;
 document.addEventListener('fullscreenchange', () => {
