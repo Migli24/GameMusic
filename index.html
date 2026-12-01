@@ -44,7 +44,16 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
 
 /* ---------- Scène 16:9 ---------- */
 #show{position:fixed;inset:0;z-index:10;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:none}
-#stage{width:1280px;height:720px;position:relative;overflow:hidden;transform-origin:center center;flex:none}
+#frame{width:1280px;height:720px;position:relative;flex:none;transform-origin:center center;display:flex;flex-direction:column}
+#slot{width:1280px;height:720px;position:relative;overflow:hidden;flex:none}
+#stage{width:1280px;height:720px;position:relative;overflow:hidden;transform-origin:0 0;flex:none}
+.fband{display:none}
+#show.short #frame{width:720px;height:1280px}
+#show.short #slot{width:720px;height:405px}
+#show.short #stage{transform:scale(.5625)}
+#show.short .fband{display:flex;flex-direction:column;position:relative;overflow:hidden}
+#fTop{height:430px;background:var(--cream);color:var(--ink);padding:56px 44px 0;gap:6px}
+#fBot{flex:1;background:var(--dark);color:var(--cream);padding:40px 44px;gap:22px;align-items:flex-start}
 .scr{position:absolute;inset:0;opacity:0;transition:opacity .35s;pointer-events:none}
 .scr.on{opacity:1}
 .paper{background:var(--cream);color:var(--ink)}
@@ -97,6 +106,9 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
     <label>Réponse (s)<input id="cfgA" type="number" min="2" max="20"></label>
     <label>Couleur<input id="cfgColor" type="color"></label>
     <label>Commencer au titre n°<input id="cfgFrom" type="number" min="1" value="1"></label>
+    <label style="flex-direction:row;align-items:center;gap:8px"><input id="cfgShort" type="checkbox" style="width:auto">Format Short (vertical)</label>
+    <label>Titres dans le Short<input id="cfgShortN" type="number" min="2" max="6" value="4"></label>
+    <label>ou n° précis (ex. 9,7,5,18)<input id="cfgShortList" placeholder="vide = à la suite" style="width:170px"></label>
     <label style="flex-direction:row;align-items:center;gap:8px"><input id="cfgIntro" type="checkbox" checked style="width:auto">Intro + règles</label>
     <label style="flex-direction:row;align-items:center;gap:8px"><input id="cfgDing" type="checkbox" checked style="width:auto">« Ding » à la réponse</label>
     <label>À la réponse, montrer<select id="cfgReveal" style="background:#141414;border:1px solid #444;color:var(--cream);border-radius:8px;padding:8px 10px"><option value="cover">la pochette</option><option value="clip">le clip YouTube</option></select></label>
@@ -121,7 +133,7 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
     <input type="file" id="revFile" accept="audio/*"> <span id="revState" class="st wait">Aucun fichier : le titre sera joué à l'endroit.</span>
   </div>
 
-  <h2>Changer de playlist (autres décennies)</h2>
+  <h2>Changer de playlist</h2>
   <div class="help">
     Une ligne par titre : <b>type | titre | artiste | année | lien YouTube | début en secondes</b>.<br>
     Types : <b>normal</b>, <b>accelere</b>, <b>envers</b>, <b>puzzle</b>. Les bonus se mettent à la fin.
@@ -129,7 +141,7 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
       <button class="btn" id="btnImport">Remplacer la playlist par ce texte</button>
       <button class="btn ghost" id="btnExport">Afficher la playlist actuelle</button>
-      <button class="btn ghost" id="btnReset">Revenir à la playlist années 50</button>
+      <button class="btn ghost" id="btnReset">Revenir à la playlist Rap FR 2020-2026</button>
     </div>
   </div>
 
@@ -140,6 +152,13 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
     3. Lance d'abord <b>Démarrer l'enregistrement</b> dans OBS, puis clique « Lancer en plein écran » ici : la vidéo démarre tout de suite sur l'intro.<br>
     4. À la fin (écran « Résultats »), arrête l'enregistrement. Coupe le début et la fin dans CapCut si besoin.
   </div>
+  <h2>Enregistrer un Short</h2>
+  <div class="help">
+    1. Coche <b>Format Short</b>, choisis le nombre de titres (4 conseillé) et le titre de départ avec « Commencer au titre n° ». Le Short doit rester <b>sous 1 minute</b> : au-delà, YouTube le bloque s'il reçoit une réclamation pour la musique.<br>
+    2. Dans OBS, crée une <b>Collection de scènes</b> « Shorts » : Réglages › Vidéo, résolution de base et de sortie <b>1080×1920</b>.<br>
+    3. Ajoute la capture de la fenêtre, puis <b>Alt + glisser</b> les bords pour ne garder que la bande verticale, et clic droit › Transformer › <b>Ajuster à l'écran</b>.<br>
+    4. Démarre l'enregistrement, lance, arrête à la fin. Publie avec #Shorts et le lien de la vidéo complète en « vidéo associée ».
+  </div>
 </main>
 
 <div id="ytwrap"><div class="ytp act" id="ytp0"><div id="yt0"></div></div><div class="ytp" id="ytp1"><div id="yt1"></div></div></div>
@@ -148,6 +167,14 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
 <!-- =================== SCÈNE =================== -->
 <div id="show" class="hide" aria-live="off">
  <div id="ctrl" class="hide"><button id="cPause">Pause</button><button id="cNext">Suivant</button><button id="cQuit">Quitter</button></div>
+ <div id="frame">
+ <div class="fband" id="fTop">
+   <span style="font-size:22px;font-weight:700;letter-spacing:6px">GAMEMUSIC · BLINDTEST</span>
+   <span class="anton" style="font-size:118px;line-height:.92">TROUVE CES <span style="color:var(--accent)" id="fN">4</span> SONS</span>
+   <span class="anton" style="font-size:64px;line-height:1;background:var(--ink);color:var(--cream);padding:6px 18px;align-self:flex-start;transform:rotate(-2deg)" id="fTitle">RAP FR 2020-2026</span>
+   <span class="marker" style="position:absolute;right:40px;bottom:26px;font-size:34px;color:var(--accent);transform:rotate(-6deg)">en moins d'1 minute !</span>
+ </div>
+ <div id="slot">
  <div id="stage">
 
 
@@ -158,7 +185,7 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
     <div class="abs" style="right:-200px;top:60px;width:640px;height:640px">
       <div class="vinyl grooves spin" style="width:640px;height:640px;box-shadow:0 30px 60px rgba(0,0,0,.35)">
         <div class="label" style="width:220px;height:220px">
-          <span class="anton" style="font-size:52px;line-height:1" data-decade>50</span>
+          <span class="anton" style="font-size:52px;line-height:1" data-decade>RAP</span>
           <div style="width:18px;height:18px;border-radius:50%;background:var(--cream)"></div>
           <span style="font-size:13px;font-weight:700;letter-spacing:3px">GAMEMUSIC</span>
         </div>
@@ -167,7 +194,7 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
     <div class="abs" style="left:64px;top:56px;display:flex;flex-direction:column;gap:4px">
       <span style="font-size:18px;font-weight:700;letter-spacing:4px">GAMEMUSIC PRÉSENTE · FACE A</span>
       <div class="anton" style="font-size:210px;line-height:.86;letter-spacing:-2px;margin-top:14px">BLIND<br>TEST</div>
-      <div class="anton" style="align-self:flex-start;margin-top:20px;background:var(--ink);color:var(--accent);font-size:92px;line-height:1;padding:8px 26px 14px;transform:rotate(-2.5deg)" data-title>ANNÉES 50</div>
+      <div class="anton" style="align-self:flex-start;margin-top:20px;background:var(--ink);color:var(--accent);font-size:92px;line-height:1;padding:8px 26px 14px;transform:rotate(-2.5deg)" data-title>RAP FR 2020-2026</div>
     </div>
     <div class="sticker" style="left:600px;top:64px;width:170px;height:170px;border-radius:50%;background:var(--yellow);display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(12deg);box-shadow:0 6px 0 var(--ink)">
       <span class="anton" style="font-size:64px;line-height:.9" data-count>30</span>
@@ -177,7 +204,7 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
       <span class="marker" style="font-size:34px;color:var(--accent)">monte le son !</span>
     </div>
     <div class="abs" style="left:64px;right:64px;bottom:36px;border-top:3px solid var(--ink);padding-top:14px;display:flex;gap:28px;font-size:18px;font-weight:700;letter-spacing:2px">
-      <span><span data-q>10</span> SEC / EXTRAIT</span><span>FR + INTERNATIONAL</span><span>NOTE TON SCORE</span>
+      <span><span data-q>10</span> SEC / EXTRAIT</span><span data-scope>100 % RAP FR</span><span>NOTE TON SCORE</span>
     </div>
   </section>
 
@@ -226,13 +253,13 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
     <div style="position:relative;display:flex;justify-content:space-between;align-items:center">
       <span style="font-size:20px;font-weight:700;letter-spacing:4px" id="qTrack">TRACK 07 / 30</span>
       <div style="display:flex;gap:7px;align-items:center" id="qDots"></div>
-      <span style="font-size:20px;font-weight:700;letter-spacing:4px;color:var(--grey)" id="qHead">BLINDTEST 50</span>
+      <span style="font-size:20px;font-weight:700;letter-spacing:4px;color:var(--grey)" id="qHead">BLINDTEST RAP FR 2020-2026</span>
     </div>
     <div style="position:relative;display:flex;align-items:center;justify-content:space-between;margin-top:44px">
       <div id="qCassette" style="width:540px;height:340px;background:#E9E1CF;border-radius:18px;padding:22px;transform:rotate(-4deg);box-shadow:0 24px 50px rgba(0,0,0,.5);position:relative">
         <div style="height:240px;background:var(--accent);border-radius:10px;padding:14px 20px;display:flex;flex-direction:column;gap:14px">
           <div style="display:flex;justify-content:space-between;color:var(--ink);font-weight:700;font-size:15px;letter-spacing:2px"><span id="qSide">SIDE A</span><span>C-60</span></div>
-          <span class="marker" style="font-size:38px;color:var(--ink);line-height:1" id="qMix">mixtape 50's</span>
+          <span class="marker" style="font-size:38px;color:var(--ink);line-height:1" id="qMix">mixtape rap fr 2020-2026</span>
           <div style="flex-grow:1;background:#1A1A1A;border-radius:60px;display:flex;align-items:center;justify-content:space-around">
             <div class="reel qreel" style="width:92px;height:92px;border-radius:50%;border:6px solid #EDE6D6"></div>
             <div style="width:120px;height:46px;background:#4A3426;border-radius:6px"></div>
@@ -285,60 +312,70 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
     </div>
     <div style="display:flex;gap:32px;margin-top:44px" id="eTickets"></div>
     <div class="abs" style="left:56px;right:56px;bottom:44px;display:flex;align-items:center;justify-content:space-between">
-      <div style="background:var(--yellow);color:var(--ink);padding:16px 26px;transform:rotate(-3deg);display:flex;flex-direction:column;gap:2px;box-shadow:0 6px 0 #000"><span style="font-size:15px;font-weight:700;letter-spacing:3px">PROCHAINE FACE</span><span class="anton" style="font-size:44px;line-height:1" id="eNext">ANNÉES 60</span></div>
+      <div style="background:var(--yellow);color:var(--ink);padding:16px 26px;transform:rotate(-3deg);display:flex;flex-direction:column;gap:2px;box-shadow:0 6px 0 #000"><span style="font-size:15px;font-weight:700;letter-spacing:3px">PROCHAINE FACE</span><span class="anton" style="font-size:44px;line-height:1" id="eNext">RAP FR 2015-2020</span></div>
       <span class="marker" style="font-size:30px;color:#D8CFBA">ton score en commentaire</span>
       <div style="display:flex;align-items:center;gap:14px;background:var(--cream);color:var(--ink);padding:18px 30px;border-radius:999px;font-size:22px;font-weight:700;letter-spacing:2px"><span style="width:22px;height:22px;border-radius:50%;background:#E3241B" class="pulse"></span>REC · S'ABONNER</div>
     </div>
   </section>
 
  </div>
+ </div>
+ <div class="fband" id="fBot">
+   <span class="anton" style="font-size:62px;line-height:1">1 PT LE TITRE<br>+ 1 PT L'ARTISTE</span>
+   <span class="marker" style="font-size:40px;color:var(--accent);transform:rotate(-3deg)">ton score en commentaire 👇</span>
+   <div style="margin-top:auto;display:flex;flex-direction:column;gap:14px;width:100%">
+     <div style="background:var(--yellow);color:var(--ink);padding:14px 22px;transform:rotate(-2deg);align-self:flex-start;box-shadow:0 6px 0 #000"><span style="font-size:16px;font-weight:700;letter-spacing:3px;display:block">LA VIDÉO COMPLÈTE</span><span class="anton" style="font-size:46px;line-height:1" id="fFull">30 TITRES SUR LA CHAÎNE</span></div>
+     <div style="display:flex;align-items:center;gap:14px;background:var(--cream);color:var(--ink);padding:16px 28px;border-radius:999px;font-size:24px;font-weight:700;letter-spacing:2px;align-self:flex-start"><span style="width:22px;height:22px;border-radius:50%;background:#E3241B" class="pulse"></span>REC · S'ABONNER</div>
+   </div>
+ </div>
+ </div>
 </div>
 
 <script>
 {
 // ------------------------------------------------------------------
-// Playlist par défaut : blindtest années 50 (liens trouvés sur YouTube)
+// Playlist par défaut : blindtest Rap FR 2020-2026 (liens trouvés sur YouTube)
 // ------------------------------------------------------------------
 const DEFAULT = {
-  title: 'ANNÉES 50', color: '#FF4B1F', q: 10, a: 5, next: 'ANNÉES 60',
+  title: 'RAP FR 2020-2026', color: '#FF4B1F', q: 10, a: 5, next: 'RAP FR 2015-2020',
   tracks: [
-    ['normal','Rock Around the Clock','Bill Haley & His Comets',1954,'hzYBEJgKjv0',33],
-    ['normal','Milord','Édith Piaf',1959,'GZR8QCmWmwM',30],
-    ['normal','Heartbreak Hotel','Elvis Presley',1956,'e9BLw4W5KU8',20],
-    ['normal','Tutti Frutti','Little Richard',1955,'L32usj28t9o',14],
-    ['normal','Bambino','Dalida',1956,'YM-xhNVfzkg',30],
-    ['normal','Only You','The Platters',1955,'ydHlFjKegTU',8],
-    ['normal','Johnny B. Goode','Chuck Berry',1958,'uFeZ_x--aRg',17],
-    ['normal','Ne me quitte pas','Jacques Brel',1959,'e0esAGxzP6Y',20],
-    ['normal','Great Balls of Fire','Jerry Lee Lewis',1957,'83fQJnI6EZY',25],
-    ['normal','La Bamba','Ritchie Valens',1958,'BycLmWI97Nc',0],
-    ['normal','Le Poinçonneur des Lilas','Serge Gainsbourg',1958,'qdrQU20ATBE',20],
-    ['normal','Diana','Paul Anka',1957,'pGDh3rVWuMQ',5],
-    ['normal','Mexico','Luis Mariano',1951,'kFygIgqmmgE',40],
-    ['normal','Jailhouse Rock','Elvis Presley',1957,'PpsUOOfb-vE',5],
-    ['normal','Blue Suede Shoes','Carl Perkins',1956,'DZVZ9J6OvHg',18],
-    ['normal','Salade de fruits','Bourvil',1959,'iX60t8QT8OI',10],
-    ['normal','Peggy Sue','Buddy Holly',1957,'1sWvwBYEzvE',45],
-    ['normal','Volare (Nel blu dipinto di blu)','Domenico Modugno',1958,'g_znDHyG1I0',50],
-    ['normal','Le Gorille','Georges Brassens',1952,'FqwlQHhYejI',10],
-    ['normal','Mr. Sandman','The Chordettes',1954,'xatZLVL99BM',8],
-    ['normal','Summertime Blues','Eddie Cochran',1958,'pA8Yy_brDEM',3],
-    ['normal','Sous le ciel de Paris','Juliette Gréco',1951,'Y0oSnMYK3t4',15],
-    ['normal','Mack the Knife','Bobby Darin',1959,'ygVgxGSQIsw',10],
-    ['normal','Que Sera, Sera','Doris Day',1956,'r1C69fzfGBM',35],
-    ['normal','Les Grands Boulevards','Yves Montand',1951,'Hy6aJVHGzLs',20],
-    ['normal','Bye Bye Love','The Everly Brothers',1957,'8mMGkopA58c',30],
-    ['normal','Le Déserteur','Boris Vian',1954,'CQkHOoJPi8M',10],
-    ['normal','Tequila','The Champs',1958,'_JG6TIAxSIw',20],
-    ['normal','Sur ma vie','Charles Aznavour',1956,'m0bkT1RBlVI',20],
-    ['normal',"What'd I Say",'Ray Charles',1959,'6uTDa3771HM',45],
-    ['accelere','Love Me Tender','Elvis Presley',1956,'v5SkY9WHekg',10],
-    ['envers','Lollipop','The Chordettes',1958,'_kXKUSAbvuM',5],
-    ['puzzle',"That's Amore",'Dean Martin',1953,'yHEojamzcTE',20]
+    ['normal','Jefe','Ninho',2021,'pxjsZK_fkO4',70],
+    ['normal','Pilé','Mauvais Djo',2025,'eHPo3Z-dJLE',75],
+    ['normal','Bolide allemand','SDM',2022,'_ekNixoAiAM',80],
+    ['normal','Djomb','Bosh',2020,'zquFZaHw2TQ',60],
+    ['normal','Notre Dame','Gazo & Tiakola',2023,'cYlt32aSeXA',85],
+    ['normal','KYKY2BONDY','Hamza',2025,'WJXj4_YYB6s',65],
+    ['normal','La Kiffance','Naps',2021,'3r9vJI5OiV8',8],
+    ['normal','Position','Franglish',2024,'k04W3c7el0Q',70],
+    ['normal','Bande organisée','13\'Organisé (Jul, SCH, Naps…)',2020,'_E5WhhXCrWo',95],
+    ['normal','Saiyan','Heuss L\'Enfoiré ft. Gazo',2023,'Wt2fuNtgYDM',75],
+    ['normal','Pocahontas','PLK',2026,'7Kouia1rYzg',90],
+    ['normal','Petrouchka','Soso Maness ft. PLK',2021,'n3UBSa7-H0U',75],
+    ['normal','Cartier Santos','SDM',2024,'4lRWIQzuge8',45],
+    ['normal','Ruinart','R2',2025,'e2d9v6dbLHo',15],
+    ['normal','DIE','Gazo',2022,'6SasSMzZeao',70],
+    ['normal','Macaroni','Leto ft. Ninho',2020,'Hpoo6R1JyKQ',80],
+    ['normal','Laboratoire','Werenoi',2023,'sJEd8VSu50c',70],
+    ['normal','Ninao','GIMS',2025,'VT2qF97pQNw',60],
+    ['normal','Tout va bien','Alonzo ft. Ninho & Naps',2021,'yagjiCZRtLY',90],
+    ['normal','Alpha','Damso & Kalash',2024,'wMCJladUYGQ',65],
+    ['normal','Maladie','Mauvais Djo',2026,'6yxRvLRKEPw',20],
+    ['normal','Meuda','Tiakola',2022,'_qu6Y6W9j2k',75],
+    ['normal','C\'est carré le S','Naps ft. Gazo & Ninho',2023,'_La5RaE5GF4',85],
+    ['normal','Sale état','RK & Ninho',2025,'ukEQApcWuhU',80],
+    ['normal','L\'odeur de l\'essence','Orelsan',2021,'zFknl7OAV0c',120],
+    ['normal','Nanani Nanana','Gazo',2024,'XVNuLd3owis',60],
+    ['normal','Pélican','L2B',2025,'1943hnaZoYg',50],
+    ['normal','Adriano','Niska',2025,'XyYkPM2THAg',15],
+    ['normal','Air Force Blanche','GIMS & Jul',2025,'mvdF42vbb-E',28],
+    ['normal','Fille à papa','Vacra ft. La Rvfleuze',2026,'qNi9vyiYdxk',70],
+    ['accelere','Ciel','GIMS',2024,'KG6ft_YDp5k',20],
+    ['envers','Petit génie','Jungeli ft. Imen Es, Alonzo, Abou Debeing & Lossa',2023,'iANdoKq5ty4',30],
+    ['puzzle','VVS','Ninho',2021,'4KFIweKJFkg',0]
   ]
 };
 const TYPES = { normal:'Titre', accelere:'Bonus accéléré', envers:"Bonus à l'envers", puzzle:'Bonus 10 × 1 s' };
-const KEY = 'gamemusic-lecteur-v2';
+const KEY = 'gamemusic-lecteur-v3';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => Array.from(document.querySelectorAll(s));
@@ -669,10 +706,16 @@ function ding() {
 // ------------------------------------------------------------------
 // Scène
 // ------------------------------------------------------------------
-let K = 1;
+let K = 1, SHORT = false;
 function fit() {
-  K = Math.min(innerWidth / 1280, innerHeight / 720);
-  $('#stage').style.transform = 'scale(' + K + ')';
+  if (SHORT) {
+    const kf = Math.min(innerWidth / 720, innerHeight / 1280);
+    $('#frame').style.transform = 'scale(' + kf + ')';
+    K = kf * 0.5625;
+  } else {
+    K = Math.min(innerWidth / 1280, innerHeight / 720);
+    $('#frame').style.transform = 'scale(' + K + ')';
+  }
   placeClip();
 }
 function placeClip() {
@@ -720,9 +763,10 @@ function setText(sel, txt) { $$(sel).forEach((e) => { e.textContent = txt; }); }
 function prepareStatic(normals, bonus) {
   const base = normals.length * 2, max = base + bonus.length * 4;
   setText('[data-title]', S.title);
-  setText('[data-decade]', (S.title.match(/\d+/) || ['♪'])[0]);
+  setText('[data-decade]', /RAP/i.test(S.title) ? 'RAP' : (S.title.match(/\d+/) || ['♪'])[0]);
   setText('[data-count]', normals.length);
-  setText('[data-q]', S.q);
+  setText('[data-q]', T.q);
+  setText('[data-scope]', /RAP FR/i.test(S.title) ? '100 % RAP FR' : /RAP/i.test(S.title) ? 'RAP FR + US' : 'FR + INTERNATIONAL');
   setText('[data-base]', base);
   setText('[data-max]', max);
   setText('[data-nbonus]', bonus.length);
@@ -896,16 +940,31 @@ async function run(preview) {
   if (running) return;
   if (!ytReady) { say('YouTube pas encore prêt, réessaie dans quelques secondes.'); return; }
   running = true; abortFlag = false; skipFlag = false; failures = [];
+  SHORT = $('#cfgShort').checked;
+  const shortN = Math.min(6, Math.max(2, parseInt($('#cfgShortN').value) || 4));
   T = preview ? { intro: 2000, rules: 3000, bonus: 2000, end: 4000, q: 3, a: 2, count: 1 }
+      : SHORT ? { intro: 2500, rules: 0, bonus: 0, end: 5000, q: 8, a: 4, count: 0 }
               : { intro: 6000, rules: 8000, bonus: 5000, end: 15000, q: S.q, a: S.a, count: 0 };
+  $('#show').classList.toggle('short', SHORT);
   $('#show').classList.toggle('preview', !!preview);
   $('#ctrl').classList.toggle('hide', !preview);
   setPause(false);
   actx = actx || new AudioContext();
   try { await actx.resume(); } catch (e) {}
-  const normals = S.tracks.filter((t) => t.type === 'normal');
-  const bonus = S.tracks.filter((t) => t.type !== 'normal');
+  const allNormals = S.tracks.filter((t) => t.type === 'normal');
+  const from0 = Math.max(1, parseInt($('#cfgFrom').value) || 1);
+  const pick = shortPick(allNormals.length);
+  const normals = !SHORT ? allNormals
+    : pick.length ? pick.map((n) => allNormals[n - 1])
+    : allNormals.slice(from0 - 1, from0 - 1 + shortN);
+  const bonus = SHORT ? [] : S.tracks.filter((t) => t.type !== 'normal');
+  if (SHORT && !normals.length) { running = false; say('Aucun titre à partir du n°' + from0 + '.'); return; }
   prepareStatic(normals, bonus);
+  if (SHORT) {
+    $('#fN').textContent = normals.length;
+    $('#fTitle').textContent = S.title;
+    $('#fFull').textContent = allNormals.length + ' TITRES SUR LA CHAÎNE';
+  }
   if ($('#cfgReveal').value === 'cover') {
     (async () => { for (const t of S.tracks) { const u = await findCover(t); if (u) { const im = new Image(); im.src = u; } } })();
   }
@@ -915,10 +974,12 @@ async function run(preview) {
   if (!preview) { try { await document.documentElement.requestFullscreen(); } catch (e) {} }
   fit();
   try {
-    const from = Math.max(1, parseInt($('#cfgFrom').value) || 1);
+    const from = SHORT ? 1 : from0;
     const queue = normals.slice(from - 1).concat(bonus);
     if (queue[0]) preload(other(cur), queue[0]);
-    if ($('#cfgIntro').checked && from === 1) {
+    if (SHORT) {
+      try { show('sIntro'); await wait(T.intro); } catch (e) { if (e.message !== '__skip') throw e; }
+    } else if ($('#cfgIntro').checked && from === 1) {
       try { show('sIntro'); await wait(T.intro); show('sRules'); await wait(T.rules); } catch (e) { if (e.message !== '__skip') throw e; }
     }
     const step = async (fn) => { try { await fn(); } catch (e) { if (e.message !== '__skip') throw e; stopYT(); stopBuffer(); clipVisible = false; $('#ytwrap').classList.remove('on'); placeClip(); } };
@@ -959,6 +1020,23 @@ document.addEventListener('fullscreenchange', () => {
   else if (wasFS && running) { abortFlag = true; wasFS = false; }
 });
 
+function shortPick(max) {
+  return ($('#cfgShortList').value.match(/\d+/g) || []).map(Number).filter((n) => n >= 1 && n <= max).slice(0, 6);
+}
+function shortInfo() {
+  if (!$('#cfgShort').checked) { say(''); return; }
+  const pick = shortPick(S.tracks.filter((t) => t.type === 'normal').length);
+  const n = pick.length || Math.min(6, Math.max(2, parseInt($('#cfgShortN').value) || 4));
+  if (pick.length) {
+    const nm = S.tracks.filter((t) => t.type === 'normal');
+    const sec = 2.5 + n * 12 + 5;
+    say('Short : ' + pick.map((k) => nm[k - 1].t).join(', ') + ', environ ' + Math.round(sec) + ' s.' + (sec > 58 ? ' ⚠ Plus d’1 minute : mets moins de titres.' : ''));
+    return;
+  }
+  const sec = 2.5 + n * 12 + 5;
+  say('Short : ' + n + ' titres à partir du n°' + ($('#cfgFrom').value || 1) + ', extraits de 8 s + 4 s de réponse, environ ' + Math.round(sec) + ' s.' + (sec > 58 ? ' ⚠ Plus d’1 minute : YouTube bloquera le Short s’il reçoit une réclamation. Mets moins de titres.' : ''));
+}
+['#cfgShort', '#cfgShortN', '#cfgFrom', '#cfgShortList'].forEach((id) => $(id).addEventListener('change', shortInfo));
 loadCfg();
 renderRows();
 }
