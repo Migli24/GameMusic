@@ -366,7 +366,7 @@ const DEFAULT = {
     ['normal','KYKY2BONDY','Hamza',2025,'WJXj4_YYB6s',65],
     ['normal','La Kiffance','Naps',2021,'3r9vJI5OiV8',8],
     ['normal','Position','Franglish',2024,'CxVVD_5Yk2U k04W3c7el0Q',70],
-    ['normal','Bande organisée','13\'Organisé (Jul, SCH, Naps…)',2020,'-CVn3-3g_BI _E5WhhXCrWo',95],
+    ['normal','Grand bain','Dadju ft. Ninho',2020,'P7ZjlJINFk8 Glu_FyvFgLM',42],
     ['normal','Saiyan','Heuss L\'Enfoiré ft. Gazo',2023,'Wt2fuNtgYDM',75],
     ['normal','Pocahontas','PLK',2026,'7Kouia1rYzg BN_B84QS2vU -YK6D3peGxs',90],
     ['normal','Petrouchka','Soso Maness ft. PLK',2021,'n3UBSa7-H0U',75],
@@ -417,7 +417,7 @@ const MOYEN = {
     ['normal','Pilier','Ninho',2025,'dIJuNqS9c3w',80],
     ['normal','Je veux que toi','Jul',2024,'w3VOe5uP2EE',70],
     ['normal','4MOTION','Maes ft. PLK',2024,'q2gs0HSdRxY',85],
-    ['normal','Bande organisée 2','13\'Organisé (Jul, SCH, Alonzo…)',2024,'x3tPr3nkzqQ',110],
+    ['normal','Cœur de ice','Naps ft. Gazo',2023,'6z7pk_iJhIY',60],
     ['normal','Mode AV','Tiakola ft. Niska & Gazo',2022,'4ddr5-TFgCA',70],
     ['normal','4','Mauvais Djo',2026,'JTSiz0W8E_o',75],
     ['normal','La League','Werenoi',2021,'Snhn9wB-z1w',65],
@@ -635,6 +635,16 @@ function loadPreset(name) {
       st.dur3 = 1;
       try { localStorage.setItem(keyFor(name), JSON.stringify(st)); } catch (e) {}
     }
+    // titres bloqués dans le monde entier sur YouTube (9 déc. 2026) : remplacés
+    if (!st.swap1) {
+      const SW = { 'Bande organisée': ['Grand bain', 'Dadju ft. Ninho', 2020, 'P7ZjlJINFk8 Glu_FyvFgLM', 42],
+                   'Bande organisée 2': ['Cœur de ice', 'Naps ft. Gazo', 2023, '6z7pk_iJhIY', 60] };
+      (st.tracks || []).forEach((tr, i) => {
+        const r = SW[tr.t];
+        if (r) st.tracks[i] = { type: tr.type, t: r[0], a: r[1], y: r[2], v: r[3], s: r[4] };
+      });
+      st.swap1 = 1;
+    }
     if (!st.fx3) {
       (st.tracks || []).forEach((tr) => { if (tr.type === 'ralenti') tr.type = 'envers'; });
       st.fx3 = 1;
@@ -642,7 +652,7 @@ function loadPreset(name) {
     }
     return st;
   }
-  st = fromDefault(name); st.fx3 = 1; st.dur2 = 1; st.dur3 = 1;
+  st = fromDefault(name); st.fx3 = 1; st.swap1 = 1; st.dur2 = 1; st.dur3 = 1;
   // reprend les réglages des versions précédentes (débuts, fins, pochettes) quand le lien n'a pas changé
   for (const k of ['gamemusic-lecteur-v4', 'gamemusic-lecteur-v3']) {
     try {
