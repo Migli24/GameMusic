@@ -1036,7 +1036,10 @@ $('#btnCovers').addEventListener('click', async () => {
 async function lineTimes(tr) {
   const q = 'https://lrclib.net/api/search?track_name=' + encodeURIComponent(tr.t) + '&artist_name=' + encodeURIComponent(mainArtist(tr.a));
   let arr = [];
-  try { const r = await fetch(q); arr = await r.json(); } catch (e) { return { err: 'paroles introuvables' }; }
+  try {
+    const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 8000);
+    const r = await fetch(q, { signal: ac.signal }); arr = await r.json(); clearTimeout(tm);
+  } catch (e) { return { err: e.name === 'AbortError' ? 'site des paroles trop lent : réessaie plus tard' : 'paroles introuvables' }; }
   const cands = (arr || []).filter((x) => x.syncedLyrics && x.duration);
   if (!cands.length) return { err: 'paroles introuvables' };
   if (!tr.d) return { err: 'lance « Vérifier les liens » d’abord' };
@@ -1055,7 +1058,7 @@ $('#btnSync').addEventListener('click', async () => {
     const i = idx[n], tr = S.tracks[i];
     say('Calage sur les phrases… ' + (n + 1) + ' / ' + idx.length);
     if (tr.sync === 'main') { setStatus(i, 'calé (à la main)'); done++; continue; }
-    const r = await lineTimes(tr);
+    let r; try { r = await lineTimes(tr); } catch (e) { r = { err: 'erreur de calage' }; }
     if (r.err) { setStatus(i, r.err); skip++; continue; }
     const T = r.times, s0 = tr.s || 0;
     const s = near(T, s0, s0 - 4, s0 + 4);
