@@ -341,7 +341,7 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
 // ------------------------------------------------------------------
 const DEFAULT = {
   name: 'facile', label: 'Rap FR 2020-2026 · Facile',
-  title: 'RAP FR 2020-26 · FACILE', color: '#FF4B1F', q: 10, a: 5, next: 'RAP FR 2020-26 · MOYEN',
+  title: 'RAP FR 2020-26 · FACILE', color: '#FF4B1F', q: 15, a: 7, next: 'RAP FR 2020-26 · MOYEN',
   tracks: [
     ['normal','Jefe','Ninho',2021,'pxjsZK_fkO4',70],
     ['normal','Pilé','Mauvais Djo',2025,'jodJzaVZfj8 eHPo3Z-dJLE',75],
@@ -380,7 +380,7 @@ const DEFAULT = {
 };
 const MOYEN = {
   name: 'moyen', label: 'Rap FR 2020-2026 · Moyen',
-  title: 'RAP FR 2020-26 · MOYEN', color: '#2BB3FF', q: 10, a: 5, next: 'RAP FR 2020-26 · DIFFICILE',
+  title: 'RAP FR 2020-26 · MOYEN', color: '#2BB3FF', q: 15, a: 7, next: 'RAP FR 2020-26 · DIFFICILE',
   tracks: [
     ['normal','Pétunias','Werenoi',2024,'n2THLWjJ3Wo',70],
     ['normal','Cartier','Gazo & Tiakola',2023,'QzZflH4liuU',85],
@@ -419,7 +419,7 @@ const MOYEN = {
 };
 const DIFFICILE = {
   name: 'difficile', label: 'Rap FR 2020-2026 · Difficile',
-  title: 'RAP FR 2020-26 · DIFFICILE', color: '#FF3D9A', q: 10, a: 5, next: 'RAP 2015-20 · FACILE',
+  title: 'RAP FR 2020-26 · DIFFICILE', color: '#FF3D9A', q: 15, a: 7, next: 'RAP 2015-20 · FACILE',
   tracks: [
     ['normal','Guadalajara','Werenoi',2021,'EZzwCeKgSPE',70],
     ['normal','Toute la journée','Zola ft. Tiakola',2023,'y6elGd2Bjao',60],
@@ -458,7 +458,7 @@ const DIFFICILE = {
 };
 const R1520F = {
   name: 'r1520f', label: 'Rap 2015-2020 · Facile',
-  title: 'RAP 2015-20 · FACILE', color: '#2ECC71', q: 10, a: 5, next: 'RAP 2015-20 · MOYEN',
+  title: 'RAP 2015-20 · FACILE', color: '#2ECC71', q: 15, a: 7, next: 'RAP 2015-20 · MOYEN',
   tracks: [
     ['normal','Au DD','PNL',2019,'BtyHYIpykN0',70],
     ['normal','Réseaux','Niska',2017,'tul6zYBp9tA uG8n5mkPLTE',60],
@@ -497,7 +497,7 @@ const R1520F = {
 };
 const R1520M = {
   name: 'r1520m', label: 'Rap 2015-2020 · Moyen',
-  title: 'RAP 2015-20 · MOYEN', color: '#8B5CF6', q: 10, a: 5, next: 'RAP 2015-20 · DIFFICILE',
+  title: 'RAP 2015-20 · MOYEN', color: '#8B5CF6', q: 15, a: 7, next: 'RAP 2015-20 · DIFFICILE',
   tracks: [
     ['normal','J\'suis QLF','PNL',2016,'pT2Mynyc51A 7T6FMnRr5EY dqJ7nKs1akU',70],
     ['normal','DNA.','Kendrick Lamar',2017,'NLZRYQMLDW4',60],
@@ -536,7 +536,7 @@ const R1520M = {
 };
 const R1520D = {
   name: 'r1520d', label: 'Rap 2015-2020 · Difficile',
-  title: 'RAP 2015-20 · DIFFICILE', color: '#FFD23F', q: 10, a: 5, next: 'RAP 2010-15 · FACILE',
+  title: 'RAP 2015-20 · DIFFICILE', color: '#FFD23F', q: 15, a: 7, next: 'RAP 2010-15 · FACILE',
   tracks: [
     ['normal','Maladresse','Laylow',2018,'MwAHtDqT4lM',60],
     ['normal','Crystal Lake','Luv Resval ft. Freeze Corleone',2019,'Vv103_q3ECg',60],
@@ -595,8 +595,20 @@ const keyFor = (name) => KEY + ':' + name;
 function loadPreset(name) {
   let st = null;
   try { st = JSON.parse(localStorage.getItem(keyFor(name))); } catch (e) {}
-  if (st) return st;
-  st = fromDefault(name);
+  if (st) {
+    // nouvelles durées (décidé le 9 déc. 2026) : extrait ~15 s, réponse ~7 s
+    if (!st.dur2) {
+      if (!st.q || st.q <= 10) st.q = 15;
+      if (!st.a || st.a <= 5) st.a = 7;
+      (st.tracks || []).forEach((tr) => {
+        if (tr.qe && tr.qe - (tr.s || 0) < 12) { delete tr.qe; delete tr.ae; if (tr.sync === 'auto') delete tr.sync; }
+      });
+      st.dur2 = 1;
+      try { localStorage.setItem(keyFor(name), JSON.stringify(st)); } catch (e) {}
+    }
+    return st;
+  }
+  st = fromDefault(name); st.dur2 = 1;
   // reprend les réglages des versions précédentes (débuts, fins, pochettes) quand le lien n'a pas changé
   for (const k of ['gamemusic-lecteur-v4', 'gamemusic-lecteur-v3']) {
     try {
@@ -719,8 +731,8 @@ function loadCfg() {
 }
 $('#cfgTitle').addEventListener('change', (e) => { S.title = e.target.value.toUpperCase(); save(); });
 $('#cfgNext').addEventListener('change', (e) => { S.next = e.target.value.toUpperCase(); save(); });
-$('#cfgQ').addEventListener('change', (e) => { S.q = Math.max(3, parseInt(e.target.value) || 10); save(); });
-$('#cfgA').addEventListener('change', (e) => { S.a = Math.max(2, parseInt(e.target.value) || 5); save(); });
+$('#cfgQ').addEventListener('change', (e) => { S.q = Math.max(3, parseInt(e.target.value) || 15); save(); });
+$('#cfgA').addEventListener('change', (e) => { S.a = Math.max(2, parseInt(e.target.value) || 7); save(); });
 $('#cfgColor').addEventListener('input', (e) => { S.color = e.target.value; document.documentElement.style.setProperty('--accent', S.color); save(); });
 
 // Import / export texte
@@ -926,7 +938,7 @@ function markHere(i, what) {
 function timing(tr, def) {
   const s = tr.s || 0;
   let q = def.q, a = def.a;
-  if (tr.qe && tr.qe - s >= 5 && tr.qe - s <= 20) q = tr.qe - s;
+  if (tr.qe && tr.qe - s >= 5 && tr.qe - s <= 22) q = tr.qe - s;
   if (tr.ae && tr.qe && tr.ae - tr.qe >= 2 && tr.ae - tr.qe <= 15) a = tr.ae - tr.qe;
   return { q, a };
 }
@@ -1063,12 +1075,12 @@ $('#btnSync').addEventListener('click', async () => {
     const T = r.times, s0 = tr.s || 0;
     const s = near(T, s0, s0 - 4, s0 + 4);
     if (s == null) { setStatus(i, 'pas de phrase près du début'); skip++; continue; }
-    const qe = near(T, s + S.q, s + 8, s + 13);
+    const qe = near(T, s + S.q, s + 13, s + 20);
     if (qe == null) { setStatus(i, 'phrase trop longue : marque à la main'); skip++; continue; }
-    const b2 = near(T, qe + S.a, qe + 4, qe + 8);
+    const b2 = near(T, qe + S.a, qe + 6, qe + 9);
     tr.s = Math.round(s * 10) / 10;
     tr.qe = Math.round(qe * 10) / 10;
-    tr.ae = Math.round(((b2 != null ? b2 : qe + S.a) + 1) * 10) / 10;
+    tr.ae = Math.round(((b2 != null ? b2 : qe + S.a) + 0.5) * 10) / 10;
     tr.sync = 'auto';
     setStatus(i, 'calé : ' + (tr.qe - tr.s).toFixed(1) + ' s + ' + (tr.ae - tr.qe).toFixed(1) + ' s');
     done++;
