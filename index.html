@@ -1026,12 +1026,12 @@ const coverKey = (tr) => (tr.t + '|' + tr.a).toLowerCase();
 function coverOf(tr) { return tr.c || covers[coverKey(tr)] || ''; }
 // Nom de l'album (trouvé avec la pochette sur iTunes)
 let albums = {};
-try { albums = JSON.parse(localStorage.getItem('gm-albums3')) || {}; } catch (e) {}
+try { albums = JSON.parse(localStorage.getItem('gm-albums4')) || {}; } catch (e) {}
 function setAlbum(tr, name) {
-  if (!name) return;
+  if (!name || albums[coverKey(tr)]) return;
   let n = String(name).replace(/\s*-\s*(Single|EP)\s*$/i, (m, k) => '|' + k.toUpperCase());
   albums[coverKey(tr)] = n;
-  try { localStorage.setItem('gm-albums3', JSON.stringify(albums)); } catch (e) {}
+  try { localStorage.setItem('gm-albums4', JSON.stringify(albums)); } catch (e) {}
 }
 // texte affiché : « ALBUM · Nom » ou « SINGLE »
 function albumOf(tr) {
@@ -1086,6 +1086,29 @@ async function itunesCover(tr) {
   if (al) setAlbum(tr, al.collectionName);
   return al ? al.artworkUrl100.replace('100x100bb', '600x600bb') : null;
 }
+// Nom d'album via Deezer (API publique, limite large) : préfère le vrai album au single
+async function deezerAlbum(tr) {
+  const T = norm(tr.t), A = norm(mainArtist(tr.a));
+  if (!T || !A) return false;
+  const d = await jsonp('https://api.deezer.com/search?limit=25&output=jsonp&q=' + encodeURIComponent(mainArtist(tr.a) + ' ' + tr.t));
+  if (!d || !d.data) return false;
+  const ok = (r) => {
+    const rt = norm(r.title_short || r.title), ra = norm(r.artist && r.artist.name);
+    const titleOk = rt === T || (rt.startsWith(T) && T.length >= 4) || (T.startsWith(rt) && rt.length >= 4);
+    return titleOk && ra && (ra.includes(A) || (A.includes(ra) && ra.length >= 3)) && r.album && r.album.title;
+  };
+  const list = d.data.filter(ok);
+  if (!list.length) return false;
+  // un album dont le nom n'est pas celui du titre = un vrai album
+  const real = list.find((r) => norm(r.album.title) !== T && !/single|remix|live/i.test(r.album.title));
+  if (real) { albums[coverKey(tr)] = real.album.title; save2(); return true; }
+  // même nom que le titre : single ou album éponyme (ex. « Jefe » de Ninho) → on demande le type
+  const al = await jsonp('https://api.deezer.com/album/' + list[0].album.id + '?output=jsonp');
+  const kind = al && al.record_type;
+  albums[coverKey(tr)] = list[0].album.title + (kind === 'album' ? '' : kind === 'ep' ? '|EP' : '|SINGLE');
+  save2(); return true;
+}
+function save2() { try { localStorage.setItem('gm-albums4', JSON.stringify(albums)); } catch (e) {} }
 // Noms d'albums : recherchés tout seuls en arrière-plan pour les titres qui n'en ont pas encore.
 // iTunes limite à ~20 recherches par minute : on espace les recherches et on réessaie ceux qui ont échoué.
 let albumsBusy = false;
@@ -1097,8 +1120,10 @@ async function fillAlbums() {
       if (!todo.length) break;
       for (const tr of todo) {
         if (albums[coverKey(tr)]) continue;
-        try { await itunesCover(tr); } catch (e) {}
-        await new Promise((r) => setTimeout(r, 3500));
+        let found = false;
+        try { found = await deezerAlbum(tr); } catch (e) {}
+        if (!found) { try { await itunesCover(tr); } catch (e) {} await new Promise((r) => setTimeout(r, 3000)); }
+        else await new Promise((r) => setTimeout(r, 250));
       }
     }
   } finally { albumsBusy = false; }
