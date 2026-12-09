@@ -126,6 +126,7 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
     <label>À la réponse, montrer<select id="cfgReveal" style="background:#141414;border:1px solid #444;color:var(--cream);border-radius:8px;padding:8px 10px"><option value="clip">clip dans le cadre + pochette sur le disque</option><option value="cover">pochette seulement (si pubs)</option></select></label>
     <button class="btn ghost" id="btnCovers">Chercher les pochettes</button>
     <button class="btn ghost" id="btnSync">Caler sur les phrases</button>
+    <button class="btn ghost" id="btnNoTitle" title="Déplace le début des extraits où le titre est chanté vers un passage où il ne l’est pas (se sert des horaires des paroles)">🎯 Débuts sans le titre</button>
     <span style="flex:1"></span>
     <button class="btn ghost" id="btnCheck">Vérifier les liens</button>
     <button class="btn ghost" id="btnPreview">Aperçu rapide</button>
@@ -1194,10 +1195,42 @@ async function lineTimes(tr) {
   cands.sort((x, y) => Math.abs(x.duration - tr.d) - Math.abs(y.duration - tr.d));
   const best = cands[0];
   if (Math.abs(best.duration - tr.d) > 2.5) return { err: 'clip ≠ version album : marque à la main' };
-  const times = [];
-  best.syncedLyrics.split('\n').forEach((l) => { const m = l.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/); if (m && m[3].trim()) times.push(+m[1] * 60 + +m[2]); });
-  return times.length ? { times: times.sort((a, b) => a - b) } : { err: 'paroles introuvables' };
+  const times = [], lines = [];
+  best.syncedLyrics.split('\n').forEach((l) => { const m = l.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/); if (m && m[3].trim()) { const t = +m[1] * 60 + +m[2]; times.push(t); lines.push({ t, n: norm(m[3]) }); } });
+  lines.sort((a, b) => a.t - b.t);
+  return times.length ? { times: times.sort((a, b) => a - b), lines } : { err: 'paroles introuvables' };
 }
+// Déplace le début d'un extrait si le titre est chanté dedans (horaires LRCLIB, texte non affiché)
+$('#btnNoTitle').addEventListener('click', async () => {
+  let moved = 0, ok = 0, skip = 0;
+  const W = Math.max(S.q, 14) + 1;
+  const idx = S.tracks.map((t, i) => i).filter((i) => S.tracks[i].type === 'normal');
+  for (let n = 0; n < idx.length; n++) {
+    const i = idx[n], tr = S.tracks[i];
+    say('Recherche des passages sans le titre… ' + (n + 1) + ' / ' + idx.length);
+    let r; try { r = await lineTimes(tr); } catch (e) { r = { err: 'erreur' }; }
+    if (r.err) { setStatus(i, r.err); skip++; continue; }
+    const T = norm(tr.t); if (T.length < 2) { ok++; continue; }
+    const L = r.lines;
+    const hasTitle = (a, b) => L.some((l, k) => { const end = (L[k + 1] ? L[k + 1].t : l.t + 5); return end > a && l.t < b && l.n.includes(T); });
+    const s0 = tr.s || 0;
+    if (!hasTitle(s0, s0 + W)) { setStatus(i, '✓ titre absent de l’extrait'); ok++; continue; }
+    const dur = tr.d || (L[L.length - 1].t + 10);
+    const cands = L.map((l) => l.t).filter((t) => t >= 20 && t + W < dur - 5 && !hasTitle(t, t + W));
+    if (!cands.length) { setStatus(i, 'titre partout : choisis le début à la main'); skip++; continue; }
+    cands.sort((a, b) => Math.abs(a - s0) - Math.abs(b - s0));
+    const s = cands[0], Ts = r.times;
+    const qe = near(Ts, s + S.q, s + 12, s + 15.5);
+    tr.s = Math.round(s * 10) / 10;
+    if (qe != null) {
+      const b2 = near(Ts, qe + S.a, qe + 6, qe + 9);
+      tr.qe = Math.round(qe * 10) / 10; tr.ae = Math.round(((b2 != null ? b2 : qe + S.a) + 0.5) * 10) / 10; tr.sync = 'auto';
+    } else { delete tr.qe; delete tr.ae; delete tr.sync; }
+    setStatus(i, 'début déplacé à ' + tr.s + ' s (titre évité)'); moved++;
+  }
+  save(); renderRows();
+  say(moved + ' extrait(s) déplacé(s) pour ne plus entendre le titre, ' + ok + ' déjà bons' + (skip ? ', ' + skip + ' à régler à la main (voir la colonne État)' : '') + '. Écoute les « ▶ Extrait » des titres déplacés.');
+});
 const near = (list, target, lo, hi) => list.filter((t) => t >= lo && t <= hi).sort((a, b) => Math.abs(a - target) - Math.abs(b - target))[0];
 $('#btnSync').addEventListener('click', async () => {
   let done = 0, skip = 0;
