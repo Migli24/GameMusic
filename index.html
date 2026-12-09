@@ -1813,6 +1813,8 @@ function coverOf(tr) { return tr.c || covers[coverKey(tr)] || ''; }
 // Nom de l'album (trouvé avec la pochette sur iTunes)
 let albums = {};
 try { albums = JSON.parse(localStorage.getItem('gm-albums4')) || {}; } catch (e) {}
+// pochettes et albums déjà trouvés pour les playlists préparées (une correction à la main reste prioritaire)
+try { Object.keys(BAKED_C).forEach((k) => { if (!covers[k]) covers[k] = BAKED_C[k]; }); Object.keys(BAKED_A).forEach((k) => { if (!albums[k]) albums[k] = BAKED_A[k]; }); } catch (e) {}
 function setAlbum(tr, name) {
   if (!name || albums[coverKey(tr)]) return;
   let n = String(name).replace(/\s*-\s*(Single|EP)\s*$/i, (m, k) => '|' + k.toUpperCase());
@@ -2930,6 +2932,8 @@ function prepExport() {
 (async () => {
   const m = location.search.match(/[?&]prep=([\w,]+)/); if (!m) return;
   const out = $('#prepOut'); out.style.display = 'block';
+  document.querySelectorAll('table, main > p' + (NOYT ? ', #ytwrap, #ytlabel' : '')).forEach((e) => { e.style.display = 'none'; });
+  out.textContent = 'version prep 3' + (NOYT ? ' noyt' : '') + '\n';
   for (const name of m[1].split(',')) {
     if (!PRESETS[name]) continue;
     PRESET = name; S = fromDefault(name); Object.keys(status).forEach((k) => delete status[k]); save(); loadCfg(); renderRows();
