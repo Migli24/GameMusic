@@ -358,7 +358,7 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
 const DEFAULT = {
   name: 'facile', label: 'Rap FR 2020-2026 · Facile',
   title: 'RAP FR 2020-26 · FACILE', color: '#FF4B1F', q: 14, a: 7, next: 'RAP FR 2020-26 · MOYEN',
-  intro: ['6z7pk_iJhIY', 40, 'Cœur de ice · Naps ft. Gazo'], 
+  intro: ['jdRE5jJUWhg', 40, 'Best Life · Naps ft. GIMS'], 
   tracks: [
     ['normal','Jefe','Ninho',2021,'pxjsZK_fkO4',70],
     ['normal','Pilé','Mauvais Djo',2025,'jodJzaVZfj8 eHPo3Z-dJLE',75],
@@ -368,7 +368,7 @@ const DEFAULT = {
     ['normal','KYKY2BONDY','Hamza',2025,'WJXj4_YYB6s',65],
     ['normal','La Kiffance','Naps',2021,'3r9vJI5OiV8',8],
     ['normal','Position','Franglish',2024,'CxVVD_5Yk2U k04W3c7el0Q',70],
-    ['normal','Best Life','Naps ft. GIMS',2021,'jdRE5jJUWhg',70],
+    ['normal','Cœur de ice','Naps ft. Gazo',2023,'6z7pk_iJhIY',60],
     ['normal','Saiyan','Heuss L\'Enfoiré ft. Gazo',2023,'Wt2fuNtgYDM',75],
     ['normal','Pocahontas','PLK',2026,'7Kouia1rYzg BN_B84QS2vU -YK6D3peGxs',90],
     ['normal','Petrouchka','Soso Maness ft. PLK',2021,'n3UBSa7-H0U',75],
@@ -419,7 +419,7 @@ const MOYEN = {
     ['normal','Pilier','Ninho',2025,'dIJuNqS9c3w',80],
     ['normal','Je veux que toi','Jul',2024,'w3VOe5uP2EE',70],
     ['normal','4MOTION','Maes ft. PLK',2024,'q2gs0HSdRxY',85],
-    ['normal','Cœur de ice','Naps ft. Gazo',2023,'6z7pk_iJhIY',60],
+    ['normal','Nocif','Hamza ft. Damso',2023,'xeHtfTzGq-0 nTTXxUrWMcU bGemKDvHghk',60],
     ['normal','Mode AV','Tiakola ft. Niska & Gazo',2022,'4ddr5-TFgCA',70],
     ['normal','4','Mauvais Djo',2026,'JTSiz0W8E_o',75],
     ['normal','La League','Werenoi',2021,'Snhn9wB-z1w',65],
@@ -639,8 +639,8 @@ function loadPreset(name) {
     }
     // titres bloqués dans le monde entier sur YouTube (9 déc. 2026) : remplacés
     if (!st.swap1) {
-      const SW = { 'Bande organisée': ['Best Life', 'Naps ft. GIMS', 2021, 'jdRE5jJUWhg', 70],
-                   'Bande organisée 2': ['Cœur de ice', 'Naps ft. Gazo', 2023, '6z7pk_iJhIY', 60] };
+      const SW = { 'Bande organisée': ['Cœur de ice', 'Naps ft. Gazo', 2023, '6z7pk_iJhIY', 60],
+                   'Bande organisée 2': ['Nocif', 'Hamza ft. Damso', 2023, 'xeHtfTzGq-0 nTTXxUrWMcU bGemKDvHghk', 60] };
       (st.tracks || []).forEach((tr, i) => {
         const r = SW[tr.t];
         if (r) st.tracks[i] = { type: tr.type, t: r[0], a: r[1], y: r[2], v: r[3], s: r[4] };
@@ -653,6 +653,15 @@ function loadPreset(name) {
       });
       st.swap2 = 1;
     }
+    if (!st.swap3) {
+      const CI = { type: 'normal', t: 'Cœur de ice', a: 'Naps ft. Gazo', y: 2023, v: '6z7pk_iJhIY', s: 60 };
+      const NO = { type: 'normal', t: 'Nocif', a: 'Hamza ft. Damso', y: 2023, v: 'xeHtfTzGq-0 nTTXxUrWMcU bGemKDvHghk', s: 60 };
+      (st.tracks || []).forEach((tr, i) => {
+        if (name === 'facile' && (tr.t === 'Best Life' || tr.t === 'Grand bain')) st.tracks[i] = { ...CI, type: tr.type };
+        if (name === 'moyen' && tr.t === 'Cœur de ice') st.tracks[i] = { ...NO, type: tr.type };
+      });
+      st.swap3 = 1;
+    }
     if (!st.fx3) {
       (st.tracks || []).forEach((tr) => { if (tr.type === 'ralenti') tr.type = 'envers'; });
       st.fx3 = 1;
@@ -660,7 +669,7 @@ function loadPreset(name) {
     }
     return st;
   }
-  st = fromDefault(name); st.fx3 = 1; st.swap1 = 1; st.swap2 = 1; st.dur2 = 1; st.dur3 = 1;
+  st = fromDefault(name); st.fx3 = 1; st.swap1 = 1; st.swap2 = 1; st.swap3 = 1; st.dur2 = 1; st.dur3 = 1;
   // reprend les réglages des versions précédentes (débuts, fins, pochettes) quand le lien n'a pas changé
   for (const k of ['gamemusic-lecteur-v4', 'gamemusic-lecteur-v3']) {
     try {
