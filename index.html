@@ -407,7 +407,7 @@ const MOYEN = {
     ['normal','Trop parler','Franglish',2023,'0V4MbM-2IFw',60],
     ['normal','Faut pas','PLK ft. Jul',2024,'y0J3vX9zuYo',55],
     ['normal','Mon poto','Kore & Ninho',2021,'OlDIMiutXXw',95],
-    ['normal','Le Classico organisé','Jul, Koba LaD, PLK, SCH, Gazo…',2021,'qE5fkjCmwco',120],
+    ['normal','Slide','Bosh',2020,'v9atHR7VBxA',60],
     ['normal','Piano','Werenoi ft. GIMS',2025,'ShR_fQrqsdA',75],
     ['normal','Kassav','Gazo & Tiakola',2021,'zNEU9VExoWE',70],
     ['normal','Vanillée','Houari ft. Jul',2024,'NMtVK9VYsXs',60],
@@ -662,6 +662,12 @@ function loadPreset(name) {
       });
       st.swap3 = 1;
     }
+    if (!st.swap4) {
+      (st.tracks || []).forEach((tr, i) => {
+        if (tr.t === 'Le Classico organisé') st.tracks[i] = { type: tr.type, t: 'Slide', a: 'Bosh', y: 2020, v: 'v9atHR7VBxA', s: 60 };
+      });
+      st.swap4 = 1;
+    }
     if (!st.fx3) {
       (st.tracks || []).forEach((tr) => { if (tr.type === 'ralenti') tr.type = 'envers'; });
       st.fx3 = 1;
@@ -669,7 +675,7 @@ function loadPreset(name) {
     }
     return st;
   }
-  st = fromDefault(name); st.fx3 = 1; st.swap1 = 1; st.swap2 = 1; st.swap3 = 1; st.dur2 = 1; st.dur3 = 1;
+  st = fromDefault(name); st.fx3 = 1; st.swap1 = 1; st.swap2 = 1; st.swap3 = 1; st.swap4 = 1; st.dur2 = 1; st.dur3 = 1;
   // reprend les réglages des versions précédentes (débuts, fins, pochettes) quand le lien n'a pas changé
   for (const k of ['gamemusic-lecteur-v4', 'gamemusic-lecteur-v3']) {
     try {
