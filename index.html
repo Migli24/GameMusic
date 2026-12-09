@@ -817,6 +817,18 @@ async function loadOn(o, id, start, muted) {
 const keyOf = (tr) => String(tr.v) + '#' + (tr.s || 0);
 function other(o) { return P[o === P[0] ? 1 : 0]; }
 function setActive(o) { cur = o; P.forEach((x) => document.getElementById('ytp' + x.i).classList.toggle('act', x === o)); }
+// Laisse tourner le titre en silence jusqu'à ce que la vraie musique avance :
+// une éventuelle pub YouTube passe ainsi pendant le son précédent, en arrière-plan.
+async function passAds(o, start) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < 30000) {
+    let t = 0;
+    try { t = o.p.getCurrentTime() || 0; } catch (e) {}
+    if (t > (start || 0) + 0.4) return;
+    try { if (o.p.getPlayerState() !== 1) o.p.playVideo(); } catch (e) {}
+    await new Promise((r) => setTimeout(r, 250));
+  }
+}
 // Précharge un titre : son coupé, en pause pile au début de l'extrait
 function preload(o, tr) {
   const list = alts(tr);
@@ -828,7 +840,9 @@ function preload(o, tr) {
     for (const a of list) {
       if (o.pendKey !== k) return;
       try {
-        await loadOn(o, a.id, a.s, true); o.p.pauseVideo(); o.p.seekTo(a.s, true);
+        await loadOn(o, a.id, a.s, true);
+        await passAds(o, a.s);
+        o.p.pauseVideo(); o.p.seekTo(a.s, true);
         if (o.pendKey === k) { o.key = k; o.startAt = a.s; o.altId = a.id; }
         return;
       } catch (e) { lastErr = e.message; try { o.p.stopVideo(); } catch (x) {} }
