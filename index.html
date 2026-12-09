@@ -309,7 +309,7 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
     <div class="abs" style="left:80px;top:142px;width:120px;height:34px;background:rgba(214,199,160,.9);transform:rotate(-12deg);z-index:7"></div>
     <div class="abs" style="left:720px;top:110px;right:56px;display:flex;flex-direction:column;gap:10px">
       <span style="font-size:18px;font-weight:700;letter-spacing:4px" id="aTrack">TRACK 07 · LA RÉPONSE</span>
-      <div class="anton" style="font-size:112px;line-height:.92;margin-top:10px;overflow-wrap:anywhere" id="aTitle">TAKE ON ME</div>
+      <div class="anton" style="font-size:112px;line-height:.92;margin-top:10px;overflow-wrap:normal;word-break:normal" id="aTitle">TAKE ON ME</div>
       <div class="marker" style="align-self:flex-start;background:var(--ink);color:var(--cream);font-size:44px;line-height:1.05;padding:8px 22px 12px;transform:rotate(-2deg);margin-top:8px;max-width:500px" id="aArtist">a-ha</div>
       <div id="aAlbum" style="margin-top:20px;font-size:22px;font-weight:700;letter-spacing:2px;display:flex;align-items:flex-start;gap:10px;max-width:500px"><span style="width:22px;height:22px;margin-top:2px;border-radius:50%;flex:none;background:radial-gradient(circle,var(--accent) 0 28%,var(--ink) 30%)"></span><span id="aAlbumTxt" style="line-height:1.25;overflow-wrap:anywhere">ALBUM · Hunting High and Low</span></div>
       <div style="display:flex;gap:12px;margin-top:22px;font-size:18px;font-weight:700;letter-spacing:2px;align-items:center">
@@ -1523,6 +1523,15 @@ async function countdown(sec) {
 
 function setReels(cls) { $$('.qreel').forEach((r) => { r.classList.remove('spin', 'spinfast', 'spinback', 'spinslow'); if (cls) r.classList.add(cls); }); }
 
+// Le titre de la réponse : jamais coupé au milieu d'un mot, au plus 2 lignes
+function fitTitle() {
+  const el = $('#aTitle'); if (!el) return;
+  let size = parseFloat(el.style.fontSize) || 112;
+  const lineH = () => { const t = el.textContent; el.textContent = 'A'; const h = el.scrollHeight; el.textContent = t; return h; };
+  const tooBig = () => el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > lineH() * 2.3;
+  let n = 0;
+  while (tooBig() && size > 48 && n++ < 30) { size -= 4; el.style.fontSize = size + 'px'; }
+}
 async function playTrack(tr, nextTr, number, total, bonusIdx, bonusTotal) {
   const isB = tr.type !== 'normal';
   // durées : fins calées sur les phrases pour les titres normaux (vidéo complète uniquement)
@@ -1643,6 +1652,7 @@ async function playTrack(tr, nextTr, number, total, bonusIdx, bonusTotal) {
   }
   if (useBuffer && !cov) $('#aSleeve').textContent = 'au ralenti !';
   show('sA');
+  fitTitle();
   eqWipe('#aEq', Math.round(TT.a * 1000 * 0.8), true, 'rtl');
   // la musique continue, puis baisse en fondu (jamais coupée sec)
   const fade = Math.min(1500, TT.a * 1000 * 0.4);
