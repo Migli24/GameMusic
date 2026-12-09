@@ -126,6 +126,7 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
     <label>À la réponse, montrer<select id="cfgReveal" style="background:#141414;border:1px solid #444;color:var(--cream);border-radius:8px;padding:8px 10px"><option value="clip">clip dans le cadre + pochette sur le disque</option><option value="cover">pochette seulement (si pubs)</option></select></label>
     <button class="btn ghost" id="btnCovers">Chercher les pochettes</button>
     <button class="btn ghost" id="btnSync">Caler sur les phrases</button>
+    <button class="btn ghost" id="btnPrep" title="Fait tout d'un coup : liens qui marchent, année vérifiée, pochette et album (ou photo de l'artiste), et meilleur passage (connu mais sans le titre)">⚡ Tout préparer</button>
     <button class="btn ghost" id="btnNoTitle" title="Déplace le début des extraits où le titre est chanté vers un passage où il ne l’est pas (se sert des horaires des paroles)">🎯 Débuts sans le titre</button>
     <span style="flex:1"></span>
     <button class="btn ghost" id="btnCheck">Vérifier les liens</button>
@@ -134,6 +135,7 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
     <button class="btn go" id="btnGo">▶ Lancer en plein écran</button>
   </div>
   <p id="msg" role="status"></p>
+  <pre id="prepOut" style="display:none;white-space:pre-wrap;font-size:11px;max-height:300px;overflow:auto"></pre>
 
   <div class="tablewrap">
     <table>
@@ -359,7 +361,7 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
 // Playlist par défaut : blindtest Rap FR 2020-2026 (liens trouvés sur YouTube)
 // ------------------------------------------------------------------
 const DEFAULT = {
-  name: 'facile', label: 'Rap FR 2020-2026 · Facile',
+  name: 'facile', group: 'Rap 2020-2026', label: 'Rap FR 2020-2026 · Facile',
   title: 'RAP FR 2020-26 · FACILE', color: '#FF4B1F', q: 14, a: 7, next: 'RAP FR 2020-26 · MOYEN',
   intro: ['qFhlyM9Adh0 zH75hADORjg hAPuWdXuwbk', 40, 'Eurostar · Ninho ft. Central Cee'], 
   tracks: [
@@ -399,7 +401,7 @@ const DEFAULT = {
   ]
 };
 const MOYEN = {
-  name: 'moyen', label: 'Rap FR 2020-2026 · Moyen',
+  name: 'moyen', group: 'Rap 2020-2026', label: 'Rap FR 2020-2026 · Moyen',
   title: 'RAP FR 2020-26 · MOYEN', color: '#2BB3FF', q: 14, a: 7, next: 'RAP FR 2020-26 · DIFFICILE',
   intro: ['qFhlyM9Adh0 zH75hADORjg hAPuWdXuwbk', 40, 'Eurostar · Ninho ft. Central Cee'], 
   tracks: [
@@ -439,7 +441,7 @@ const MOYEN = {
   ]
 };
 const DIFFICILE = {
-  name: 'difficile', label: 'Rap FR 2020-2026 · Difficile',
+  name: 'difficile', group: 'Rap 2020-2026', label: 'Rap FR 2020-2026 · Difficile',
   title: 'RAP FR 2020-26 · DIFFICILE', color: '#FF3D9A', q: 14, a: 7, next: 'RAP 2015-20 · FACILE',
   intro: ['qFhlyM9Adh0 zH75hADORjg hAPuWdXuwbk', 40, 'Eurostar · Ninho ft. Central Cee'], 
   tracks: [
@@ -479,7 +481,7 @@ const DIFFICILE = {
   ]
 };
 const R1520F = {
-  name: 'r1520f', label: 'Rap 2015-2020 · Facile',
+  name: 'r1520f', group: 'Rap 2015-2020', label: 'Rap 2015-2020 · Facile',
   title: 'RAP 2015-20 · FACILE', color: '#2ECC71', q: 14, a: 7, next: 'RAP 2015-20 · MOYEN',
   intro: ['KVpeHSX2ZEY zka6uW2aurU', 45, 'Salé · Niska'], 
   tracks: [
@@ -519,7 +521,7 @@ const R1520F = {
   ]
 };
 const R1520M = {
-  name: 'r1520m', label: 'Rap 2015-2020 · Moyen',
+  name: 'r1520m', group: 'Rap 2015-2020', label: 'Rap 2015-2020 · Moyen',
   title: 'RAP 2015-20 · MOYEN', color: '#8B5CF6', q: 14, a: 7, next: 'RAP 2015-20 · DIFFICILE',
   intro: ['KVpeHSX2ZEY zka6uW2aurU', 45, 'Salé · Niska'], 
   tracks: [
@@ -559,7 +561,7 @@ const R1520M = {
   ]
 };
 const R1520D = {
-  name: 'r1520d', label: 'Rap 2015-2020 · Difficile',
+  name: 'r1520d', group: 'Rap 2015-2020', label: 'Rap 2015-2020 · Difficile',
   title: 'RAP 2015-20 · DIFFICILE', color: '#FFD23F', q: 14, a: 7, next: 'RAP 2010-15 · FACILE',
   intro: ['KVpeHSX2ZEY zka6uW2aurU', 45, 'Salé · Niska'], 
   tracks: [
@@ -598,197 +600,751 @@ const R1520D = {
     ['puzzle','Bro Bro','Zola',2020,'dIA8yFCGjl0',0]
   ]
 };
-// Blindtests familiaux : 1 son par année de 1970 à 2025, 3 volumes (ordre mélangé : jamais 2 sons de la même décennie à la suite)
-const FAM1 = {
-  name: 'fam1', label: 'Familial 1970-2025 · Vol. 1',
-  title: '1970-2025 · VOL.1', color: '#FF5A36', q: 12, a: 6, next: '1970-2025 · VOL.2',
+// Blindtests familiaux (1 son par année 1970-2026) et blindtests par décennie (3 volumes faciles chacun)
+const FAM3 = {
+  name: 'fam3', group: 'Familial', label: 'Familial 1970-2026 · Vol. 3', bake: 1,
+  title: '1970-2026 · VOL.3', color: '#00B89C', q: 12, a: 6, next: '1970-2026 · VOL.1',
   intro: ['Gs069dndIYk', 10, 'September · Earth, Wind & Fire'],
   tracks: [
-    ['normal','Waka Waka','Shakira',2010,'pRpeEdMmmQ0',40],
-    ['normal','Je danse le mia','IAM',1994,'7ceNf9qJjgc',40],
-    ['normal','Darla dirladada','Dalida',1970,'UERmKlVUVVg',40],
-    ['normal','Savoir aimer','Florent Pagny',1997,'g-gh2hIRhkc',40],
-    ['normal','Alexandrie Alexandra','Claude François',1978,'ZRaOzXS1slI NTY3LevaQQ0',40],
-    ['normal','As It Was','Harry Styles',2022,'H5v3kku4y6Q',40],
-    ['normal','Papaoutai','Stromae',2013,'oiKj0Z_Xnjc',40],
-    ['normal','Imagine','John Lennon',1971,'YkgkThdzX-8 rAn-AWXtHv0',40],
-    ['normal','Casser la voix','Patrick Bruel',1989,'r-951A8fuoU C0V8plVIKRE',40],
-    ['normal','Golden','HUNTR/X',2025,'yebNIHKAC4A',40],
-    ['normal','Pour le plaisir','Herbert Léonard',1981,'2fy-h6QcfkE',40],
-    ['normal','Pas là','Vianney',2015,'nBI0bDH8W28',40],
-    ['normal','Ella, elle l\'a','France Gall',1987,'lgHGU8gqz9U',40],
-    ['normal','Wannabe','Spice Girls',1996,'gJLIiF15wjQ',40],
-    ['normal','Moi… Lolita','Alizée',2000,'QpbHdIrtpNo',40],
-    ['normal','Balance ton quoi','Angèle',2019,'Hi7Rx3En7-k',40],
-    ['normal','Le chemin','Kyo ft. Sita',2003,'CLuOd8xMRRo',40],
-    ['normal','Cold Heart','Elton John & Dua Lipa',2021,'qod03PVTLqk',40],
-    ['normal','Je l\'aime à mourir','Francis Cabrel',1979,'92tkZQB-Uj4 GkcamOdXlus wQW1rnRrPx4',40],
-    ['normal','Andalouse','Kendji Girac',2014,'FndmvPkI1Ms',40],
-    ['normal','Une belle histoire','Michel Fugain',1972,'hHiD6ShYCCA Vv_BvLmSBWg',40],
-    ['normal','Shape of You','Ed Sheeran',2017,'JGwWNGJdvx8',40],
-    ['normal','Moulaga','Heuss L\'Enfoiré ft. Jul',2020,'5OAysfkcMjg',40],
-    ['normal','Daddy Cool','Boney M.',1976,'MjspoVRHF2k',40],
-    ['normal','Djadja','Aya Nakamura',2018,'iPGgnzc34tY',40],
-    ['normal','U Can\'t Touch This','MC Hammer',1990,'otCpCn0l4Wo',40],
-    ['normal','Caravane','Raphaël',2005,'BavRUkWfLrQ xHJoY0oSD_Y',40],
-    ['normal','Someone Like You','Adele',2011,'hLQl3WQQoQ0',40],
-    ['normal','Pour que tu m\'aimes encore','Céline Dion',1995,'AzaTyxMduH4',40],
-    ['normal','Stayin\' Alive','Bee Gees',1977,'I_izvAbhExY',40],
-    ['normal','L\'Aziza','Daniel Balavoine',1985,'O4ACXQxCgc8',40],
-    ['normal','La boulette','Diam\'s',2006,'OC2R5fvJsxo',40],
-    ['normal','What\'s Up','4 Non Blondes',1993,'6NXnxTNIWkc',40],
-    ['normal','L\'été indien','Joe Dassin',1975,'tQb4eWCAq8c',40],
-    ['normal','I Gotta Feeling','Black Eyed Peas',2009,'uSD4vsh1zDA Wnn6M1nNiKQ',40],
-    ['normal','Si j\'étais président','Gérard Lenorman',1980,'DlaXWRek4rE s565nXsXTrg',40],
-    ['normal','La symphonie des éclairs','Zaho de Sagazan',2023,'pqo59FkF_5g',40],
-    ['normal','Voyage, voyage','Desireless',1986,'NlgmH5q9uNk fhC4WHSay6c',40],
-    ['normal','Waterloo','ABBA',1974,'Sj_9CiNkkn4 3FsVeMz1F5c',40],
-    ['normal','Belle','Garou, Daniel Lavoie & Patrick Fiori',1998,'LlHxrI2O2aY',40],
-    ['normal','Cosmo','Soprano',2016,'3-IUHJdiE5Q',40],
-    ['normal','Désenchantée','Mylène Farmer',1991,'vkiyW0vqat8 6S8XiESLnLc',40],
-    ['normal','Près de moi','Lorie',2001,'T1rdEgF29FQ',40],
-    ['normal','Don\'t Worry, Be Happy','Bobby McFerrin',1988,'d-diB65scQU',40],
-    ['normal','Toi + moi','Grégoire',2008,'kOru9ITtVIg',40],
-    ['normal','Envole-moi','Jean-Jacques Goldman',1984,'oltptNDHocw',40],
-    ['normal','Manhattan-Kaboul','Renaud & Axelle Red',2002,'0qeV8PDBH8E',40],
-    ['normal','Billie Jean','Michael Jackson',1983,'Zi_XLOBDo_Y',40],
-    ['normal','Avant qu\'elle parte','Sexion d\'Assaut',2012,'lN2ozTZNJC0',40],
-    ['normal','La maladie d\'amour','Michel Sardou',1973,'EYQF1Iy0C_4',40],
-    ['normal','Tomber la chemise','Zebda',1999,'TJR8BdJvNYg',40],
-    ['normal','Vois sur ton chemin','Les Choristes',2004,'aSO5fQTmHNY FjBDbTwIFs0',40],
-    ['normal','I Will Always Love You','Whitney Houston',1992,'3JWTaaS7LdU',40],
-    ['normal','Ça (c\'est vraiment toi)','Téléphone',1982,'YP-P6tBexhk',40],
-    ['normal','Popcorn salé','Santa',2024,'5RM8GCD6xQM',40],
-    ['normal','On s\'attache','Christophe Maé',2007,'rjsG_WGzgTA',40]
+['normal','My Heart Will Go On','Céline Dion',1997,'9bFHsd3o1w0 F2RnxZnubCM HmA7vHGH1wI',40],
+['normal','Vanina','Dave',1974,'7k3tHaX1tys DHszVIYdESM',40],
+['normal','Capitaine abandonné','Gold',1985,'PHKW3awqREs',40],
+['normal','Smells Like Teen Spirit','Nirvana',1991,'hTWKbfoikeg',40],
+['normal','Désolé','Sexion d\'Assaut',2010,'NLAbYWKwrfk',40],
+['normal','Quand la musique est bonne','Jean-Jacques Goldman',1982,'-boDeijWuOY 03X9u3v9DAM',40],
+['normal','You\'re Beautiful','James Blunt',2005,'oofSnsGkops',40],
+['normal','Les lacs du Connemara','Michel Sardou',1981,'bpEmjxobvbY',40],
+['normal','Hello','Adele',2015,'YQHsXMglC9A',40],
+['normal','Double je','Christophe Willem',2007,'MYP_4OlwCZY',40],
+['normal','Bad Guy','Billie Eilish',2019,'DyDfgMOUjCI',40],
+['normal','Je suis malade','Serge Lama',1973,'1Zaxl5y3E0A CHOcuP0gUR0 HDbpZpm9j9c',40],
+['normal','Crazy in Love','Beyoncé',2003,'ViwtNLUqkMY',40],
+['normal','Celui','Colonel Reyel',2011,'KyXW64L-XZA',40],
+['normal','Girls Just Want to Have Fun','Cyndi Lauper',1983,'PIb6AZdTr-A',40],
+['normal','Tout oublier','Angèle ft. Roméo Elvis',2018,'Fy1xQSiLx8U',40],
+['normal','Bad Romance','Lady Gaga',2009,'qrO4YZeyl0I',40],
+['normal','Bouge de là','MC Solaar',1990,'rhvj9nTiSnM',40],
+['normal','Never Gonna Give You Up','Rick Astley',1987,'dQw4w9WgXcQ',40],
+['normal','Tu m\'oublieras','Larusso',1998,'PhhlsC1q4TU e6g3z4CrhlA',40],
+['normal','Dai Dai','Shakira',2026,'',40],
+['normal','ABC','The Jackson 5',1970,'ISqzbbZVIiU ho7796-au8U',40],
+['normal','Gaby oh Gaby','Alain Bashung',1980,'gPKqSkC4-Rw',40],
+['normal','Calm Down','Rema & Selena Gomez',2022,'WcIcVapfqXw',40],
+['normal','Dernière danse','Indila',2013,'K5KAc5CoCuk',40],
+['normal','Dragostea din tei','O-Zone',2004,'YnopHCL1Jk8',40],
+['normal','Parisienne','Gims & La Mano 1.9',2025,'7CGKeID7nRc',40],
+['normal','Mambo No. 5','Lou Bega',1999,'EK_LN3XEcnw',40],
+['normal','Santé','Stromae',2021,'P3QS83ubhHE',40],
+['normal','Toute première fois','Jeanne Mas',1984,'h2bXkk4VbgE',40],
+['normal','Foule sentimentale','Alain Souchon',1993,'V_SNDGwwGFM',40],
+['normal','Jolie nana','Aya Nakamura',2020,'bSi8w6xJwVc',40],
+['normal','Comme des enfants','Cœur de pirate',2008,'PaUI6Tvd1sA',40],
+['normal','Gangsta\'s Paradise','Coolio',1995,'fPO76Jlnz6c 6-IRnDofg6Y SQCSxqScSVQ',40],
+['normal','Mamy Blue','Nicoletta',1971,'rDB_Fkxlycs w6adcXXRcUU',40],
+['normal','Can\'t Stop the Feeling!','Justin Timberlake',2016,'ru0K8uYEZWw',40],
+['normal','Mon mec à moi','Patricia Kaas',1988,'mQMi3ms8ujw',40],
+['normal','Love Is All Around','Wet Wet Wet',1994,'h3gEkwhdXUE kb_7FsQUaU4',40],
+['normal','Avenir','Louane',2014,'W6cp9FakTlo niyGWxVE-e4',40],
+['normal','Marly-Gomont','Kamini',2006,'GGPXjiwlWZc',40],
+['normal','Où sont les femmes ?','Patrick Juvet',1977,'s2LYd02skrY i96JJxep5Po',40],
+['normal','Me gustas tú','Manu Chao',2001,'rs6Y4kZ8qtw',40],
+['normal','Hélène','Roch Voisine',1989,'SSKIvNhoNYo',40],
+['normal','Bohemian Rhapsody','Queen',1975,'fJ9rUzIMcZQ',40],
+['normal','Le sens de la vie','Tal',2012,'nq2cr1D3bvQ',40],
+['normal','Dur dur d\'être bébé','Jordy',1992,'_jhFFh98xWQ',40],
+['normal','Dommage','Bigflo & Oli',2017,'8AF-Sm8d8yk',40],
+['normal','Ceux qu\'on était','Pierre Garnier',2024,'xhG45EjK14I',40],
+['normal','Don\'t Go Breaking My Heart','Elton John & Kiki Dee',1976,'z0qW9P-uYfM',40],
+['normal','T\'en va pas','Elsa',1986,'TeaKAB-IxOE',40],
+['normal','J\'attends l\'amour','Jenifer',2002,'ufqbtwBSEis',40],
+['normal','Lucie','Pascal Obispo',1996,'2GZxqT7o8jc',40],
+['normal','Y.M.C.A.','Village People',1978,'CS9OO0S5w2k',40],
+['normal','Seul','Garou',2000,'svuEn_HfgHw',40],
+['normal','Laissez-moi danser','Dalida',1979,'S80hu1LO-04',40],
+['normal','Miracle','Calvin Harris & Ellie Goulding',2023,'961v0E3b01g',40],
+['normal','Qui saura','Mike Brant',1972,'K5axIRMntLw',40]
   ]
 };
 const FAM2 = {
-  name: 'fam2', label: 'Familial 1970-2025 · Vol. 2',
-  title: '1970-2025 · VOL.2', color: '#9B6BFF', q: 12, a: 6, next: '1970-2025 · VOL.3',
+  name: 'fam2', group: 'Familial', label: 'Familial 1970-2026 · Vol. 2', bake: 1,
+  title: '1970-2026 · VOL.2', color: '#9B6BFF', q: 12, a: 6, next: '1970-2026 · VOL.3',
   intro: ['Gs069dndIYk', 10, 'September · Earth, Wind & Fire'],
   tracks: [
-    ['normal','One More Time','Daft Punk',2000,'FGBhQbmPwH8 A2VpR8HahKc fa5IWHDbftI',40],
-    ['normal','L\'Amérique','Joe Dassin',1970,'mJJ9iCKBYcU nr2enzcl83o',40],
-    ['normal','What Is Love','Haddaway',1993,'HEXWRTEbj1I',40],
-    ['normal','Sous le vent','Garou & Céline Dion',2001,'a2_ss9y-VjE',40],
-    ['normal','Levitating','Dua Lipa',2020,'TUVcZfQe-Kw',40],
-    ['normal','Isabelle a les yeux bleus','Les Inconnus',1991,'gLGKsKGyFBI',40],
-    ['normal','Je veux','Zaz',2010,'Tm88QAI8I5A',40],
-    ['normal','Eye of the Tiger','Survivor',1982,'btPJPFnesV4 S-LO6dctBms',40],
-    ['normal','Tonton du bled','113',1999,'bxi67akqWN0',40],
-    ['normal','Dancing Queen','ABBA',1976,'xFrGuyw1V8s',40],
-    ['normal','La kiffance','Naps',2021,'3r9vJI5OiV8',40],
-    ['normal','Macarena','Los del Río',1996,'zWaymcVmJ-A',40],
-    ['normal','Paroles, paroles','Dalida & Alain Delon',1973,'LYAvhujK4nA',40],
-    ['normal','Ordinary','Alex Warren',2025,'u2ah9tWTkmk',40],
-    ['normal','Joe le taxi','Vanessa Paradis',1987,'Ulay2FvUEd8',40],
-    ['normal','Party Rock Anthem','LMFAO',2011,'KQ6zr6kCPj8',40],
-    ['normal','On va s\'aimer','Gilbert Montagné',1983,'tyopCBcj_rQ',40],
-    ['normal','Les mots bleus','Christophe',1974,'xJq3g5jG8Vo',40],
-    ['normal','Take On Me','a-ha',1985,'djV11Xbc914',40],
-    ['normal','Ramenez la coupe à la maison','Vegedream',2018,'RHb5LKnnxLg',40],
-    ['normal','Vogue','Madonna',1990,'GuJQSAiODqI',40],
-    ['normal','Rockollection','Laurent Voulzy',1977,'SNsGPz2_hi4',40],
-    ['normal','Les démons de minuit','Images',1986,'Uv39CPj-oA0',40],
-    ['normal','Aserejé','Las Ketchup',2002,'arZZw8NyPq8 V0PisGe66mY Fz3F4bqUFwc',40],
-    ['normal','Sur ma route','Black M',2014,'U-Z_bZS8t3M',40],
-    ['normal','Lambada','Kaoma',1989,'x6rHRnBikW4 csaUvkYOkLY',40],
-    ['normal','La ballade des gens heureux','Gérard Lenorman',1975,'vBIT2LXUk1o',40],
-    ['normal','Tout va bien','Alonzo ft. Ninho & Naps',2022,'dhULgVfjrt4',40],
-    ['normal','Pour un flirt','Michel Delpech',1971,'ODti1POj86A 6YYyVOn5d1Q',40],
-    ['normal','Respect','Alliance Ethnik',1995,'VTWZ2RyzEKA',40],
-    ['normal','Mon amour','Slimane',2024,'-XyLecY2JyE f-z9PFfpzeE niaeTRN-NDs',40],
-    ['normal','I Will Survive','Gloria Gaynor',1978,'FHhZPp08s74 eEof53s5lmo',40],
-    ['normal','Besoin de rien, envie de toi','Peter & Sloane',1984,'dwrWjjfKWCo Jy21qtn9zCg',40],
-    ['normal','La tribu de Dana','Manau',1998,'80hMEKlLVgQ',40],
-    ['normal','Reine','Dadju',2019,'tVKaN_H35xs',40],
-    ['normal','Ma philosophie','Amel Bent',2004,'D38EUIll1pM',40],
-    ['normal','J\'ai cherché','Amir',2016,'kQysGibXphE',40],
-    ['normal','Parce qu\'on vient de loin','Corneille',2003,'Yg4yWdeW8C4',40],
-    ['normal','Despacito','Luis Fonsi ft. Daddy Yankee',2017,'kJQP7kiw5Fk',40],
-    ['normal','Le lundi au soleil','Claude François',1972,'e1Fm-7FLu4Q u2gYndiOTkg',40],
-    ['normal','Umbrella','Rihanna',2007,'CvBfHwUxHIk xXD5tltX9Pg',40],
-    ['normal','Nuit de folie','Début de Soirée',1988,'yTzyJ7kDLL4',40],
-    ['normal','Hips Don\'t Lie','Shakira',2006,'DUT5rEU6pqM',40],
-    ['normal','Ma petite entreprise','Alain Bashung',1994,'9wflvuzLm2o',40],
-    ['normal','Flowers','Miley Cyrus',2023,'G7KNmW9a75Y',40],
-    ['normal','Il suffira d\'un signe','Jean-Jacques Goldman',1981,'Vav-2sgJ4MI',40],
-    ['normal','Barbie Girl','Aqua',1997,'ZyhrYis509A',40],
-    ['normal','On écrit sur les murs','Kids United',2015,'VV5oVYVGfNc',40],
-    ['normal','Poker Face','Lady Gaga',2008,'bESGLojNYSo',40],
-    ['normal','Le chat','Pow woW',1992,'6AN_45QjOLA',40],
-    ['normal','Gangnam Style','PSY',2012,'9bZkp7q19f0',40],
-    ['normal','Écris l\'histoire','Grégory Lemarchal',2005,'oTD8n2Lq0jE',40],
-    ['normal','Another One Bites the Dust','Queen',1980,'rY0WxgSXdEE',40],
-    ['normal','Alors on danse','Stromae',2009,'7pKrVB5f2W0',40],
-    ['normal','J\'me tire','Maître Gims',2013,'F_rEHfLgdcY',40],
-    ['normal','Born to Be Alive','Patrick Hernandez',1979,'9UaJAnnipkY',40]
+['normal','One More Time','Daft Punk',2000,'FGBhQbmPwH8 A2VpR8HahKc fa5IWHDbftI',40],
+['normal','L\'Amérique','Joe Dassin',1970,'mJJ9iCKBYcU nr2enzcl83o',40],
+['normal','What Is Love','Haddaway',1993,'HEXWRTEbj1I',40],
+['normal','Sous le vent','Garou & Céline Dion',2001,'a2_ss9y-VjE',40],
+['normal','Levitating','Dua Lipa',2020,'TUVcZfQe-Kw',40],
+['normal','Isabelle a les yeux bleus','Les Inconnus',1991,'gLGKsKGyFBI',40],
+['normal','Je veux','Zaz',2010,'Tm88QAI8I5A',40],
+['normal','Eye of the Tiger','Survivor',1982,'btPJPFnesV4 S-LO6dctBms',40],
+['normal','Tonton du bled','113',1999,'bxi67akqWN0',40],
+['normal','Dancing Queen','ABBA',1976,'xFrGuyw1V8s',40],
+['normal','La kiffance','Naps',2021,'3r9vJI5OiV8',40],
+['normal','Macarena','Los del Río',1996,'zWaymcVmJ-A',40],
+['normal','Paroles, paroles','Dalida & Alain Delon',1973,'LYAvhujK4nA',40],
+['normal','Ordinary','Alex Warren',2025,'u2ah9tWTkmk',40],
+['normal','Joe le taxi','Vanessa Paradis',1987,'Ulay2FvUEd8',40],
+['normal','Party Rock Anthem','LMFAO',2011,'KQ6zr6kCPj8',40],
+['normal','On va s\'aimer','Gilbert Montagné',1983,'tyopCBcj_rQ',40],
+['normal','Les mots bleus','Christophe',1974,'xJq3g5jG8Vo',40],
+['normal','Take On Me','a-ha',1985,'djV11Xbc914',40],
+['normal','Ramenez la coupe à la maison','Vegedream',2018,'RHb5LKnnxLg',40],
+['normal','Vogue','Madonna',1990,'GuJQSAiODqI',40],
+['normal','What You Want','Angèle & Justice',2026,'',40],
+['normal','Rockollection','Laurent Voulzy',1977,'SNsGPz2_hi4',40],
+['normal','Les démons de minuit','Images',1986,'Uv39CPj-oA0',40],
+['normal','Aserejé','Las Ketchup',2002,'arZZw8NyPq8 V0PisGe66mY Fz3F4bqUFwc',40],
+['normal','Sur ma route','Black M',2014,'U-Z_bZS8t3M',40],
+['normal','Lambada','Kaoma',1989,'x6rHRnBikW4 csaUvkYOkLY',40],
+['normal','La ballade des gens heureux','Gérard Lenorman',1975,'vBIT2LXUk1o',40],
+['normal','Tout va bien','Alonzo ft. Ninho & Naps',2022,'dhULgVfjrt4',40],
+['normal','Pour un flirt','Michel Delpech',1971,'ODti1POj86A 6YYyVOn5d1Q',40],
+['normal','Respect','Alliance Ethnik',1995,'VTWZ2RyzEKA',40],
+['normal','Mon amour','Slimane',2024,'-XyLecY2JyE f-z9PFfpzeE niaeTRN-NDs',40],
+['normal','I Will Survive','Gloria Gaynor',1978,'FHhZPp08s74 eEof53s5lmo',40],
+['normal','Besoin de rien, envie de toi','Peter & Sloane',1984,'dwrWjjfKWCo Jy21qtn9zCg',40],
+['normal','La tribu de Dana','Manau',1998,'80hMEKlLVgQ',40],
+['normal','Reine','Dadju',2019,'tVKaN_H35xs',40],
+['normal','Ma philosophie','Amel Bent',2004,'D38EUIll1pM',40],
+['normal','J\'ai cherché','Amir',2016,'kQysGibXphE',40],
+['normal','Parce qu\'on vient de loin','Corneille',2003,'Yg4yWdeW8C4',40],
+['normal','Despacito','Luis Fonsi ft. Daddy Yankee',2017,'kJQP7kiw5Fk',40],
+['normal','Le lundi au soleil','Claude François',1972,'e1Fm-7FLu4Q u2gYndiOTkg',40],
+['normal','Umbrella','Rihanna',2007,'CvBfHwUxHIk xXD5tltX9Pg',40],
+['normal','Nuit de folie','Début de Soirée',1988,'yTzyJ7kDLL4',40],
+['normal','Hips Don\'t Lie','Shakira',2006,'DUT5rEU6pqM',40],
+['normal','Ma petite entreprise','Alain Bashung',1994,'9wflvuzLm2o',40],
+['normal','Flowers','Miley Cyrus',2023,'G7KNmW9a75Y',40],
+['normal','Il suffira d\'un signe','Jean-Jacques Goldman',1981,'Vav-2sgJ4MI',40],
+['normal','Barbie Girl','Aqua',1997,'ZyhrYis509A',40],
+['normal','On écrit sur les murs','Kids United',2015,'VV5oVYVGfNc',40],
+['normal','Poker Face','Lady Gaga',2008,'bESGLojNYSo',40],
+['normal','Le chat','Pow woW',1992,'6AN_45QjOLA',40],
+['normal','Gangnam Style','PSY',2012,'9bZkp7q19f0',40],
+['normal','Écris l\'histoire','Grégory Lemarchal',2005,'oTD8n2Lq0jE',40],
+['normal','Another One Bites the Dust','Queen',1980,'rY0WxgSXdEE',40],
+['normal','Alors on danse','Stromae',2009,'7pKrVB5f2W0',40],
+['normal','J\'me tire','Maître Gims',2013,'F_rEHfLgdcY',40],
+['normal','Born to Be Alive','Patrick Hernandez',1979,'9UaJAnnipkY',40]
   ]
 };
-const FAM3 = {
-  name: 'fam3', label: 'Familial 1970-2025 · Vol. 3',
-  title: '1970-2025 · VOL.3', color: '#00B89C', q: 12, a: 6, next: '1970-2025 · VOL.1',
+const FAM1 = {
+  name: 'fam1', group: 'Familial', label: 'Familial 1970-2026 · Vol. 1', bake: 1,
+  title: '1970-2026 · VOL.1', color: '#FF5A36', q: 12, a: 6, next: '1970-2026 · VOL.2',
   intro: ['Gs069dndIYk', 10, 'September · Earth, Wind & Fire'],
   tracks: [
-    ['normal','My Heart Will Go On','Céline Dion',1997,'9bFHsd3o1w0 F2RnxZnubCM HmA7vHGH1wI',40],
-    ['normal','Vanina','Dave',1974,'7k3tHaX1tys DHszVIYdESM',40],
-    ['normal','Capitaine abandonné','Gold',1985,'PHKW3awqREs',40],
-    ['normal','Smells Like Teen Spirit','Nirvana',1991,'hTWKbfoikeg',40],
-    ['normal','Désolé','Sexion d\'Assaut',2010,'NLAbYWKwrfk',40],
-    ['normal','Quand la musique est bonne','Jean-Jacques Goldman',1982,'-boDeijWuOY 03X9u3v9DAM',40],
-    ['normal','You\'re Beautiful','James Blunt',2005,'oofSnsGkops',40],
-    ['normal','Les lacs du Connemara','Michel Sardou',1981,'bpEmjxobvbY',40],
-    ['normal','Hello','Adele',2015,'YQHsXMglC9A',40],
-    ['normal','Double je','Christophe Willem',2007,'MYP_4OlwCZY',40],
-    ['normal','Bad Guy','Billie Eilish',2019,'DyDfgMOUjCI',40],
-    ['normal','Je suis malade','Serge Lama',1973,'1Zaxl5y3E0A CHOcuP0gUR0 HDbpZpm9j9c',40],
-    ['normal','Crazy in Love','Beyoncé',2003,'ViwtNLUqkMY',40],
-    ['normal','Celui','Colonel Reyel',2011,'KyXW64L-XZA',40],
-    ['normal','Girls Just Want to Have Fun','Cyndi Lauper',1983,'PIb6AZdTr-A',40],
-    ['normal','Tout oublier','Angèle ft. Roméo Elvis',2018,'Fy1xQSiLx8U',40],
-    ['normal','Bad Romance','Lady Gaga',2009,'qrO4YZeyl0I',40],
-    ['normal','Bouge de là','MC Solaar',1990,'rhvj9nTiSnM',40],
-    ['normal','Never Gonna Give You Up','Rick Astley',1987,'dQw4w9WgXcQ',40],
-    ['normal','Tu m\'oublieras','Larusso',1998,'PhhlsC1q4TU e6g3z4CrhlA',40],
-    ['normal','ABC','The Jackson 5',1970,'ISqzbbZVIiU ho7796-au8U',40],
-    ['normal','Gaby oh Gaby','Alain Bashung',1980,'gPKqSkC4-Rw',40],
-    ['normal','Calm Down','Rema & Selena Gomez',2022,'WcIcVapfqXw',40],
-    ['normal','Dernière danse','Indila',2013,'K5KAc5CoCuk',40],
-    ['normal','Dragostea din tei','O-Zone',2004,'YnopHCL1Jk8',40],
-    ['normal','Parisienne','Gims & La Mano 1.9',2025,'7CGKeID7nRc',40],
-    ['normal','Mambo No. 5','Lou Bega',1999,'EK_LN3XEcnw',40],
-    ['normal','Santé','Stromae',2021,'P3QS83ubhHE',40],
-    ['normal','Toute première fois','Jeanne Mas',1984,'h2bXkk4VbgE',40],
-    ['normal','Foule sentimentale','Alain Souchon',1993,'V_SNDGwwGFM',40],
-    ['normal','Jolie nana','Aya Nakamura',2020,'bSi8w6xJwVc',40],
-    ['normal','Comme des enfants','Cœur de pirate',2008,'PaUI6Tvd1sA',40],
-    ['normal','Gangsta\'s Paradise','Coolio',1995,'fPO76Jlnz6c 6-IRnDofg6Y SQCSxqScSVQ',40],
-    ['normal','Mamy Blue','Nicoletta',1971,'rDB_Fkxlycs w6adcXXRcUU',40],
-    ['normal','Can\'t Stop the Feeling!','Justin Timberlake',2016,'ru0K8uYEZWw',40],
-    ['normal','Mon mec à moi','Patricia Kaas',1988,'mQMi3ms8ujw',40],
-    ['normal','Love Is All Around','Wet Wet Wet',1994,'h3gEkwhdXUE kb_7FsQUaU4',40],
-    ['normal','Avenir','Louane',2014,'W6cp9FakTlo niyGWxVE-e4',40],
-    ['normal','Marly-Gomont','Kamini',2006,'GGPXjiwlWZc',40],
-    ['normal','Où sont les femmes ?','Patrick Juvet',1977,'s2LYd02skrY i96JJxep5Po',40],
-    ['normal','Me gustas tú','Manu Chao',2001,'rs6Y4kZ8qtw',40],
-    ['normal','Hélène','Roch Voisine',1989,'SSKIvNhoNYo',40],
-    ['normal','Bohemian Rhapsody','Queen',1975,'fJ9rUzIMcZQ',40],
-    ['normal','Le sens de la vie','Tal',2012,'nq2cr1D3bvQ',40],
-    ['normal','Dur dur d\'être bébé','Jordy',1992,'_jhFFh98xWQ',40],
-    ['normal','Dommage','Bigflo & Oli',2017,'8AF-Sm8d8yk',40],
-    ['normal','Ceux qu\'on était','Pierre Garnier',2024,'xhG45EjK14I',40],
-    ['normal','Don\'t Go Breaking My Heart','Elton John & Kiki Dee',1976,'z0qW9P-uYfM',40],
-    ['normal','T\'en va pas','Elsa',1986,'TeaKAB-IxOE',40],
-    ['normal','J\'attends l\'amour','Jenifer',2002,'ufqbtwBSEis',40],
-    ['normal','Lucie','Pascal Obispo',1996,'2GZxqT7o8jc',40],
-    ['normal','Y.M.C.A.','Village People',1978,'CS9OO0S5w2k',40],
-    ['normal','Seul','Garou',2000,'svuEn_HfgHw',40],
-    ['normal','Laissez-moi danser','Dalida',1979,'S80hu1LO-04',40],
-    ['normal','Miracle','Calvin Harris & Ellie Goulding',2023,'961v0E3b01g',40],
-    ['normal','Qui saura','Mike Brant',1972,'K5axIRMntLw',40]
+['normal','Waka Waka','Shakira',2010,'pRpeEdMmmQ0',40],
+['normal','Je danse le mia','IAM',1994,'7ceNf9qJjgc',40],
+['normal','Darla dirladada','Dalida',1970,'UERmKlVUVVg',40],
+['normal','Savoir aimer','Florent Pagny',1997,'g-gh2hIRhkc',40],
+['normal','Alexandrie Alexandra','Claude François',1978,'ZRaOzXS1slI NTY3LevaQQ0',40],
+['normal','As It Was','Harry Styles',2022,'H5v3kku4y6Q',40],
+['normal','Papaoutai','Stromae',2013,'oiKj0Z_Xnjc',40],
+['normal','Imagine','John Lennon',1971,'YkgkThdzX-8 rAn-AWXtHv0',40],
+['normal','Casser la voix','Patrick Bruel',1989,'r-951A8fuoU C0V8plVIKRE',40],
+['normal','Golden','HUNTR/X',2025,'yebNIHKAC4A',40],
+['normal','Pour le plaisir','Herbert Léonard',1981,'2fy-h6QcfkE',40],
+['normal','Pas là','Vianney',2015,'nBI0bDH8W28',40],
+['normal','Ella, elle l\'a','France Gall',1987,'lgHGU8gqz9U',40],
+['normal','Wannabe','Spice Girls',1996,'gJLIiF15wjQ',40],
+['normal','Moi… Lolita','Alizée',2000,'QpbHdIrtpNo',40],
+['normal','Balance ton quoi','Angèle',2019,'Hi7Rx3En7-k',40],
+['normal','Le chemin','Kyo ft. Sita',2003,'CLuOd8xMRRo',40],
+['normal','Cold Heart','Elton John & Dua Lipa',2021,'qod03PVTLqk',40],
+['normal','Je l\'aime à mourir','Francis Cabrel',1979,'92tkZQB-Uj4 GkcamOdXlus wQW1rnRrPx4',40],
+['normal','Andalouse','Kendji Girac',2014,'FndmvPkI1Ms',40],
+['normal','I Just Might','Bruno Mars',2026,'',40],
+['normal','Une belle histoire','Michel Fugain',1972,'hHiD6ShYCCA Vv_BvLmSBWg',40],
+['normal','Shape of You','Ed Sheeran',2017,'JGwWNGJdvx8',40],
+['normal','Moulaga','Heuss L\'Enfoiré ft. Jul',2020,'5OAysfkcMjg',40],
+['normal','Daddy Cool','Boney M.',1976,'MjspoVRHF2k',40],
+['normal','Djadja','Aya Nakamura',2018,'iPGgnzc34tY',40],
+['normal','U Can\'t Touch This','MC Hammer',1990,'otCpCn0l4Wo',40],
+['normal','Caravane','Raphaël',2005,'BavRUkWfLrQ xHJoY0oSD_Y',40],
+['normal','Someone Like You','Adele',2011,'hLQl3WQQoQ0',40],
+['normal','Pour que tu m\'aimes encore','Céline Dion',1995,'AzaTyxMduH4',40],
+['normal','Stayin\' Alive','Bee Gees',1977,'I_izvAbhExY',40],
+['normal','L\'Aziza','Daniel Balavoine',1985,'O4ACXQxCgc8',40],
+['normal','La boulette','Diam\'s',2006,'OC2R5fvJsxo',40],
+['normal','What\'s Up','4 Non Blondes',1993,'6NXnxTNIWkc',40],
+['normal','L\'été indien','Joe Dassin',1975,'tQb4eWCAq8c',40],
+['normal','I Gotta Feeling','Black Eyed Peas',2009,'uSD4vsh1zDA Wnn6M1nNiKQ',40],
+['normal','Si j\'étais président','Gérard Lenorman',1980,'DlaXWRek4rE s565nXsXTrg',40],
+['normal','La symphonie des éclairs','Zaho de Sagazan',2023,'pqo59FkF_5g',40],
+['normal','Voyage, voyage','Desireless',1986,'NlgmH5q9uNk fhC4WHSay6c',40],
+['normal','Waterloo','ABBA',1974,'Sj_9CiNkkn4 3FsVeMz1F5c',40],
+['normal','Belle','Garou, Daniel Lavoie & Patrick Fiori',1998,'LlHxrI2O2aY',40],
+['normal','Cosmo','Soprano',2016,'3-IUHJdiE5Q',40],
+['normal','Désenchantée','Mylène Farmer',1991,'vkiyW0vqat8 6S8XiESLnLc',40],
+['normal','Près de moi','Lorie',2001,'T1rdEgF29FQ',40],
+['normal','Don\'t Worry, Be Happy','Bobby McFerrin',1988,'d-diB65scQU',40],
+['normal','Toi + moi','Grégoire',2008,'kOru9ITtVIg',40],
+['normal','Envole-moi','Jean-Jacques Goldman',1984,'oltptNDHocw',40],
+['normal','Manhattan-Kaboul','Renaud & Axelle Red',2002,'0qeV8PDBH8E',40],
+['normal','Billie Jean','Michael Jackson',1983,'Zi_XLOBDo_Y',40],
+['normal','Avant qu\'elle parte','Sexion d\'Assaut',2012,'lN2ozTZNJC0',40],
+['normal','La maladie d\'amour','Michel Sardou',1973,'EYQF1Iy0C_4',40],
+['normal','Tomber la chemise','Zebda',1999,'TJR8BdJvNYg',40],
+['normal','Vois sur ton chemin','Les Choristes',2004,'aSO5fQTmHNY FjBDbTwIFs0',40],
+['normal','I Will Always Love You','Whitney Houston',1992,'3JWTaaS7LdU',40],
+['normal','Ça (c\'est vraiment toi)','Téléphone',1982,'YP-P6tBexhk',40],
+['normal','Popcorn salé','Santa',2024,'5RM8GCD6xQM',40],
+['normal','On s\'attache','Christophe Maé',2007,'rjsG_WGzgTA',40]
   ]
 };
-const PRESETS = { facile: DEFAULT, moyen: MOYEN, difficile: DIFFICILE, r1520f: R1520F, r1520m: R1520M, r1520d: R1520D, fam1: FAM1, fam2: FAM2, fam3: FAM3 };
+const D80V1 = {
+  name: 'd80v1', group: 'Années 80', label: 'Années 80 · Vol. 1', bake: 1,
+  title: 'ANNÉES 80 · VOL.1', color: '#FF2E88', q: 14, a: 7, next: 'ANNÉES 80 · VOL.2',
+  intro: ['Gs069dndIYk', 10, 'September · Earth, Wind & Fire'],
+  tracks: [
+    ['normal','Like a Prayer','Madonna',1989,'',40],
+    ['normal','Libertine','Mylène Farmer',1986,'',40],
+    ['normal','Un roman d\'amitié','Elsa & Glenn Medeiros',1988,'',40],
+    ['normal','Ghostbusters','Ray Parker Jr.',1984,'',40],
+    ['normal','L\'aventurier','Indochine',1982,'',40],
+    ['normal','Belle-Île-en-Mer, Marie-Galante','Laurent Voulzy',1985,'',40],
+    ['normal','Il est libre Max','Hervé Cristiani',1981,'',40],
+    ['normal','Macumba','Jean-Pierre Mader',1985,'',40],
+    ['normal','Africa','Toto',1982,'',40],
+    ['normal','Elle est d\'ailleurs','Pierre Bachelet',1980,'',40],
+    ['normal','Smooth Criminal','Michael Jackson',1988,'',40],
+    ['normal','L\'encre de tes yeux','Francis Cabrel',1980,'',40],
+    ['normal','Cœur de loup','Philippe Lafontaine',1989,'',40],
+    ['normal','Call Me','Blondie',1980,'',40],
+    ['normal','Une autre histoire','Gérard Blanc',1987,'',40],
+    ['normal','Total Eclipse of the Heart','Bonnie Tyler',1983,'',40],
+    ['normal','Les Bêtises','Sabine Paturel',1986,'',40],
+    ['normal','Morgane de toi','Renaud',1983,'',40],
+    ['normal','I Wanna Dance with Somebody','Whitney Houston',1987,'',40],
+    ['normal','Oui je l\'adore','Pauline Ester',1989,'',40],
+    ['normal','The Final Countdown','Europe',1986,'',40],
+    ['normal','Il tape sur des bambous','Philippe Lavil',1982,'',40],
+    ['normal','Viens boire un p\'tit coup à la maison','Licence IV',1987,'',40],
+    ['normal','Wake Me Up Before You Go-Go','Wham!',1984,'',40],
+    ['normal','N\'importe quoi','Florent Pagny',1988,'',40],
+    ['normal','Live Is Life','Opus',1985,'',40],
+    ['normal','Cargo','Axel Bauer',1983,'',40],
+    ['normal','Kids in America','Kim Wilde',1981,'',40],
+    ['normal','Femme libérée','Cookie Dingler',1984,'',40],
+    ['normal','Être une femme','Michel Sardou',1981,'',40]
+  ]
+};
+const D80V2 = {
+  name: 'd80v2', group: 'Années 80', label: 'Années 80 · Vol. 2', bake: 1,
+  title: 'ANNÉES 80 · VOL.2', color: '#FF2E88', q: 14, a: 7, next: 'ANNÉES 80 · VOL.3',
+  intro: ['Gs069dndIYk', 10, 'September · Earth, Wind & Fire'],
+  tracks: [
+    ['normal','Ultra moderne solitude','Alain Souchon',1988,'',40],
+    ['normal','Thriller','Michael Jackson',1983,'',40],
+    ['normal','On the Road Again','Bernard Lavilliers',1988,'',40],
+    ['normal','Chante','Les Forbans',1982,'',40],
+    ['normal','Sweet Child o\' Mine','Guns N\' Roses',1988,'',40],
+    ['normal','Quelque chose de Tennessee','Johnny Hallyday',1985,'',40],
+    ['normal','Mourir sur scène','Dalida',1983,'',40],
+    ['normal','Tainted Love','Soft Cell',1981,'',40],
+    ['normal','Ouragan','Stéphanie',1986,'',40],
+    ['normal','Another Day in Paradise','Phil Collins',1989,'',40],
+    ['normal','J\'aime regarder les filles','Patrick Coutin',1981,'',40],
+    ['normal','I Just Called to Say I Love You','Stevie Wonder',1984,'',40],
+    ['normal','Place des grands hommes','Patrick Bruel',1989,'',40],
+    ['normal','Sweet Dreams (Are Made of This)','Eurythmics',1983,'',40],
+    ['normal','C\'est comme ça','Les Rita Mitsouko',1986,'',40],
+    ['normal','Come On Eileen','Dexys Midnight Runners',1982,'',40],
+    ['normal','Amoureux solitaires','Lio',1980,'',40],
+    ['normal','Livin\' on a Prayer','Bon Jovi',1986,'',40],
+    ['normal','T\'as le look coco','Laroche Valmont',1984,'',40],
+    ['normal','(I\'ve Had) The Time of My Life','Bill Medley & Jennifer Warnes',1987,'',40],
+    ['normal','Chacun fait (c\'qui lui plaît)','Chagrin d\'amour',1981,'',40],
+    ['normal','Bamboléo','Gipsy Kings',1987,'',40],
+    ['normal','Mon fils ma bataille','Daniel Balavoine',1980,'',40],
+    ['normal','Mademoiselle chante le blues','Patricia Kaas',1987,'',40],
+    ['normal','Partenaire particulier','Partenaire Particulier',1985,'',40],
+    ['normal','The Winner Takes It All','ABBA',1980,'',40],
+    ['normal','Femmes, je vous aime','Julien Clerc',1982,'',40],
+    ['normal','We Are the World','USA for Africa',1985,'',40],
+    ['normal','Je te survivrai','Jean-Pierre François',1989,'',40],
+    ['normal','Encore un matin','Jean-Jacques Goldman',1984,'',40]
+  ]
+};
+const D80V3 = {
+  name: 'd80v3', group: 'Années 80', label: 'Années 80 · Vol. 3', bake: 1,
+  title: 'ANNÉES 80 · VOL.3', color: '#FF2E88', q: 14, a: 7, next: 'ANNÉES 90 · VOL.1',
+  intro: ['Gs069dndIYk', 10, 'September · Earth, Wind & Fire'],
+  tracks: [
+    ['normal','Femme que j\'aime','Jean-Luc Lahaye',1982,'',40],
+    ['normal','Je te promets','Johnny Hallyday',1986,'',40],
+    ['normal','Africa','Rose Laurens',1982,'',40],
+    ['normal','Marche à l\'ombre','Renaud',1980,'',40],
+    ['normal','Pump Up the Jam','Technotronic',1989,'',40],
+    ['normal','Vertige de l\'amour','Alain Bashung',1981,'',40],
+    ['normal','Fast Car','Tracy Chapman',1988,'',40],
+    ['normal','Confidence pour confidence','Jean Schultheis',1981,'',40],
+    ['normal','Mise au point','Jakie Quartz',1983,'',40],
+    ['normal','L\'Amour à la plage','Niagara',1986,'',40],
+    ['normal','Zouk-la sé sèl médikaman nou ni','Kassav\'',1984,'',40],
+    ['normal','With or Without You','U2',1987,'',40],
+    ['normal','Canary Bay','Indochine',1985,'',40],
+    ['normal','Under Pressure','Queen & David Bowie',1981,'',40],
+    ['normal','Jour de neige','Elsa',1988,'',40],
+    ['normal','En rouge et noir','Jeanne Mas',1986,'',40],
+    ['normal','I Should Be So Lucky','Kylie Minogue',1988,'',40],
+    ['normal','Week-end à Rome','Étienne Daho',1984,'',40],
+    ['normal','La Bamba','Los Lobos',1987,'',40],
+    ['normal','Si j\'étais un homme','Diane Tell',1980,'',40],
+    ['normal','Listen to Your Heart','Roxette',1989,'',40],
+    ['normal','Tous les cris les S.O.S.','Daniel Balavoine',1985,'',40],
+    ['normal','All Night Long (All Night)','Lionel Richie',1983,'',40],
+    ['normal','Pourvu qu\'elles soient douces','Mylène Farmer',1988,'',40],
+    ['normal','Like a Virgin','Madonna',1984,'',40],
+    ['normal','Elle a fait un bébé toute seule','Jean-Jacques Goldman',1987,'',40],
+    ['normal','Gloria','Laura Branigan',1982,'',40],
+    ['normal','Marcia Baïla','Les Rita Mitsouko',1985,'',40],
+    ['normal','Flashdance... What a Feeling','Irene Cara',1983,'',40],
+    ['normal','Back in Black','AC/DC',1980,'',40]
+  ]
+};
+const D90V1 = {
+  name: 'd90v1', group: 'Années 90', label: 'Années 90 · Vol. 1', bake: 1,
+  title: 'ANNÉES 90 · VOL.1', color: '#00C2FF', q: 14, a: 7, next: 'ANNÉES 90 · VOL.2',
+  intro: ['Gs069dndIYk', 10, 'September · Earth, Wind & Fire'],
+  tracks: [
+    ['normal','Petit frère','IAM',1997,'',40],
+    ['normal','La Corrida','Francis Cabrel',1994,'',40],
+    ['normal','Partir un jour','2Be3',1996,'',40],
+    ['normal','Il y a trop de gens qui t\'aiment','Hélène Ségara',1999,'',40],
+    ['normal','The Rhythm of the Night','Corona',1994,'',40],
+    ['normal','Auteuil Neuilly Passy','Les Inconnus',1991,'',40],
+    ['normal','La copa de la vida','Ricky Martin',1998,'',40],
+    ['normal','Le Pouvoir des fleurs','Laurent Voulzy',1992,'',40],
+    ['normal','Tandem','Vanessa Paradis',1990,'',40],
+    ['normal','J\'t\'emmène au vent','Louise Attaque',1997,'',40],
+    ['normal','La Zoubida','Lagaf\'',1991,'',40],
+    ['normal','Il me dit que je suis belle','Patricia Kaas',1993,'',40],
+    ['normal','Victime de la mode','MC Solaar',1991,'',40],
+    ['normal','Scatman (Ski-Ba-Bop-Ba-Dop-Bop)','Scatman John',1995,'',40],
+    ['normal','Lambé an dro','Matmatah',1998,'',40],
+    ['normal','Aïcha','Khaled',1996,'',40],
+    ['normal','Sur la route','Gérald de Palmas',1994,'',40],
+    ['normal','Vivre pour le meilleur','Johnny Hallyday',1999,'',40],
+    ['normal','Rhythm Is a Dancer','Snap!',1992,'',40],
+    ['normal','Chanter pour ceux qui sont loin de chez eux','Lââm',1998,'',40],
+    ['normal','(Everything I Do) I Do It for You','Bryan Adams',1991,'',40],
+    ['normal','Zen','Zazie',1995,'',40],
+    ['normal','Blue (Da Ba Dee)','Eiffel 65',1999,'',40],
+    ['normal','Bye Bye','Ménélik',1995,'',40],
+    ['normal','All That She Wants','Ace of Base',1993,'',40],
+    ['normal','Maldòn','Zouk Machine',1990,'',40],
+    ['normal','Saturday Night','Whigfield',1994,'',40],
+    ['normal','Killing Me Softly','Fugees',1996,'',40],
+    ['normal','Ice Ice Baby','Vanilla Ice',1990,'',40],
+    ['normal','Men in Black','Will Smith',1997,'',40]
+  ]
+};
+const D90V2 = {
+  name: 'd90v2', group: 'Années 90', label: 'Années 90 · Vol. 2', bake: 1,
+  title: 'ANNÉES 90 · VOL.2', color: '#00C2FF', q: 14, a: 7, next: 'ANNÉES 90 · VOL.3',
+  intro: ['Gs069dndIYk', 10, 'September · Earth, Wind & Fire'],
+  tracks: [
+    ['normal','Les Filles du bord de mer','Arno',1993,'',40],
+    ['normal','Né en 17 à Leidenstadt','Fredericks Goldman Jones',1991,'',40],
+    ['normal','Je t\'aime','Lara Fabian',1996,'',40],
+    ['normal','Que mon cœur lâche','Mylène Farmer',1992,'',40],
+    ['normal','Né ici','Doc Gynéco',1996,'',40],
+    ['normal','Black or White','Michael Jackson',1991,'',40],
+    ['normal','Si tu veux m\'essayer','Florent Pagny',1997,'',40],
+    ['normal','It Must Have Been Love','Roxette',1990,'',40],
+    ['normal','Dieu m\'a donné la foi','Ophélie Winter',1995,'',40],
+    ['normal','Everybody (Backstreet\'s Back)','Backstreet Boys',1997,'',40],
+    ['normal','J\'te l\'dis quand même','Patrick Bruel',1990,'',40],
+    ['normal','It\'s My Life','Dr. Alban',1992,'',40],
+    ['normal','Tellement je t\'aime','Faudel',1997,'',40],
+    ['normal','Losing My Religion','R.E.M.',1991,'',40],
+    ['normal','Emmène-moi','Allan Théo',1997,'',40],
+    ['normal','Boombastic','Shaggy',1995,'',40],
+    ['normal','Didi','Khaled',1992,'',40],
+    ['normal','Ma Benz','Suprême NTM',1998,'',40],
+    ['normal','Le lion est mort ce soir','Pow woW',1992,'',40],
+    ['normal','Music Sounds Better with You','Stardust',1998,'',40],
+    ['normal','Nouveau western','MC Solaar',1994,'',40],
+    ['normal','Angela','Saïan Supa Crew',1999,'',40],
+    ['normal','Mr. Vain','Culture Beat',1993,'',40],
+    ['normal','Mon papa à moi est un gangster','Stomy Bugsy',1996,'',40],
+    ['normal','...Baby One More Time','Britney Spears',1998,'',40],
+    ['normal','Tombé pour elle','Pascal Obispo',1990,'',40],
+    ['normal','Don\'t Speak','No Doubt',1996,'',40],
+    ['normal','Mangez-moi ! Mangez-moi !','Billy Ze Kick et les Gamins en Folie',1994,'',40],
+    ['normal','Children','Robert Miles',1996,'',40],
+    ['normal','(I Can\'t Help) Falling in Love with You','UB40',1993,'',40]
+  ]
+};
+const D90V3 = {
+  name: 'd90v3', group: 'Années 90', label: 'Années 90 · Vol. 3', bake: 1,
+  title: 'ANNÉES 90 · VOL.3', color: '#00C2FF', q: 14, a: 7, next: 'ANNÉES 2000 · VOL.1',
+  intro: ['Gs069dndIYk', 10, 'September · Earth, Wind & Fire'],
+  tracks: [
+    ['normal','The Show Must Go On','Queen',1991,'',40],
+    ['normal','Léa','Louise Attaque',1997,'',40],
+    ['normal','Earth Song','Michael Jackson',1995,'',40],
+    ['normal','Qui a le droit','Patrick Bruel',1991,'',40],
+    ['normal','Believe','Cher',1998,'',40],
+    ['normal','Je t\'aime mélancolie','Mylène Farmer',1991,'',40],
+    ['normal','Freed from Desire','Gala',1996,'',40],
+    ['normal','S\'il suffisait d\'aimer','Céline Dion',1998,'',40],
+    ['normal','Be My Baby','Vanessa Paradis',1992,'',40],
+    ['normal','Simple et funky','Alliance Ethnik',1996,'',40],
+    ['normal','I Want It That Way','Backstreet Boys',1999,'',40],
+    ['normal','Caroline','MC Solaar',1991,'',40],
+    ['normal','I\'ll Be Missing You','Puff Daddy & Faith Evans',1997,'',40],
+    ['normal','Sous les jupes des filles','Alain Souchon',1993,'',40],
+    ['normal','Un-Break My Heart','Toni Braxton',1996,'',40],
+    ['normal','Allumer le feu','Johnny Hallyday',1998,'',40],
+    ['normal','Zombie','The Cranberries',1994,'',40],
+    ['normal','L\'Hymne de nos campagnes','Tryo',1998,'',40],
+    ['normal','Would I Lie to You?','Charles & Eddie',1992,'',40],
+    ['normal','Bad Boys de Marseille','Akhenaton',1995,'',40],
+    ['normal','Au fur et à mesure','Liane Foly',1993,'',40],
+    ['normal','Ironic','Alanis Morissette',1995,'',40],
+    ['normal','Plus que tout au monde','Pascal Obispo',1992,'',40],
+    ['normal','Nothing Compares 2 U','Sinéad O\'Connor',1990,'',40],
+    ['normal','Sensualité','Axelle Red',1993,'',40],
+    ['normal','Un jour en France','Noir Désir',1996,'',40],
+    ['normal','L\'Autre Finistère','Les Innocents',1992,'',40],
+    ['normal','Chacun sa route','Tonton David',1995,'',40],
+    ['normal','Je m\'appelle Hélène','Hélène Rollès',1993,'',40],
+    ['normal','Joue pas','François Feldman',1990,'',40]
+  ]
+};
+const D00V1 = {
+  name: 'd00v1', group: 'Années 2000', label: 'Années 2000 · Vol. 1', bake: 1,
+  title: 'ANNÉES 2000 · VOL.1', color: '#8BD400', q: 14, a: 7, next: 'ANNÉES 2000 · VOL.2',
+  intro: ['Gs069dndIYk', 10, 'September · Earth, Wind & Fire'],
+  tracks: [
+    ['normal','Premier Gaou','Magic System',2002,'',40],
+    ['normal','Le Dîner','Bénabar',2005,'',40],
+    ['normal','Viva la Vida','Coldplay',2008,'',40],
+    ['normal','Butterfly','Superbus',2006,'',40],
+    ['normal','Yeah!','Usher',2004,'',40],
+    ['normal','Façon Sex','Tribal King',2006,'',40],
+    ['normal','Hey Ya!','Outkast',2003,'',40],
+    ['normal','C\'est chelou','Zaho',2008,'',40],
+    ['normal','Dernière danse','Kyo',2004,'',40],
+    ['normal','When Love Takes Over','David Guetta & Kelly Rowland',2009,'',40],
+    ['normal','Il avait les mots','Sheryfa Luna',2007,'',40],
+    ['normal','Ces soirées-là','Yannick',2000,'',40],
+    ['normal','Je me bats','Kenza Farah',2008,'',40],
+    ['normal','Je n\'ai que mon âme','Natasha St-Pier',2001,'',40],
+    ['normal','La Lettre','Renan Luce',2007,'',40],
+    ['normal','La musique (Angelica)','Star Academy',2001,'',40],
+    ['normal','Tout le bonheur du monde','Sinsemilia',2004,'',40],
+    ['normal','J\'aimerais tellement','Jena Lee',2009,'',40],
+    ['normal','Without Me','Eminem',2002,'',40],
+    ['normal','Un monde parfait','Ilona Mitrecey',2005,'',40],
+    ['normal','Can\'t Get You Out of My Head','Kylie Minogue',2001,'',40],
+    ['normal','Hey Oh','Tragédie',2003,'',40],
+    ['normal','Crazy','Gnarls Barkley',2006,'',40],
+    ['normal','Ma liberté de penser','Florent Pagny',2003,'',40],
+    ['normal','Laisse tomber tes problèmes','Collectif Métissé',2009,'',40],
+    ['normal','Lady (Hear Me Tonight)','Modjo',2000,'',40],
+    ['normal','J\'ai demandé à la lune','Indochine',2002,'',40],
+    ['normal','Jeune et con','Saez',2000,'',40],
+    ['normal','Love Generation','Bob Sinclar',2005,'',40],
+    ['normal','Relax, Take It Easy','Mika',2007,'',40]
+  ]
+};
+const D00V2 = {
+  name: 'd00v2', group: 'Années 2000', label: 'Années 2000 · Vol. 2', bake: 1,
+  title: 'ANNÉES 2000 · VOL.2', color: '#8BD400', q: 14, a: 7, next: 'ANNÉES 2000 · VOL.3',
+  intro: ['Gs069dndIYk', 10, 'September · Earth, Wind & Fire'],
+  tracks: [
+    ['normal','Whenever, Wherever','Shakira',2001,'',40],
+    ['normal','Juste une photo de toi','M. Pokora',2006,'',40],
+    ['normal','J\'en rêve encore','Gérald de Palmas',2000,'',40],
+    ['normal','Complicated','Avril Lavigne',2002,'',40],
+    ['normal','Saint-Denis','Grand Corps Malade',2006,'',40],
+    ['normal','Le vent nous portera','Noir Désir',2001,'',40],
+    ['normal','Gravé dans la roche','Sniper',2003,'',40],
+    ['normal','Oops!... I Did It Again','Britney Spears',2000,'',40],
+    ['normal','Fan','Pascal Obispo',2003,'',40],
+    ['normal','Tik Tok','Kesha',2009,'',40],
+    ['normal','Dis-moi','BB Brunes',2007,'',40],
+    ['normal','This Love','Maroon 5',2004,'',40],
+    ['normal','Je suis un homme','Zazie',2007,'',40],
+    ['normal','DJ','Diam\'s',2003,'',40],
+    ['normal','Maneater','Nelly Furtado',2006,'',40],
+    ['normal','Respire','Mickey 3D',2003,'',40],
+    ['normal','Bleeding Love','Leona Lewis',2007,'',40],
+    ['normal','C\'est une belle journée','Mylène Farmer',2002,'',40],
+    ['normal','Feel Good Inc.','Gorillaz',2005,'',40],
+    ['normal','En apesanteur','Calogero',2002,'',40],
+    ['normal','Même pas fatigué','Magic System & Khaled',2009,'',40],
+    ['normal','It Wasn\'t Me','Shaggy',2001,'',40],
+    ['normal','À fleur de toi','Vitaa',2008,'',40],
+    ['normal','Femme de couleur','Shy\'m',2006,'',40],
+    ['normal','Hot n Cold','Katy Perry',2008,'',40],
+    ['normal','J\'traîne des pieds','Olivia Ruiz',2005,'',40],
+    ['normal','L\'envie d\'aimer','Daniel Lévi',2000,'',40],
+    ['normal','Bad Day','Daniel Powter',2005,'',40],
+    ['normal','Where Is the Love?','Black Eyed Peas',2003,'',40]
+  ]
+};
+const D00V3 = {
+  name: 'd00v3', group: 'Années 2000', label: 'Années 2000 · Vol. 3', bake: 1,
+  title: 'ANNÉES 2000 · VOL.3', color: '#8BD400', q: 14, a: 7, next: 'ANNÉES 2010 · VOL.1',
+  intro: ['Gs069dndIYk', 10, 'September · Earth, Wind & Fire'],
+  tracks: [
+    ['normal','Pitbull','Booba',2006,'',40],
+    ['normal','Si seulement je pouvais lui manquer','Calogero',2004,'',40],
+    ['normal','Je réalise','Sinik',2006,'',40],
+    ['normal','Sex on Fire','Kings of Leon',2008,'',40],
+    ['normal','Aux arbres citoyens','Yannick Noah',2006,'',40],
+    ['normal','C\'est quand le bonheur ?','Cali',2003,'',40],
+    ['normal','Rehab','Amy Winehouse',2006,'',40],
+    ['normal','Seul au monde','Corneille',2004,'',40],
+    ['normal','Harder, Better, Faster, Stronger','Daft Punk',2001,'',40],
+    ['normal','Jeune demoiselle','Diam\'s',2006,'',40],
+    ['normal','J\'ai tout oublié','Marc Lavoine & Cristina Marocco',2001,'',40],
+    ['normal','J\'aime plus Paris','Thomas Dutronc',2007,'',40],
+    ['normal','Au soleil','Jenifer',2004,'',40],
+    ['normal','Mercy','Duffy',2008,'',40],
+    ['normal','J\'en ai marre !','Alizée',2003,'',40],
+    ['normal','Grace Kelly','Mika',2007,'',40],
+    ['normal','Marie','Johnny Hallyday',2002,'',40],
+    ['normal','Si tu savais','Shy\'m',2008,'',40],
+    ['normal','Bring Me to Life','Evanescence',2003,'',40],
+    ['normal','Ne retiens pas tes larmes','Amel Bent',2007,'',40],
+    ['normal','Dilemma','Nelly & Kelly Rowland',2002,'',40],
+    ['normal','Lola','Superbus',2006,'',40],
+    ['normal','Châtelet Les Halles','Florent Pagny',2000,'',40],
+    ['normal','Get Busy','Sean Paul',2003,'',40],
+    ['normal','Alice & June','Indochine',2006,'',40],
+    ['normal','I\'m Outta Love','Anastacia',2000,'',40],
+    ['normal','Je cours','Kyo',2003,'',40],
+    ['normal','I\'m Like a Bird','Nelly Furtado',2001,'',40],
+    ['normal','Like a Hobo','Charlie Winston',2009,'',40],
+    ['normal','Apologize','Timbaland & OneRepublic',2007,'',40]
+  ]
+};
+const D10V1 = {
+  name: 'd10v1', group: 'Années 2010', label: 'Années 2010 · Vol. 1', bake: 1,
+  title: 'ANNÉES 2010 · VOL.1', color: '#FFB000', q: 14, a: 7, next: 'ANNÉES 2010 · VOL.2',
+  intro: ['Gs069dndIYk', 10, 'September · Earth, Wind & Fire'],
+  tracks: [
+    ['normal','Shallow','Lady Gaga & Bradley Cooper',2018,'',40],
+    ['normal','Il est où le bonheur','Christophe Maé',2016,'',40],
+    ['normal','Someone You Loved','Lewis Capaldi',2019,'',40],
+    ['normal','Wati by Night','Sexion d\'Assaut',2011,'',40],
+    ['normal','Dance Monkey','Tones and I',2019,'',40],
+    ['normal','Angela','Yannick Noah',2010,'',40],
+    ['normal','Bella','Maître Gims',2013,'',40],
+    ['normal','This Girl','Kungs',2016,'',40],
+    ['normal','Formidable','Stromae',2013,'',40],
+    ['normal','Jour 1','Louane',2015,'',40],
+    ['normal','Get Lucky','Daft Punk',2013,'',40],
+    ['normal','Un homme debout','Claudio Capéo',2016,'',40],
+    ['normal','Just the Way You Are','Bruno Mars',2010,'',40],
+    ['normal','La loi de Murphy','Angèle',2017,'',40],
+    ['normal','Magic in the Air','Magic System',2014,'',40],
+    ['normal','La grenade','Clara Luciani',2018,'',40],
+    ['normal','Makeba','Jain',2015,'',40],
+    ['normal','À nos actes manqués','M. Pokora',2011,'',40],
+    ['normal','Are You with Me','Lost Frequencies',2015,'',40],
+    ['normal','On ira','Zaz',2013,'',40],
+    ['normal','New Rules','Dua Lipa',2017,'',40],
+    ['normal','Color Gitano','Kendji Girac',2014,'',40],
+    ['normal','Call Me Maybe','Carly Rae Jepsen',2012,'',40],
+    ['normal','Copines','Aya Nakamura',2018,'',40],
+    ['normal','Rolling in the Deep','Adele',2011,'',40],
+    ['normal','Chocolat','Lartiste',2017,'',40],
+    ['normal','On se fout','Shy\'m',2012,'',40],
+    ['normal','Lady Melody','Tom Frager',2010,'',40],
+    ['normal','Ça va ça vient','Vitaa & Slimane',2019,'',40],
+    ['normal','Christine','Christine and the Queens',2014,'',40]
+  ]
+};
+const D10V2 = {
+  name: 'd10v2', group: 'Années 2010', label: 'Années 2010 · Vol. 2', bake: 1,
+  title: 'ANNÉES 2010 · VOL.2', color: '#FFB000', q: 14, a: 7, next: 'ANNÉES 2010 · VOL.3',
+  intro: ['Gs069dndIYk', 10, 'September · Earth, Wind & Fire'],
+  tracks: [
+    ['normal','Wake Me Up','Avicii',2013,'',40],
+    ['normal','Éblouie par la nuit','Zaz',2011,'',40],
+    ['normal','Donnez-moi','Les Frangines',2018,'',40],
+    ['normal','Dis-moi oui (Marina)','Keen\'V',2011,'',40],
+    ['normal','Pookie','Aya Nakamura',2019,'',40],
+    ['normal','Soulman','Ben l\'Oncle Soul',2010,'',40],
+    ['normal','Le lac','Julien Doré',2016,'',40],
+    ['normal','Happy','Pharrell Williams',2013,'',40],
+    ['normal','Les yeux de la mama','Kendji Girac',2015,'',40],
+    ['normal','Avant toi','Vitaa & Slimane',2019,'',40],
+    ['normal','Lean On','Major Lazer & DJ Snake',2015,'',40],
+    ['normal','Damn, dis-moi','Christine and the Queens',2018,'',40],
+    ['normal','Tous les mêmes','Stromae',2013,'',40],
+    ['normal','One Kiss','Calvin Harris & Dua Lipa',2018,'',40],
+    ['normal','Le chant des sirènes','Fréro Delavega',2014,'',40],
+    ['normal','On dirait','Amir',2017,'',40],
+    ['normal','Moves Like Jagger','Maroon 5',2011,'',40],
+    ['normal','Jaloux','Dadju',2018,'',40],
+    ['normal','Don\'t Be So Shy','Imany',2016,'',40],
+    ['normal','Un jour au mauvais endroit','Calogero',2014,'',40],
+    ['normal','Señorita','Shawn Mendes & Camila Cabello',2019,'',40],
+    ['normal','Rue des étoiles','Grégoire',2010,'',40],
+    ['normal','Uptown Funk','Mark Ronson & Bruno Mars',2014,'',40],
+    ['normal','À nos héros du quotidien','Soprano',2019,'',40],
+    ['normal','Perfect','Ed Sheeran',2017,'',40],
+    ['normal','Tourner dans le vide','Indila',2014,'',40],
+    ['normal','Somebody That I Used to Know','Gotye',2012,'',40],
+    ['normal','Je m\'en vais','Vianney',2017,'',40],
+    ['normal','Tombé sous le charme','Christophe Maé',2013,'',40],
+    ['normal','Oui mais... non','Mylène Farmer',2010,'',40]
+  ]
+};
+const D10V3 = {
+  name: 'd10v3', group: 'Années 2010', label: 'Années 2010 · Vol. 3', bake: 1,
+  title: 'ANNÉES 2010 · VOL.3', color: '#FFB000', q: 14, a: 7, next: 'ANNÉES 2020 · VOL.1',
+  intro: ['Gs069dndIYk', 10, 'September · Earth, Wind & Fire'],
+  tracks: [
+    ['normal','Oui ou non','Angèle',2019,'',40],
+    ['normal','Dingue, dingue, dingue','Christophe Maé',2010,'',40],
+    ['normal','La vie est belle','Indochine',2017,'',40],
+    ['normal','Si jamais j\'oublie','Zaz',2015,'',40],
+    ['normal','On était beau','Louane',2017,'',40],
+    ['normal','Je joue de la musique','Calogero',2015,'',40],
+    ['normal','Bad Boy','Marwa Loud',2018,'',40],
+    ['normal','Paname','Slimane',2016,'',40],
+    ['normal','Grenade','Bruno Mars',2011,'',40],
+    ['normal','Je garde le sourire','Black M',2016,'',40],
+    ['normal','Memories','Maroon 5',2019,'',40],
+    ['normal','Ça va ça va','Claudio Capéo',2017,'',40],
+    ['normal','Sorry','Justin Bieber',2015,'',40],
+    ['normal','Zombie','Maître Gims',2013,'',40],
+    ['normal','Hymn for the Weekend','Coldplay',2016,'',40],
+    ['normal','Ta fête','Stromae',2014,'',40],
+    ['normal','Believer','Imagine Dragons',2017,'',40],
+    ['normal','Ma meilleure','La Fouine',2011,'',40],
+    ['normal','Coco Câline','Julien Doré',2017,'',40],
+    ['normal','Prayer in C','Lilly Wood and the Prick & Robin Schulz',2014,'',40],
+    ['normal','Ta marinière','Hoshi',2018,'',40],
+    ['normal','Reckoning Song (One Day)','Asaf Avidan',2012,'',40],
+    ['normal','J\'en parlerai au diable','Johnny Hallyday',2018,'',40],
+    ['normal','Royals','Lorde',2013,'',40],
+    ['normal','Bob Marley','Dadju',2018,'',40],
+    ['normal','S.O.S','Indila',2014,'',40],
+    ['normal','Sweet but Psycho','Ava Max',2018,'',40],
+    ['normal','I Follow Rivers','Lykke Li',2011,'',40],
+    ['normal','Havana','Camila Cabello',2017,'',40],
+    ['normal','Love the Way You Lie','Eminem & Rihanna',2010,'',40]
+  ]
+};
+const D20V1 = {
+  name: 'd20v1', group: 'Années 2020', label: 'Années 2020 · Vol. 1', bake: 1,
+  title: 'ANNÉES 2020 · VOL.1', color: '#7C5CFF', q: 14, a: 7, next: 'ANNÉES 2020 · VOL.2',
+  intro: ['Gs069dndIYk', 10, 'September · Earth, Wind & Fire'],
+  tracks: [
+    ['normal','Voilà','Barbara Pravi',2021,'',40],
+    ['normal','Hypé','Aya Nakamura & Ayra Starr',2024,'',40],
+    ['normal','Bad Habits','Ed Sheeran',2021,'',40],
+    ['normal','Maman','Louane',2025,'',40],
+    ['normal','Never Going Home','Kungs',2022,'',40],
+    ['normal','La fête','Amir',2020,'',40],
+    ['normal','Bzrp Music Sessions, Vol. 53','Bizarrap & Shakira',2023,'',40],
+    ['normal','Le dernier jour du disco','Juliette Armanet',2021,'',40],
+    ['normal','Where Is My Husband!','Raye',2026,'',40],
+    ['normal','Un jour je marierai un ange','Pierre de Maere',2022,'',40],
+    ['normal','Beau-papa','Vianney',2020,'',40],
+    ['normal','I\'m Good (Blue)','David Guetta & Bebe Rexha',2022,'',40],
+    ['normal','4 Kampé','Joé Dwèt Filé',2024,'',40],
+    ['normal','Dynamite','BTS',2020,'',40],
+    ['normal','Melodrama','Disiz & Theodora',2025,'',40],
+    ['normal','Heat Waves','Glass Animals',2020,'',40],
+    ['normal','La Lune','Christophe Maé',2026,'',40],
+    ['normal','Lose Control','Teddy Swims',2023,'',40],
+    ['normal','Amour censure','Hoshi',2021,'',40],
+    ['normal','Sois pas timide','Gims',2024,'',40],
+    ['normal','Bruxelles je t\'aime','Angèle',2021,'',40],
+    ['normal','Espresso','Sabrina Carpenter',2024,'',40],
+    ['normal','La quête','Orelsan',2021,'',40],
+    ['normal','Évidemment','La Zarra',2023,'',40],
+    ['normal','Drivers License','Olivia Rodrigo',2021,'',40],
+    ['normal','Comme Caroline','Zaho & MC Solaar',2026,'',40],
+    ['normal','N\'y pense plus','Tayc',2021,'',40],
+    ['normal','Feel Good','Charlotte Cardin',2023,'',40],
+    ['normal','Abracadabra','Lady Gaga',2025,'',40],
+    ['normal','L\'enfer','Stromae',2022,'',40]
+  ]
+};
+const D20V2 = {
+  name: 'd20v2', group: 'Années 2020', label: 'Années 2020 · Vol. 2', bake: 1,
+  title: 'ANNÉES 2020 · VOL.2', color: '#7C5CFF', q: 14, a: 7, next: 'ANNÉES 2020 · VOL.3',
+  intro: ['Gs069dndIYk', 10, 'September · Earth, Wind & Fire'],
+  tracks: [
+    ['normal','Spider','Gims & Dystinct',2024,'',40],
+    ['normal','Démons','Angèle & Damso',2021,'',40],
+    ['normal','Coup de vieux','Bigflo & Oli',2023,'',40],
+    ['normal','The Fate of Ophelia','Taylor Swift',2025,'',40],
+    ['normal','Suavemente','Soolking',2021,'',40],
+    ['normal','Padam Padam','Kylie Minogue',2023,'',40],
+    ['normal','Jour meilleur','Orelsan',2021,'',40],
+    ['normal','Ma meilleure ennemie','Stromae & Pomme',2024,'',40],
+    ['normal','Stay','The Kid Laroi & Justin Bieber',2021,'',40],
+    ['normal','Mauvais garçon','Helena',2024,'',40],
+    ['normal','The Business','Tiësto',2020,'',40],
+    ['normal','Doudou','Aya Nakamura',2022,'',40],
+    ['normal','Birds of a Feather','Billie Eilish',2024,'',40],
+    ['normal','Et bien plus encore','Mentissa',2021,'',40],
+    ['normal','Dis-moi oui','Santa',2026,'',40],
+    ['normal','Le temps','Tayc',2021,'',40],
+    ['normal','Daylight','David Kushner',2023,'',40],
+    ['normal','SLT','Suzane',2020,'',40],
+    ['normal','About Damn Time','Lizzo',2022,'',40],
+    ['normal','Nos célébrations','Indochine',2020,'',40],
+    ['normal','Beautiful Things','Benson Boone',2024,'',40],
+    ['normal','Le reste','Clara Luciani',2021,'',40],
+    ['normal','Zoo','Shakira',2025,'',40],
+    ['normal','J\'sais pas','Philippine',2023,'',40],
+    ['normal','Beggin\'','Måneskin',2021,'',40],
+    ['normal','Soleil bleu','Bleu Soleil & Luiza',2025,'',40],
+    ['normal','Save Your Tears','The Weeknd',2020,'',40],
+    ['normal','Tant pis pour elle','Charlotte Cardin',2026,'',40],
+    ['normal','Mais je t\'aime','Grand Corps Malade & Camille Lellouche',2020,'',40],
+    ['normal','Swim','BTS',2026,'',40]
+  ]
+};
+const D20V3 = {
+  name: 'd20v3', group: 'Années 2020', label: 'Années 2020 · Vol. 3', bake: 1,
+  title: 'ANNÉES 2020 · VOL.3', color: '#7C5CFF', q: 14, a: 7, next: '1970-2025 · VOL.1',
+  intro: ['Gs069dndIYk', 10, 'September · Earth, Wind & Fire'],
+  tracks: [
+    ['normal','Rétine','Amir',2021,'',40],
+    ['normal','Drop Dead','Olivia Rodrigo',2026,'',40],
+    ['normal','Des milliers de je t\'aime','Slimane',2021,'',40],
+    ['normal','APT.','Rosé & Bruno Mars',2024,'',40],
+    ['normal','Chasseur d\'étoiles','Soprano',2022,'',40],
+    ['normal','DtMF','Bad Bunny',2025,'',40],
+    ['normal','Fils de joie','Stromae',2022,'',40],
+    ['normal','Je ne serai jamais','Zélie',2026,'',40],
+    ['normal','Anti-Hero','Taylor Swift',2022,'',40],
+    ['normal','Recommence-moi','Santa',2024,'',40],
+    ['normal','Shivers','Ed Sheeran',2021,'',40],
+    ['normal','La fièvre','Julien Doré',2023,'',40],
+    ['normal','Enemy','Imagine Dragons',2021,'',40],
+    ['normal','Hymne à l\'amour','Céline Dion',2024,'',40],
+    ['normal','Respire encore','Clara Luciani',2021,'',40],
+    ['normal','Soleil','Gims',2026,'',40],
+    ['normal','Mood','24kGoldn',2020,'',40],
+    ['normal','Qu\'importe','Juliette Armanet',2022,'',40],
+    ['normal','Angela','Hatik',2020,'',40],
+    ['normal','End of Beginning','Djo',2022,'',40],
+    ['normal','Kongolese sous BBL','Theodora',2025,'',40],
+    ['normal','Greedy','Tate McRae',2023,'',40],
+    ['normal','Tombé','M. Pokora',2021,'',40],
+    ['normal','Houdini','Dua Lipa',2023,'',40],
+    ['normal','Libre','Angèle',2021,'',40],
+    ['normal','Messy','Lola Young',2024,'',40],
+    ['normal','Savage Love (Laxed – Siren Beat)','Jason Derulo & Jawsh 685',2020,'',40]
+  ]
+};
+const PRESETS = { facile: DEFAULT, moyen: MOYEN, difficile: DIFFICILE, r1520f: R1520F, r1520m: R1520M, r1520d: R1520D, fam1: FAM1, fam2: FAM2, fam3: FAM3, d80v1: D80V1, d80v2: D80V2, d80v3: D80V3, d90v1: D90V1, d90v2: D90V2, d90v3: D90V3, d00v1: D00V1, d00v2: D00V2, d00v3: D00V3, d10v1: D10V1, d10v2: D10V2, d10v3: D10V3, d20v1: D20V1, d20v2: D20V2, d20v3: D20V3 };
 // sans préparation : accéléré x2, envers remplacé par un ralenti x0,5 (YouTube ne fait pas mieux)
 const rateOf = (tr) => tr.type === 'accelere' ? 2 : (tr.type === 'ralenti' || tr.type === 'envers') ? 0.5 : 1;
 const TYPES = { normal:'Titre', accelere:'Bonus accéléré', envers:"Bonus à l'envers", ralenti:'Bonus ralenti', puzzle:'Bonus 10 × 1 s' };
@@ -802,7 +1358,7 @@ function fromDefault(name) {
   const P0 = PRESETS[name] || DEFAULT;
   return {
     preset: P0.name, title: P0.title, color: P0.color, q: P0.q, a: P0.a, next: P0.next,
-    tracks: P0.tracks.map(([type, t, a, y, v, s]) => ({ type, t, a, y, v, s }))
+    tracks: P0.tracks.map(([type, t, a, y, v, s, x]) => Object.assign({ type, t, a, y, v, s }, x || {})), bake: P0.bake || 0
   };
 }
 let S;
@@ -812,6 +1368,7 @@ const keyFor = (name) => KEY + ':' + name;
 function loadPreset(name) {
   let st = null;
   try { st = JSON.parse(localStorage.getItem(keyFor(name))); } catch (e) {}
+  if (st && PRESETS[name] && PRESETS[name].bake && st.bake !== PRESETS[name].bake) st = null;
   if (st) {
     // nouvelles durées (décidé le 9 déc. 2026) : extrait ~15 s, réponse ~7 s
     if (!st.dur2) {
@@ -1027,7 +1584,12 @@ $('#btnReset').addEventListener('click', () => { S = fromDefault(PRESET); save()
 // Choix de la playlist : chacune garde ses propres réglages
 (() => {
   const sel = $('#cfgPreset');
-  Object.values(PRESETS).forEach((p0) => { const o = document.createElement('option'); o.value = p0.name; o.textContent = p0.label; sel.appendChild(o); });
+  const groups = {};
+  Object.values(PRESETS).forEach((p0) => {
+    const g = p0.group || 'Autres';
+    if (!groups[g]) { groups[g] = document.createElement('optgroup'); groups[g].label = g; sel.appendChild(groups[g]); }
+    const o = document.createElement('option'); o.value = p0.name; o.textContent = p0.label; groups[g].appendChild(o);
+  });
   sel.value = PRESET;
   sel.addEventListener('change', () => {
     save();
@@ -1259,7 +1821,7 @@ function setAlbum(tr, name) {
 }
 // texte affiché : « ALBUM · Nom » ou « SINGLE »
 function albumOf(tr) {
-  const a = albums[coverKey(tr)]; if (!a) return '';
+  const a = albums[coverKey(tr)]; if (!a || a === '-') return '';
   const [name, kind] = a.split('|');
   if (kind === 'SINGLE' || (kind && norm(name) === norm(tr.t))) return kind === 'EP' ? 'EP · ' + name : 'SINGLE';
   return (kind === 'EP' ? 'EP · ' : 'ALBUM · ') + name;
@@ -1671,7 +2233,7 @@ function setText(sel, txt) { $$(sel).forEach((e) => { e.textContent = txt; }); }
 function prepareStatic(normals, bonus) {
   const base = normals.length * 2, max = base + bonus.length * 4;
   setText('[data-title]', S.title);
-  setText('[data-decade]', /RAP/i.test(S.title) ? 'RAP' : /VOL/i.test(S.title) ? '70-25' : (S.title.match(/\d+/) || ['♪'])[0]);
+  setText('[data-decade]', /RAP/i.test(S.title) ? 'RAP' : /ANNÉES\s*\d+/i.test(S.title) ? S.title.match(/ANNÉES\s*(\d+)/i)[1] : /1970/.test(S.title) ? '70-26' : (S.title.match(/\d+/) || ['♪'])[0]);
   setText('[data-count]', normals.length);
   setText('[data-q]', T.q);
   setText('[data-scope]', /RAP FR/i.test(S.title) ? '100 % RAP FR' : /RAP/i.test(S.title) ? 'RAP FR + US' : 'FR + INTERNATIONAL');
@@ -2177,9 +2739,198 @@ function shortInfo() {
   say('Short : ' + n + ' titres à partir du n°' + ($('#cfgFrom').value || 1) + ', extraits de 8 s + 4 s de réponse, environ ' + Math.round(sec) + ' s.' + (sec > 58 ? ' ⚠ Plus d’1 minute : YouTube bloquera le Short s’il reçoit une réclamation. Mets moins de titres.' : ''));
 }
 ['#cfgShort', '#cfgShortN', '#cfgFrom', '#cfgShortList'].forEach((id) => $(id).addEventListener('change', shortInfo));
+// ------------------------------------------------------------------
+// ⚡ Préparation automatique d'une playlist
+//   1. lien YouTube (Wikidata) + vérification de l'année
+//   2. vidéo qui marche (+ durée)
+//   3. pochette d'album, nom d'album, sinon photo de l'artiste (Deezer)
+//   4. meilleur passage : connu (refrain, phrase qui revient) mais sans le titre (horaires LRCLIB)
+// ------------------------------------------------------------------
+const WDC = (() => { try { return JSON.parse(localStorage.getItem('gm-wd2')) || {}; } catch (e) { return {}; } })();
+const saveWDC = () => { try { localStorage.setItem('gm-wd2', JSON.stringify(WDC)); } catch (e) {} };
+async function getJSON(url, ms) {
+  const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), ms || 9000);
+  try { const r = await fetch(url, { signal: ac.signal }); return await r.json(); } catch (e) { return null; } finally { clearTimeout(tm); }
+}
+const WDAPI = 'https://www.wikidata.org/w/api.php?format=json&origin=*&';
+const artistsOf = (a) => String(a || '').split(/\s(?:ft\.?|feat\.?|&|x|et)\s|,/i).map((x) => norm(x)).filter((x) => x.length >= 2);
+async function wdFind(tr) {
+  const k = coverKey(tr); if (WDC[k]) return WDC[k];
+  const T = norm(tr.t), AS = artistsOf(tr.a);
+  const res = { yt: [], y: 0 };
+  const q0 = tr.t.replace(/\(.*?\)|\[.*?\]/g, '').trim();
+  for (const lang of ['fr', 'en']) {
+    const sr = await getJSON(WDAPI + 'action=wbsearchentities&type=item&limit=15&language=' + lang + '&uselang=' + lang + '&search=' + encodeURIComponent(q0));
+    const ids = ((sr && sr.search) || []).filter((x) => {
+      const l = norm(x.label), al = (x.aliases || []).map(norm), m = norm(x.match && x.match.text);
+      return [l, m].concat(al).some((n) => n && (n === T || (n.startsWith(T) && T.length >= 5) || (T.startsWith(n) && n.length >= 5)));
+    }).map((x) => x.id);
+    if (!ids.length) continue;
+    const e = await getJSON(WDAPI + 'action=wbgetentities&props=claims&ids=' + ids.slice(0, 15).join('|'));
+    const ents = (e && e.entities) || {};
+    const pids = new Set();
+    Object.values(ents).forEach((en) => ['P175', 'P86', 'P676'].forEach((p) => ((en.claims || {})[p] || []).forEach((c) => { const v = c.mainsnak.datavalue; if (v) pids.add(v.value.id); })));
+    if (!pids.size) continue;
+    const pe = await getJSON(WDAPI + 'action=wbgetentities&props=labels|aliases&languages=en|fr&ids=' + [...pids].slice(0, 50).join('|'));
+    const pl = {};
+    Object.entries((pe && pe.entities) || {}).forEach(([id, en]) => {
+      pl[id] = Object.values(en.labels || {}).map((x) => norm(x.value)).concat(...Object.values(en.aliases || {}).map((a) => a.map((x) => norm(x.value))));
+    });
+    for (const id of ids) {
+      const en = ents[id]; if (!en) continue;
+      const cl = en.claims || {};
+      const perf = (cl.P175 || []).map((c) => c.mainsnak.datavalue && c.mainsnak.datavalue.value.id).filter(Boolean);
+      const okA = perf.some((p) => (pl[p] || []).some((n) => n && AS.some((A) => n === A || (n.includes(A) && A.length >= 3) || (A.includes(n) && n.length >= 3))));
+      if (!okA) continue;
+      (cl.P1651 || []).forEach((c) => { const v = c.mainsnak.datavalue && c.mainsnak.datavalue.value; if (v && !res.yt.includes(v)) res.yt.push(v); });
+      (cl.P577 || []).forEach((c) => { const v = c.mainsnak.datavalue; const y = v && parseInt(String(v.value.time).slice(1, 5)); if (y > 1900 && (!res.y || y < res.y)) res.y = y; });
+    }
+    if (res.yt.length || res.y) break;
+  }
+  WDC[k] = res; saveWDC(); return res;
+}
+// Pochette / album / photo de l'artiste sur Deezer
+async function deezerInfo(tr) {
+  const T = norm(tr.t), AS = artistsOf(tr.a);
+  const d = await jsonp('https://api.deezer.com/search?limit=40&output=jsonp&q=' + encodeURIComponent(mainArtist(tr.a) + ' ' + tr.t.replace(/\(.*?\)/g, '')));
+  if (!d || !d.data) return null;
+  const okA = (r) => { const ra = norm(r.artist && r.artist.name); return ra && AS.some((A) => ra === A || (ra.includes(A) && A.length >= 3) || (A.includes(ra) && ra.length >= 3)); };
+  const okT = (r) => { const rt = norm(r.title_short || r.title); return rt === T || (rt.startsWith(T) && T.length >= 4) || (T.startsWith(rt) && rt.length >= 4); };
+  const list = d.data.filter((r) => okA(r) && okT(r) && r.album);
+  const anyA = d.data.find(okA);
+  const out = { pic: anyA && anyA.artist && anyA.artist.picture_xl && !/\/artist\/\//.test(anyA.artist.picture_xl) ? anyA.artist.picture_xl : '' };
+  if (list.length) {
+    const bad = /best of|greatest|hits|collection|essential|anthology|gold|compil|years|ann[ée]es|tubes|integrale|intégrale|platinum|ultimate|the very|live|remix|karaok|version|top /i;
+    const real = list.find((r) => norm(r.album.title) !== T && !bad.test(r.album.title));
+    const sameName = list.find((r) => norm(r.album.title) === T);
+    const pick = real || sameName || list[0];
+    out.cover = pick.album.cover_xl; out.album = pick.album.title; out.albumId = pick.album.id; out.real = !!real;
+  }
+  return out;
+}
+// Meilleur passage : le plus « connu » (phrases qui reviennent = refrain) sans que le titre soit chanté
+async function bestStart(tr) {
+  let r; try { r = await lineTimes(tr, true); } catch (e) { r = { err: 'erreur' }; }
+  if (r.err) return { err: r.err };
+  const T = norm(tr.t), L = r.lines, sh = r.shift || 0;
+  const W = Math.max(S.q, 10) + 1;
+  const offs = []; for (let o = Math.min(0, sh); o <= Math.max(0, sh) + 0.01; o += 1) offs.push(o); if (sh && offs[offs.length - 1] !== sh) offs.push(sh);
+  const endOf = (k) => (L[k + 1] ? L[k + 1].t : L[k].t + 5);
+  // le titre (ou sa partie principale) est-il chanté entre a et b ?
+  const keys = [T]; const T2 = norm(tr.t.replace(/\(.*?\)/g, '').split(/[,:!?]/)[0]); if (T2 && T2 !== T && T2.length >= 4) keys.push(T2);
+  const hit = (a, b) => L.some((l, k) => endOf(k) + 0.5 > a && l.t - 0.5 < b && keys.some((x) => x.length >= 2 && l.n.includes(x)));
+  const hasTitle = (a, b) => offs.some((o) => hit(a - o, b - o));
+  const cnt = {}; L.forEach((l) => { if (l.n.length > 3) cnt[l.n] = (cnt[l.n] || 0) + 1; });
+  const dur = tr.d || (L[L.length - 1].t + 15);
+  let best = null;
+  L.forEach((l) => offs.forEach((o) => {
+    const s = l.t + o;
+    if (s < 10 || s + W > dur - 6) return;
+    if (hasTitle(s - 1, s + W)) return;
+    const inW = L.filter((x) => x.t >= l.t - 0.01 && x.t < l.t + W - 1);
+    if (inW.length < 2) return;
+    let sc = 0; inW.forEach((x) => { const c = cnt[x.n] || 1; sc += c >= 3 ? 3 : c === 2 ? 2 : 0.4; });
+    const pos = s / dur;
+    sc -= Math.abs(pos - 0.38) * 5;
+    if (!best || sc > best.sc + 0.01) best = { s, sc };
+  }));
+  if (!best) return { err: 'titre chanté partout' };
+  const res = { s: Math.round(best.s * 10) / 10 };
+  if (!sh) {
+    const qe = near(r.times, best.s + S.q, best.s + S.q - 2.5, best.s + S.q + 1.5);
+    if (qe != null) { const b2 = near(r.times, qe + S.a, qe + S.a - 1.5, qe + S.a + 2); res.qe = Math.round(qe * 10) / 10; res.ae = Math.round(((b2 != null ? b2 : qe + S.a) + 0.5) * 10) / 10; }
+  }
+  return res;
+}
+function saveCovers() { try { localStorage.setItem('gm-covers2', JSON.stringify(covers)); } catch (e) {} save2(); }
+async function prepTrack(i) {
+  const tr = S.tracks[i]; const notes = [];
+  setStatus(i, 'wait');
+  // 1. Wikidata : liens de secours + année
+  let w = { yt: [], y: 0 };
+  try { w = await wdFind(tr); } catch (e) {}
+  const have = alts(tr).map((x) => x.id);
+  const add = w.yt.filter((x) => !have.includes(x)).slice(0, 3);
+  if (add.length) tr.v = (String(tr.v || '') + ' ' + add.join(' ')).trim();
+  if (w.y && tr.y && w.y !== +tr.y) { tr.wy = w.y; notes.push('année ? (' + w.y + ' selon Wikidata)'); } else delete tr.wy;
+  // 2. vidéo qui marche
+  const list = alts(tr); let okIdx = -1;
+  if (ytReady) {
+    for (let k = 0; k < list.length && okIdx < 0; k++) { try { await playYT(list[k].id, 30); okIdx = k; } catch (e) {} }
+    if (okIdx >= 0) { try { tr.d = Math.round(P[0].p.getDuration()); } catch (e) {} }
+    stopYT();
+    if (okIdx > 0) tr.v = [list[okIdx].id].concat(list.filter((x, k) => k !== okIdx).map((x) => x.id)).join(' ');
+    if (okIdx < 0) notes.push(list.length ? 'aucun lien ne marche' : 'lien manquant');
+  }
+  // 3. pochette, album, photo
+  const key = coverKey(tr);
+  let dz = null; try { dz = await deezerInfo(tr); } catch (e) {}
+  if (dz && (dz.cover || dz.pic)) covers[key] = dz.cover || dz.pic;
+  if (dz && !dz.cover && dz.pic) notes.push("photo de l'artiste");
+  if (dz && dz.album) {
+    if (dz.real) albums[key] = dz.album;
+    else {
+      const al = await jsonp('https://api.deezer.com/album/' + dz.albumId + '?output=jsonp');
+      const kind = al && al.record_type;
+      albums[key] = kind === 'compile' ? '-' : dz.album + (kind === 'album' ? '' : kind === 'ep' ? '|EP' : '|SINGLE');
+    }
+  }
+  if (!covers[key] && firstId(tr)) covers[key] = ytThumb(tr);
+  saveCovers();
+  // 4. passage
+  const b = await bestStart(tr);
+  if (b.err) {
+    if (tr.d && (!tr.s || tr.s === 40)) tr.s = Math.round(tr.d * 0.3);
+    delete tr.qe; delete tr.ae; delete tr.sync;
+    notes.push('passage à vérifier (' + b.err + ')');
+  } else {
+    tr.s = b.s;
+    if (b.qe) { tr.qe = b.qe; tr.ae = b.ae; tr.sync = 'auto'; } else { delete tr.qe; delete tr.ae; delete tr.sync; }
+  }
+  tr.prep = 1;
+  setStatus(i, notes.length ? notes.join(' · ') : 'ok préparé');
+  return notes;
+}
+let prepBusy = false;
+async function prepAll() {
+  if (prepBusy) return; prepBusy = true;
+  try {
+    for (let n = 0; n < 60 && !ytReady; n++) await sleep(500);
+    try { P[0].p.mute(); } catch (e) {}
+    const t0 = Date.now(); let warn = 0;
+    for (let i = 0; i < S.tracks.length; i++) {
+      say('Préparation… ' + (i + 1) + ' / ' + S.tracks.length + ' : ' + S.tracks[i].t);
+      const notes = await prepTrack(i);
+      if (notes.length) warn++;
+      save();
+    }
+    renderRows();
+    say('Préparé en ' + Math.round((Date.now() - t0) / 1000) + ' s. ' + (warn ? warn + ' titre(s) à regarder (colonne État, en rouge).' : 'Tout est bon.'));
+  } finally { prepBusy = false; try { P[0].p.unMute(); } catch (e) {} }
+}
+$('#btnPrep').addEventListener('click', prepAll);
+// Export compact (sert à intégrer les réglages dans le site)
+function prepExport() {
+  const shortC = (u) => !u ? '' : /dzcdn\.net\/images\/cover\/(\w+)\//.test(u) ? 'c:' + RegExp.$1 : /dzcdn\.net\/images\/artist\/(\w+)\//.test(u) ? 'a:' + RegExp.$1 : /ytimg/.test(u) ? 'y' : u;
+  return S.tracks.map((tr, i) => [i, tr.v || '', tr.s, tr.qe || '', tr.ae || '', tr.d || '', tr.wy || '', shortC(covers[coverKey(tr)]), albums[coverKey(tr)] || '', (status[i] && !/^ok/.test(status[i])) ? status[i] : ''].join('¦')).join('\n');
+}
+// ?prep=fam1,d80v1 : prépare ces playlists l'une après l'autre et affiche l'export (pour l'intégration)
+(async () => {
+  const m = location.search.match(/[?&]prep=([\w,]+)/); if (!m) return;
+  const out = $('#prepOut'); out.style.display = 'block';
+  for (const name of m[1].split(',')) {
+    if (!PRESETS[name]) continue;
+    PRESET = name; S = fromDefault(name); Object.keys(status).forEach((k) => delete status[k]); save(); loadCfg(); renderRows();
+    await prepAll();
+    out.textContent += '## ' + name + '\n' + prepExport() + '\n## fin ' + name + '\n';
+  }
+  out.textContent += '## TERMINÉ\n';
+})();
+
 loadCfg();
 renderRows();
 }
+
 </script>
 </body>
 </html>
