@@ -115,7 +115,7 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
     <label style="flex-direction:row;align-items:center;gap:8px"><input id="cfgIntro" type="checkbox" checked style="width:auto">Intro + règles</label>
     <label style="flex-direction:row;align-items:center;gap:8px"><input id="cfgJingle" type="checkbox" checked style="width:auto">Jingle (intro + résultats)</label> <button id="btnJingle" type="button" style="width:auto">▶ Écouter le jingle</button>
     <label style="flex-direction:row;align-items:center;gap:8px"><input id="cfgDing" type="checkbox" checked style="width:auto">« Ding » à la réponse</label>
-    <label>À la réponse, montrer<select id="cfgReveal" style="background:#141414;border:1px solid #444;color:var(--cream);border-radius:8px;padding:8px 10px"><option value="cover">la pochette</option><option value="clip">le clip YouTube</option></select></label>
+    <label>À la réponse, montrer<select id="cfgReveal" style="background:#141414;border:1px solid #444;color:var(--cream);border-radius:8px;padding:8px 10px"><option value="clip">clip dans le cadre + pochette sur le disque</option><option value="cover">pochette seulement (si pubs)</option></select></label>
     <button class="btn ghost" id="btnCovers">Chercher les pochettes</button>
     <button class="btn ghost" id="btnSync">Caler sur les phrases</button>
     <span style="flex:1"></span>
@@ -1174,7 +1174,7 @@ function placeClip() {
   const w = $('#ytwrap');
   if (!w.classList.contains('on')) { w.removeAttribute('style'); return; }
   const r = $('#stage').getBoundingClientRect();
-  w.style.cssText = 'left:' + (r.left + 72 * K) + 'px;top:' + (r.top + 150 * K) + 'px;width:' + (420 * K) + 'px;height:' + (420 * K) + 'px;right:auto;bottom:auto;transform:rotate(-4deg)';
+  w.style.cssText = 'left:' + (r.left + 52 * K) + 'px;top:' + (r.top + 176 * K) + 'px;width:' + (368 * K) + 'px;height:' + (368 * K) + 'px;right:auto;bottom:auto;transform:rotate(-4deg)';
 }
 addEventListener('resize', fit);
 function show(id) { $$('.scr').forEach((s) => s.classList.toggle('on', s.id === id)); $('#ytwrap').classList.toggle('on', id === 'sA' && clipVisible); placeClip(); }
@@ -1393,12 +1393,15 @@ async function playTrack(tr, nextTr, number, total, bonusIdx, bonusTotal) {
   $('#aP1').textContent = isB ? '+2 TITRE' : '+1 TITRE';
   $('#aP2').textContent = isB ? '+2 ARTISTE' : '+1 ARTISTE';
   $('#aSleeve').textContent = ok ? '' : 'extrait indisponible';
-  const cov = $('#cfgReveal').value === 'cover' ? (coverOf(tr) || ytThumb(tr)) : '';
-  $('#aCover').classList.toggle('hide', !cov);
-  if (cov) { $('#aCover').src = cov; $('#aSleeve').textContent = ''; }
+  const cov = coverOf(tr) || ytThumb(tr) || '';
+  const wantClip = $('#cfgReveal').value !== 'cover';
+  clipVisible = ok && !useBuffer && wantClip;
+  // le cadre : le clip YouTube (ou la pochette si pas de clip) ; le disque : la pochette
+  $('#aCover').classList.toggle('hide', !cov || clipVisible);
+  if (cov && !clipVisible) { $('#aCover').src = cov; $('#aSleeve').textContent = ''; }
+  if (clipVisible) $('#aSleeve').textContent = '';
   $('#aLabel').classList.toggle('hide', !cov); $('#aLabelTxt').classList.toggle('hide', !!cov);
   if (cov) $('#aLabel').src = cov;
-  clipVisible = ok && !useBuffer && !cov;
   ding();
   if (ok) {
     if (useBuffer) { playBuffer(revBuf, Math.min(start, Math.max(0, revBuf.duration - T.a)), T.a, false); }
@@ -1444,7 +1447,7 @@ async function run(preview) {
     $('#fTitle').textContent = S.title;
     $('#fFull').textContent = allNormals.length + ' TITRES SUR LA CHAÎNE';
   }
-  if ($('#cfgReveal').value === 'cover') {
+  {
     (async () => { for (const t of S.tracks) { const u = await findCover(t); if (u) { const im = new Image(); im.src = u; } } })();
   }
   $('#setup').classList.add('hide');
