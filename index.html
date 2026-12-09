@@ -381,7 +381,7 @@ const DEFAULT = {
     ['normal','Macaroni','Leto ft. Ninho',2020,'Hpoo6R1JyKQ',80],
     ['normal','Laboratoire','Werenoi',2023,'sJEd8VSu50c 29nhGrzuDdM ni7EzZpHRd8',70],
     ['normal','Ninao','GIMS',2025,'VT2qF97pQNw',60],
-    ['normal','Tout va bien','Alonzo ft. Ninho & Naps',2021,'dhULgVfjrt4 yagjiCZRtLY',90],
+    ['normal','Tout va bien','Alonzo ft. Ninho & Naps',2021,'dhULgVfjrt4 yagjiCZRtLY',97],
     ['normal','Alpha','Damso & Kalash',2024,'wMCJladUYGQ IBTnOSee9VE n_j1gXPe530',65],
     ['normal','Maladie','Mauvais Djo',2026,'6yxRvLRKEPw',20],
     ['normal','Meuda','Tiakola',2022,'_qu6Y6W9j2k',75],
@@ -389,7 +389,7 @@ const DEFAULT = {
     ['normal','Sale état','RK & Ninho',2025,'ukEQApcWuhU',80],
     ['normal','L\'odeur de l\'essence','Orelsan',2021,'zFknl7OAV0c',120],
     ['normal','Nanani Nanana','Gazo',2024,'8Bkgi6yB6P8 XVNuLd3owis',60],
-    ['normal','Pélican','L2B',2025,'1943hnaZoYg',50],
+    ['normal','Pélican','L2B',2025,'1943hnaZoYg',60],
     ['normal','Adriano','Niska',2025,'XyYkPM2THAg',15],
     ['normal','Air Force Blanche','GIMS & Jul',2025,'mvdF42vbb-E',28],
     ['normal','Tout en Gucci','Ninho',2021,'HqJ1qP05Si0',80],
@@ -671,6 +671,15 @@ function loadPreset(name) {
       });
       st.swap4 = 1;
     }
+    if (!st.notitle1) {
+      // extraits où le titre était chanté : nouveaux débuts sûrs
+      (st.tracks || []).forEach((tr) => {
+        if (tr.t === 'Tout va bien' && /dhULgVfjrt4/.test(tr.v || '')) { tr.s = 97; delete tr.qe; delete tr.ae; delete tr.sync; }
+        if (tr.t === 'Pélican' && /1943hnaZoYg/.test(tr.v || '')) { tr.s = 60; delete tr.qe; delete tr.ae; delete tr.sync; }
+      });
+      st.notitle1 = 1;
+      try { localStorage.setItem(keyFor(name), JSON.stringify(st)); } catch (e) {}
+    }
     if (!st.fx3) {
       (st.tracks || []).forEach((tr) => { if (tr.type === 'ralenti') tr.type = 'envers'; });
       st.fx3 = 1;
@@ -678,7 +687,7 @@ function loadPreset(name) {
     }
     return st;
   }
-  st = fromDefault(name); st.fx3 = 1; st.swap1 = 1; st.swap2 = 1; st.swap3 = 1; st.swap4 = 1; st.dur2 = 1; st.dur3 = 1;
+  st = fromDefault(name); st.notitle1 = 1; st.fx3 = 1; st.swap1 = 1; st.swap2 = 1; st.swap3 = 1; st.swap4 = 1; st.dur2 = 1; st.dur3 = 1;
   // reprend les réglages des versions précédentes (débuts, fins, pochettes) quand le lien n'a pas changé
   for (const k of ['gamemusic-lecteur-v4', 'gamemusic-lecteur-v3']) {
     try {
@@ -1182,7 +1191,7 @@ $('#btnCovers').addEventListener('click', async () => {
 });
 
 // Fins calées sur les phrases : horaires des lignes de paroles (LRCLIB), seuls les horaires sont utilisés
-async function lineTimes(tr) {
+async function lineTimes(tr, loose) {
   const q = 'https://lrclib.net/api/search?track_name=' + encodeURIComponent(tr.t) + '&artist_name=' + encodeURIComponent(mainArtist(tr.a));
   let arr = [];
   try {
@@ -1191,14 +1200,16 @@ async function lineTimes(tr) {
   } catch (e) { return { err: e.name === 'AbortError' ? 'site des paroles trop lent : réessaie plus tard' : 'paroles introuvables' }; }
   const cands = (arr || []).filter((x) => x.syncedLyrics && x.duration);
   if (!cands.length) return { err: 'paroles introuvables' };
-  if (!tr.d) return { err: 'lance « Vérifier les liens » d’abord' };
-  cands.sort((x, y) => Math.abs(x.duration - tr.d) - Math.abs(y.duration - tr.d));
+  if (!tr.d && !loose) return { err: 'lance « Vérifier les liens » d’abord' };
+  if (tr.d) cands.sort((x, y) => Math.abs(x.duration - tr.d) - Math.abs(y.duration - tr.d));
   const best = cands[0];
-  if (Math.abs(best.duration - tr.d) > 2.5) return { err: 'clip ≠ version album : marque à la main' };
+  const shift = tr.d ? tr.d - best.duration : 20; // durée du clip inconnue : on prévoit jusqu'à 20 s d'intro
+  if (Math.abs(shift) > 2.5 && !loose) return { err: 'clip ≠ version album : marque à la main' };
+  if (Math.abs(shift) > 40) return { err: 'clip trop différent de la version album : marque à la main' };
   const times = [], lines = [];
   best.syncedLyrics.split('\n').forEach((l) => { const m = l.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/); if (m && m[3].trim()) { const t = +m[1] * 60 + +m[2]; times.push(t); lines.push({ t, n: norm(m[3]) }); } });
   lines.sort((a, b) => a.t - b.t);
-  return times.length ? { times: times.sort((a, b) => a - b), lines } : { err: 'paroles introuvables' };
+  return times.length ? { times: times.sort((a, b) => a - b), lines, shift: Math.abs(shift) > 2.5 ? shift : 0 } : { err: 'paroles introuvables' };
 }
 // Déplace le début d'un extrait si le titre est chanté dedans (horaires LRCLIB, texte non affiché)
 $('#btnNoTitle').addEventListener('click', async () => {
@@ -1208,19 +1219,23 @@ $('#btnNoTitle').addEventListener('click', async () => {
   for (let n = 0; n < idx.length; n++) {
     const i = idx[n], tr = S.tracks[i];
     say('Recherche des passages sans le titre… ' + (n + 1) + ' / ' + idx.length);
-    let r; try { r = await lineTimes(tr); } catch (e) { r = { err: 'erreur' }; }
+    let r; try { r = await lineTimes(tr, true); } catch (e) { r = { err: 'erreur' }; }
     if (r.err) { setStatus(i, r.err); skip++; continue; }
     const T = norm(tr.t); if (T.length < 2) { ok++; continue; }
-    const L = r.lines;
-    const hasTitle = (a, b) => L.some((l, k) => { const end = (L[k + 1] ? L[k + 1].t : l.t + 5); return end > a && l.t < b && l.n.includes(T); });
+    const L = r.lines, sh = r.shift || 0;
+    // clip plus long/court que la version album : on ne sait pas où est le décalage, donc on teste tous les décalages possibles
+    const offs = []; for (let o = Math.min(0, sh); o <= Math.max(0, sh) + 0.01; o += 1) offs.push(o); if (sh && offs[offs.length - 1] !== sh) offs.push(sh);
+    const hit = (a, b) => L.some((l, k) => { const end = (L[k + 1] ? L[k + 1].t : l.t + 5) + 0.5; return end > a && l.t - 0.5 < b && l.n.includes(T); });
+    const hasTitle = (a, b) => offs.some((o) => hit(a - o, b - o));
     const s0 = tr.s || 0;
     if (!hasTitle(s0, s0 + W)) { setStatus(i, '✓ titre absent de l’extrait'); ok++; continue; }
     const dur = tr.d || (L[L.length - 1].t + 10);
-    const cands = L.map((l) => l.t).filter((t) => t >= 20 && t + W < dur - 5 && !hasTitle(t, t + W));
+    const starts = []; L.forEach((l) => offs.forEach((o) => starts.push(l.t + o))); for (let t = 20; t < dur; t += 1) starts.push(t);
+    const cands = starts.filter((t) => t >= 20 && t + W < dur - 5 && !hasTitle(t, t + W));
     if (!cands.length) { setStatus(i, 'titre partout : choisis le début à la main'); skip++; continue; }
     cands.sort((a, b) => Math.abs(a - s0) - Math.abs(b - s0));
     const s = cands[0], Ts = r.times;
-    const qe = near(Ts, s + S.q, s + 12, s + 15.5);
+    const qe = sh ? null : near(Ts, s + S.q, s + 12, s + 15.5);
     tr.s = Math.round(s * 10) / 10;
     if (qe != null) {
       const b2 = near(Ts, qe + S.a, qe + 6, qe + 9);
