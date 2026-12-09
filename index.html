@@ -874,9 +874,9 @@ async function waitPlaying(o, ms) {
   throw new Error('trop lent à charger');
 }
 // Fondus de volume (pour ne jamais couper sec)
-function fadeIn(o) {
-  let v = 0;
-  const step = () => { v = Math.min(100, v + 20); try { o.p.setVolume(v); } catch (e) {} if (v < 100) setTimeout(step, 60); };
+function fadeIn(o, max) {
+  let v = 0; const top = max || 100;
+  const step = () => { v = Math.min(top, v + 20); try { o.p.setVolume(v); } catch (e) {} if (v < top) setTimeout(step, 60); };
   step();
 }
 async function fadeOut(o, ms) {
@@ -1703,9 +1703,10 @@ async function run(preview, test) {
     const queue = normals.slice(from - 1).concat(bonus);
     if (queue[0]) preload(other(cur), queue[0]);
     if (SHORT) {
-      // Shorts : pas de son accéléré, juste un petit « sting » GameMusic
-      playSting();
+      // Shorts : le « C'est carré » de Werenoi, à vitesse normale et moins fort
+      const song = introSong({ def: ['rDrIRNUaE6s', 0, "10.03.2023 · Werenoi"], rate: 1, vol: 45 });
       try { show('sIntro'); await wait(T.intro); } catch (e) { if (e.message !== '__skip') throw e; }
+      await song.stop();
     } else if ($('#cfgIntro').checked && from === 1) {
       const song = introSong();
       try { show('sIntro'); await wait(T.intro); show('sRules'); await wait(T.rules); } catch (e) { if (e.message !== '__skip') throw e; }
@@ -1795,13 +1796,14 @@ function gmJingle(ctx, out, t0) {
 
 // Son d'intro : un titre populaire du thème (absent de la playlist), joué en x2 pendant l'intro et les règles.
 // Si YouTube ne le lance pas à temps, on joue le jingle à la place.
-function introSong() {
+function introSong(opt) {
+  opt = opt || {};
   const P0 = Object.values(PRESETS).find((p) => p.name === S.preset) || PRESETS[S.preset];
-  const def = P0 && P0.intro;
+  const def = opt.def || (P0 && P0.intro);
   const o = cur; let alive = true, playing = false;
   if (!def) { playJingle(); return { stop: async () => {} }; }
   const ids = String(def[0]).split(/\s+/).filter(Boolean);
-  const fallback = setTimeout(() => { if (alive && !playing) playJingle(); }, 2500);
+  const fallback = setTimeout(() => { if (alive && !playing) (opt.def ? playSting : playJingle)(); }, opt.def ? 1200 : 2500);
   (async () => {
     for (const id of ids) {
       if (!alive) return;
@@ -1809,8 +1811,8 @@ function introSong() {
         await loadOn(o, id, def[1], true);
         await passAds(o, def[1]);
         if (!alive) { o.p.pauseVideo(); return; }
-        o.p.seekTo(def[1], true); o.p.setPlaybackRate(2); o.p.setVolume(0); o.p.unMute();
-        playing = true; fadeIn(o); return;
+        o.p.seekTo(def[1], true); o.p.setPlaybackRate(opt.rate || 2); o.p.setVolume(0); o.p.unMute();
+        playing = true; fadeIn(o, opt.vol); return;
       } catch (e) { try { o.p.stopVideo(); } catch (x) {} }
     }
   })();
