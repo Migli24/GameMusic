@@ -1026,12 +1026,12 @@ const coverKey = (tr) => (tr.t + '|' + tr.a).toLowerCase();
 function coverOf(tr) { return tr.c || covers[coverKey(tr)] || ''; }
 // Nom de l'album (trouvé avec la pochette sur iTunes)
 let albums = {};
-try { albums = JSON.parse(localStorage.getItem('gm-albums2')) || {}; } catch (e) {}
+try { albums = JSON.parse(localStorage.getItem('gm-albums3')) || {}; } catch (e) {}
 function setAlbum(tr, name) {
   if (!name) return;
   let n = String(name).replace(/\s*-\s*(Single|EP)\s*$/i, (m, k) => '|' + k.toUpperCase());
   albums[coverKey(tr)] = n;
-  try { localStorage.setItem('gm-albums2', JSON.stringify(albums)); } catch (e) {}
+  try { localStorage.setItem('gm-albums3', JSON.stringify(albums)); } catch (e) {}
 }
 // texte affiché : « ALBUM · Nom » ou « SINGLE »
 function albumOf(tr) {
@@ -1086,17 +1086,22 @@ async function itunesCover(tr) {
   if (al) setAlbum(tr, al.collectionName);
   return al ? al.artworkUrl100.replace('100x100bb', '600x600bb') : null;
 }
-// Noms d'albums : recherchés tout seuls en arrière-plan pour les titres qui n'en ont pas encore
+// Noms d'albums : recherchés tout seuls en arrière-plan pour les titres qui n'en ont pas encore.
+// iTunes limite à ~20 recherches par minute : on espace les recherches et on réessaie ceux qui ont échoué.
 let albumsBusy = false;
 async function fillAlbums() {
   if (albumsBusy) return; albumsBusy = true;
   try {
-    for (const tr of S.tracks.slice()) {
-      if (albums[coverKey(tr)] !== undefined) continue;
-      try { await itunesCover(tr); } catch (e) {}
-      if (albums[coverKey(tr)] === undefined) albums[coverKey(tr)] = ''; // rien trouvé : on ne recherche plus
+    for (let pass = 0; pass < 3; pass++) {
+      const todo = S.tracks.filter((tr) => !albums[coverKey(tr)]);
+      if (!todo.length) break;
+      for (const tr of todo) {
+        if (albums[coverKey(tr)]) continue;
+        try { await itunesCover(tr); } catch (e) {}
+        await new Promise((r) => setTimeout(r, 3500));
+      }
     }
-  } finally { albumsBusy = false; try { localStorage.setItem('gm-albums2', JSON.stringify(albums)); } catch (e) {} }
+  } finally { albumsBusy = false; }
 }
 setTimeout(fillAlbums, 1500);
 // Dernier recours sans vidéo : la pochette d'un album du même artiste
