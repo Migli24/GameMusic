@@ -97,9 +97,10 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
 <!-- =================== PRÉPARATION =================== -->
 <main id="setup">
   <h1>GAMEMUSIC <span>· LECTEUR BLINDTEST</span></h1>
-  <p class="lead">Vérifie les liens, puis règle le début de chaque extrait : « Depuis 0 » lance le morceau, « Marquer ici » enregistre le moment en cours (choisis un passage chanté, sans le titre). Ensuite, lance. Le blindtest s'enchaîne tout seul en plein écran : il n'y a plus qu'à l'enregistrer avec OBS. « Aperçu rapide » joue tout en accéléré, sans plein écran, pour vérifier. Pendant la lecture : <b>Espace</b> = pause, <b>→</b> = titre suivant, <b>Échap</b> = arrêter.</p>
+  <p class="lead">Dans l’ordre : <b>1.</b> « Vérifier les liens » (si un lien est bloqué, le lecteur passe tout seul au lien de secours). <b>2.</b> « Chercher les pochettes ». <b>3.</b> « Caler sur les phrases » : l’extrait et la réponse s’arrêtent en fin de phrase. Pour les titres qui restent à caler, « ▶ Depuis 0 » puis « Début ici », « Fin extrait » et « Fin réponse » au bon moment. <b>4.</b> « ▶ Extrait » sur une ligne pour écouter exactement ce qui passera dans la vidéo (avec le fondu). <b>5.</b> Lance en plein écran et enregistre avec OBS. Pendant la lecture : <b>Espace</b> = pause, <b>→</b> = titre suivant, <b>Échap</b> = arrêter.</p>
 
   <div class="bar">
+    <label>Playlist<select id="cfgPreset"></select></label>
     <label>Titre de la vidéo<input id="cfgTitle" style="width:200px"></label>
     <label>Prochaine vidéo<input id="cfgNext" style="width:160px"></label>
     <label>Extrait (s)<input id="cfgQ" type="number" min="3" max="30"></label>
@@ -113,6 +114,7 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
     <label style="flex-direction:row;align-items:center;gap:8px"><input id="cfgDing" type="checkbox" checked style="width:auto">« Ding » à la réponse</label>
     <label>À la réponse, montrer<select id="cfgReveal" style="background:#141414;border:1px solid #444;color:var(--cream);border-radius:8px;padding:8px 10px"><option value="cover">la pochette</option><option value="clip">le clip YouTube</option></select></label>
     <button class="btn ghost" id="btnCovers">Chercher les pochettes</button>
+    <button class="btn ghost" id="btnSync">Caler sur les phrases</button>
     <span style="flex:1"></span>
     <button class="btn ghost" id="btnCheck">Vérifier les liens</button>
     <button class="btn ghost" id="btnPreview">Aperçu rapide</button>
@@ -122,7 +124,7 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
 
   <div class="tablewrap">
     <table>
-      <thead><tr><th>N°</th><th>Type</th><th>Titre</th><th>Artiste</th><th>Année</th><th>Lien YouTube</th><th>Début (s)</th><th>Pochette</th><th>Test</th><th>État</th></tr></thead>
+      <thead><tr><th>N°</th><th>Type</th><th>Titre</th><th>Artiste</th><th>Année</th><th>Lien YouTube</th><th>Début (s)</th><th>Fin extrait</th><th>Fin réponse</th><th>Pochette</th><th>Test</th><th>État</th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
   </div>
@@ -141,7 +143,7 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
       <button class="btn" id="btnImport">Remplacer la playlist par ce texte</button>
       <button class="btn ghost" id="btnExport">Afficher la playlist actuelle</button>
-      <button class="btn ghost" id="btnReset">Revenir à la playlist Rap FR 2020-2026</button>
+      <button class="btn ghost" id="btnReset">Remettre cette playlist à zéro</button>
     </div>
   </div>
 
@@ -171,7 +173,7 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
  <div class="fband" id="fTop">
    <span style="font-size:22px;font-weight:700;letter-spacing:6px">GAMEMUSIC · BLINDTEST</span>
    <span class="anton" style="font-size:118px;line-height:.92">TROUVE CES <span style="color:var(--accent)" id="fN">4</span> SONS</span>
-   <span class="anton" style="font-size:64px;line-height:1;background:var(--ink);color:var(--cream);padding:6px 18px;align-self:flex-start;transform:rotate(-2deg)" id="fTitle">RAP FR 2020-2026</span>
+   <span class="anton" style="font-size:50px;line-height:1;background:var(--ink);color:var(--cream);padding:6px 18px;align-self:flex-start;transform:rotate(-2deg)" id="fTitle">RAP FR 2020-2026</span>
    <span class="marker" style="position:absolute;right:40px;bottom:26px;font-size:34px;color:var(--accent);transform:rotate(-6deg)">en moins d'1 minute !</span>
  </div>
  <div id="slot">
@@ -337,59 +339,286 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
 // Playlist par défaut : blindtest Rap FR 2020-2026 (liens trouvés sur YouTube)
 // ------------------------------------------------------------------
 const DEFAULT = {
-  title: 'RAP FR 2020-2026', color: '#FF4B1F', q: 10, a: 5, next: 'RAP FR 2015-2020',
+  name: 'facile', label: 'Rap FR 2020-2026 · Facile',
+  title: 'RAP FR 2020-26 · FACILE', color: '#FF4B1F', q: 10, a: 5, next: 'RAP FR 2020-26 · MOYEN',
   tracks: [
     ['normal','Jefe','Ninho',2021,'pxjsZK_fkO4',70],
-    ['normal','Pilé','Mauvais Djo',2025,'eHPo3Z-dJLE',75],
-    ['normal','Bolide allemand','SDM',2022,'_ekNixoAiAM',80],
+    ['normal','Pilé','Mauvais Djo',2025,'jodJzaVZfj8 eHPo3Z-dJLE',75],
+    ['normal','Bolide allemand','SDM',2022,'WcX37NouKxw _ekNixoAiAM',80],
     ['normal','Djomb','Bosh',2020,'zquFZaHw2TQ',60],
     ['normal','Notre Dame','Gazo & Tiakola',2023,'cYlt32aSeXA',85],
     ['normal','KYKY2BONDY','Hamza',2025,'WJXj4_YYB6s',65],
     ['normal','La Kiffance','Naps',2021,'3r9vJI5OiV8',8],
-    ['normal','Position','Franglish',2024,'k04W3c7el0Q',70],
-    ['normal','Bande organisée','13\'Organisé (Jul, SCH, Naps…)',2020,'_E5WhhXCrWo',95],
+    ['normal','Position','Franglish',2024,'CxVVD_5Yk2U k04W3c7el0Q',70],
+    ['normal','Bande organisée','13\'Organisé (Jul, SCH, Naps…)',2020,'-CVn3-3g_BI _E5WhhXCrWo',95],
     ['normal','Saiyan','Heuss L\'Enfoiré ft. Gazo',2023,'Wt2fuNtgYDM',75],
-    ['normal','Pocahontas','PLK',2026,'7Kouia1rYzg',90],
+    ['normal','Pocahontas','PLK',2026,'7Kouia1rYzg BN_B84QS2vU -YK6D3peGxs',90],
     ['normal','Petrouchka','Soso Maness ft. PLK',2021,'n3UBSa7-H0U',75],
     ['normal','Cartier Santos','SDM',2024,'4lRWIQzuge8',45],
-    ['normal','Ruinart','R2',2025,'e2d9v6dbLHo',15],
+    ['normal','Casanova','Soolking ft. Gazo',2023,'6WrVXWgn094',75],
     ['normal','DIE','Gazo',2022,'6SasSMzZeao',70],
     ['normal','Macaroni','Leto ft. Ninho',2020,'Hpoo6R1JyKQ',80],
-    ['normal','Laboratoire','Werenoi',2023,'sJEd8VSu50c',70],
+    ['normal','Laboratoire','Werenoi',2023,'sJEd8VSu50c 29nhGrzuDdM ni7EzZpHRd8',70],
     ['normal','Ninao','GIMS',2025,'VT2qF97pQNw',60],
-    ['normal','Tout va bien','Alonzo ft. Ninho & Naps',2021,'yagjiCZRtLY',90],
-    ['normal','Alpha','Damso & Kalash',2024,'wMCJladUYGQ',65],
+    ['normal','Tout va bien','Alonzo ft. Ninho & Naps',2021,'dhULgVfjrt4 yagjiCZRtLY',90],
+    ['normal','Alpha','Damso & Kalash',2024,'wMCJladUYGQ IBTnOSee9VE n_j1gXPe530',65],
     ['normal','Maladie','Mauvais Djo',2026,'6yxRvLRKEPw',20],
     ['normal','Meuda','Tiakola',2022,'_qu6Y6W9j2k',75],
     ['normal','C\'est carré le S','Naps ft. Gazo & Ninho',2023,'_La5RaE5GF4',85],
     ['normal','Sale état','RK & Ninho',2025,'ukEQApcWuhU',80],
     ['normal','L\'odeur de l\'essence','Orelsan',2021,'zFknl7OAV0c',120],
-    ['normal','Nanani Nanana','Gazo',2024,'XVNuLd3owis',60],
+    ['normal','Nanani Nanana','Gazo',2024,'8Bkgi6yB6P8 XVNuLd3owis',60],
     ['normal','Pélican','L2B',2025,'1943hnaZoYg',50],
     ['normal','Adriano','Niska',2025,'XyYkPM2THAg',15],
     ['normal','Air Force Blanche','GIMS & Jul',2025,'mvdF42vbb-E',28],
-    ['normal','Fille à papa','Vacra ft. La Rvfleuze',2026,'qNi9vyiYdxk',70],
+    ['normal','Tout en Gucci','Ninho',2021,'HqJ1qP05Si0',80],
     ['accelere','Ciel','GIMS',2024,'KG6ft_YDp5k',20],
     ['envers','Petit génie','Jungeli ft. Imen Es, Alonzo, Abou Debeing & Lossa',2023,'iANdoKq5ty4',30],
     ['puzzle','VVS','Ninho',2021,'4KFIweKJFkg',0]
   ]
 };
+const MOYEN = {
+  name: 'moyen', label: 'Rap FR 2020-2026 · Moyen',
+  title: 'RAP FR 2020-26 · MOYEN', color: '#2BB3FF', q: 10, a: 5, next: 'RAP FR 2020-26 · DIFFICILE',
+  tracks: [
+    ['normal','Pétunias','Werenoi',2024,'n2THLWjJ3Wo',70],
+    ['normal','Cartier','Gazo & Tiakola',2023,'QzZflH4liuU',85],
+    ['normal','Fade Up','Zeg P ft. Hamza & SCH',2022,'QrZyqWWW3kA',65],
+    ['normal','Europa','Jul ft. Morad, Elai & Rhove',2022,'6J1xtErrkRM',90],
+    ['normal','Trop parler','Franglish',2023,'0V4MbM-2IFw',60],
+    ['normal','Faut pas','PLK ft. Jul',2024,'y0J3vX9zuYo',55],
+    ['normal','Mon poto','Kore & Ninho',2021,'OlDIMiutXXw',95],
+    ['normal','Le Classico organisé','Jul, Koba LaD, PLK, SCH, Gazo…',2021,'qE5fkjCmwco',120],
+    ['normal','Piano','Werenoi ft. GIMS',2025,'ShR_fQrqsdA',75],
+    ['normal','Kassav','Gazo & Tiakola',2021,'zNEU9VExoWE',70],
+    ['normal','Vanillée','Houari ft. Jul',2024,'NMtVK9VYsXs',60],
+    ['normal','Mélanine','Heuss L\'Enfoiré ft. Werenoi',2024,'aFwlW1mummU',80],
+    ['normal','Mannschaft','SCH ft. Freeze Corleone',2021,'cgDZN44WpoE',85],
+    ['normal','Demain','PLK',2023,'BvPszccELCA',70],
+    ['normal','Jaloux fâché','Kulturr ft. Franglish',2025,'8xJuERWDUo8',65],
+    ['normal','Peur','Kerchak ft. Ziak',2022,'fWVTp63stlQ',75],
+    ['normal','Pilier','Ninho',2025,'dIJuNqS9c3w',80],
+    ['normal','Je veux que toi','Jul',2024,'w3VOe5uP2EE',70],
+    ['normal','4MOTION','Maes ft. PLK',2024,'q2gs0HSdRxY',85],
+    ['normal','Bande organisée 2','13\'Organisé (Jul, SCH, Alonzo…)',2024,'x3tPr3nkzqQ',110],
+    ['normal','Mode AV','Tiakola ft. Niska & Gazo',2022,'4ddr5-TFgCA',70],
+    ['normal','4','Mauvais Djo',2026,'JTSiz0W8E_o',75],
+    ['normal','La League','Werenoi',2021,'Snhn9wB-z1w',65],
+    ['normal','Mami Wata','Gazo & Tiakola',2023,'ihO3XFirNBs',90],
+    ['normal','Namek','Jul ft. Omah Lay',2022,'PU9AH--uR28',80],
+    ['normal','Apocalypse','Kaaris & Kalash Criminel ft. Freeze Corleone',2022,'JTGC4WY6uVY',100],
+    ['normal','Nouvelles','PLK',2023,'-68R6v7JgjI',60],
+    ['normal','Ruinart','R2',2025,'e2d9v6dbLHo',15],
+    ['normal','Fille à papa','Vacra ft. La Rvfleuze',2026,'qNi9vyiYdxk',70],
+    ['normal','Fleurs','Gazo ft. Tiakola',2022,'_QDeXTaUzcU',75],
+    ['accelere','Location','Werenoi',2024,'39V2jvBv-js',60],
+    ['envers','Dans un verre','Werenoi ft. SDM',2024,'FjR2kJTbslQ',60],
+    ['puzzle','Afrikanbadman','Gazo & Tiakola',2023,'0WUmOrFYkC8',0]
+  ]
+};
+const DIFFICILE = {
+  name: 'difficile', label: 'Rap FR 2020-2026 · Difficile',
+  title: 'RAP FR 2020-26 · DIFFICILE', color: '#FF3D9A', q: 10, a: 5, next: 'RAP 2015-20 · FACILE',
+  tracks: [
+    ['normal','Guadalajara','Werenoi',2021,'EZzwCeKgSPE',70],
+    ['normal','Toute la journée','Zola ft. Tiakola',2023,'y6elGd2Bjao',60],
+    ['normal',"Tout s'en va",'Luv Resval',2021,'fmttOmYMm6Q',65],
+    ['normal','Goal','Josman',2021,'teEqlI9Q_uw',60],
+    ['normal','300K','Gazo & Tiakola',2023,'5T6ccvAn5n4',70],
+    ['normal','Special','Laylow ft. Nekfeu & Fousheé',2021,'TWlQF0rO6Zc',75],
+    ['normal','Palavé','Rsko ft. Tiakola',2022,'0AQWb8ul0vM',65],
+    ['normal','Freeze Raël','Freeze Corleone',2020,'oJ5PfRQB93o',70],
+    ['normal',"T'aimerais",'Kerchak ft. Ziak',2024,'jclw_cAtcIg',60],
+    ['normal','Season','HMZ ft. Werenoi',2025,'uf_tM0xxyRo',65],
+    ['normal',"Amis d'enfance",'L2B ft. Rsko',2021,'85n4cnNAXeI',70],
+    ['normal','apdl','Alpha Wann',2020,'oUhWsKMcoKY',55],
+    ['normal','Cette fille','Luv Resval',2021,'MM4ORLs05YA',80],
+    ['normal','7 sur 7','Koba LaD ft. Freeze Corleone',2020,'tr2zDYYKLMM',70],
+    ['normal','Pyramide','Werenoi ft. Damso',2024,'EXYj9wecau4',75],
+    ['normal','Papillon','Zola',2021,'zJ_tj4hjpuQ',60],
+    ['normal','Sincère','Rsko',2025,'5UE4CGz-2B4',55],
+    ['normal','Blick','Hamza',2026,'SUZoGXs5t34',65],
+    ['normal','Shavkat','Freeze Corleone',2023,'0ePN4iwL9wQ',70],
+    ['normal','DOGZ','Laylow',2024,'vNVuluWraDI',45],
+    ['normal','Panorama','Jazzy Bazz ft. Alpha Wann',2022,'A-fnvTdjk8k',60],
+    ['normal','Señorita','Josman',2021,'B-0dAATq7M8',65],
+    ['normal','Feng Shui','Ziak',2026,'elI5iDHsSGI',60],
+    ['normal','Océan de problèmes','Ninho',2026,'wR9I5YYenGU',65],
+    ['normal','No Problems','Naza ft. Jul',2026,'2DwR_0wp95g',60],
+    ['normal','Dans la peau','Leto ft. Josman',2026,'UARXXLGkvtw',65],
+    ['normal','A.V.S.D','Gazo & Tiakola',2023,'ACaqYnDFslk',65],
+    ['normal','Boosté','Babilab ft. Døpelym & Rsko',2025,'GqV0m18rYu4',50],
+    ['normal','Des piges','Ninho',2026,'afemFfEHYeY',60],
+    ['normal','Phoenix','Norsacce & Alpha Wann',2022,'XmE5qkNDPIE',60],
+    ['accelere','ISUZU','TH ft. Alpha Wann',2024,'kd6Dx4SoGQ4',55],
+    ['envers','Netflix Chill','Zola & Kalash',2026,'MMrukVegwz0',60],
+    ['puzzle','SELECT','Freeze Corleone & Gazo',2026,'qw-T4gDubtA',0]
+  ]
+};
+const R1520F = {
+  name: 'r1520f', label: 'Rap 2015-2020 · Facile',
+  title: 'RAP 2015-20 · FACILE', color: '#2ECC71', q: 10, a: 5, next: 'RAP 2015-20 · MOYEN',
+  tracks: [
+    ['normal','Au DD','PNL',2019,'BtyHYIpykN0',70],
+    ['normal','Réseaux','Niska',2017,'tul6zYBp9tA uG8n5mkPLTE',60],
+    ['normal','Macarena','Damso',2017,'GGhKPm18E48 W_2X6cVo7Gw',75],
+    ['normal','God\'s Plan','Drake',2018,'xpVfcZ0ZcFM',70],
+    ['normal','Tchikita','Jul',2016,'qmtWgkxMlRw 4fhP8eFsdWo',65],
+    ['normal','Basique','Orelsan',2017,'2bjk26RwjyU',55],
+    ['normal','Afro Trap Part. 3 (Champions League)','MHD',2016,'zi1D0MKWHU0 G3ANbDOOqYQ',60],
+    ['normal','SICKO MODE','Travis Scott ft. Drake',2018,'6ONRf7h3Mdk',150],
+    ['normal','DKR','Booba',2016,'Stet_4bnclk KbYpghM6d-g',75],
+    ['normal','Dalida','Soolking',2019,'bsPWx59yvYI',70],
+    ['normal','Est-ce que tu m\'aimes ?','GIMS',2015,'6TpyRE_juyA',80],
+    ['normal','HUMBLE.','Kendrick Lamar',2017,'tvTRZJ-4EyI',60],
+    ['normal','Tchoin','Kaaris',2016,'gIlGnaefCck WQi2sPl6vCA',70],
+    ['normal','On verra','Nekfeu',2015,'YltjliK0ZeA GuDIenJQCgg',70],
+    ['normal','Dommage','Bigflo & Oli',2017,'8AF-Sm8d8yk ORxckE7oN6g',75],
+    ['normal','rockstar','Post Malone ft. 21 Savage',2017,'UceaB4D0jpo',70],
+    ['normal','Désaccordé','Vald',2018,'kutk2XHEZNU',65],
+    ['normal','Lettre à une femme','Ninho',2019,'ifNfpzkoY9s',70],
+    ['normal','Khapta','Heuss L\'Enfoiré ft. Sofiane',2019,'W-gmIG41dGA TQr91D0XSsc',75],
+    ['normal','Bodak Yellow','Cardi B',2017,'PEGccV-NOm8',60],
+    ['normal','RR 9.1','Koba LaD ft. Niska',2019,'rD-pMUYJxGM P2hhwo77Hbg',65],
+    ['normal','Mafiosa','Lartiste ft. Caroliina',2018,'S6baf8BqKDI',70],
+    ['normal','Le monde ou rien','PNL',2015,'umF1kfVujhM Pj0KX1129cY',75],
+    ['normal','Lucid Dreams','Juice WRLD',2018,'mzB1VGEGcSU',65],
+    ['normal','Maman ne le sait pas','Ninho ft. Niska',2019,'yGJLE1UXBjo 0fTDoxWdqT8',75],
+    ['normal','On m\'appelle l\'ovni','Jul',2016,'qWpBduQKTMY MD3TgImdQuw',60],
+    ['normal','Bad and Boujee','Migos ft. Lil Uzi Vert',2016,'S-sJp1FfG7Q',70],
+    ['normal','Mwaka Moon','Kalash ft. Damso',2017,'UPnMFUsKm8w CU3SvsMLjdE',120],
+    ['normal','Hotline Bling','Drake',2015,'uxpDa-c-4Mc',75],
+    ['normal','Old Town Road','Lil Nas X ft. Billy Ray Cyrus',2019,'w2Ov5jzm3j8',90],
+    ['accelere','Panda','Desiigner',2016,'E5ONTXHS2mM',60],
+    ['envers','SAD!','XXXTENTACION',2018,'pgN-vvVVxMA',50],
+    ['puzzle','Sapés comme jamais','GIMS ft. Niska',2015,'4bPGxLxogvw LySMyOVcoRk',0]
+  ]
+};
+const R1520M = {
+  name: 'r1520m', label: 'Rap 2015-2020 · Moyen',
+  title: 'RAP 2015-20 · MOYEN', color: '#8B5CF6', q: 10, a: 5, next: 'RAP 2015-20 · DIFFICILE',
+  tracks: [
+    ['normal','J\'suis QLF','PNL',2016,'pT2Mynyc51A 7T6FMnRr5EY dqJ7nKs1akU',70],
+    ['normal','DNA.','Kendrick Lamar',2017,'NLZRYQMLDW4',60],
+    ['normal','Égérie','Nekfeu',2015,'yEyTe-QzyfQ B6WAlAzuJb4',70],
+    ['normal','A7','SCH',2015,'httfJoffl9E',60],
+    ['normal','Petite fille','Booba',2017,'QHuo2pIyTH8 TpVA01bOP-0',70],
+    ['normal','goosebumps','Travis Scott ft. Kendrick Lamar',2016,'Dst9gZkq1a8',75],
+    ['normal','Commando','Niska',2015,'lohlxgsz8fU',60],
+    ['normal','Papers','Zola ft. Ninho',2019,'kTwTWsw4rY4',65],
+    ['normal','Train de vie','Koba LaD',2018,'IUy2KcZpYMc W53ilqlv01c',60],
+    ['normal','XO Tour Llif3','Lil Uzi Vert',2017,'WrsFXgQk5UI',70],
+    ['normal','Toka','Sofiane',2017,'XZBU7BWQsZs BSGVmne0Yvs qg7mHMV5tOo',65],
+    ['normal','Moulaga','Heuss L\'Enfoiré ft. Jul',2019,'5OAysfkcMjg B0__pa7KgFA',70],
+    ['normal','Trop beau','Lomepal',2018,'Bkm03KcnKHE BkZZ8kK3tZo',70],
+    ['normal','Mask Off','Future',2017,'xvZqHgFz51I',70],
+    ['normal','Arrêt du cœur','Kalash Criminel ft. Kaaris',2016,'ecu5RD3Hu8s _HBAN4VAYno',65],
+    ['normal','Tout va bien','Orelsan',2017,'dq6G2YWoRqA',70],
+    ['normal','Eurotrap','Vald',2017,'AjQbtKvi_Jw 7eLxgfAIshw',60],
+    ['normal','Walk It Talk It','Migos ft. Drake',2018,'fGqdIPer-ms',75],
+    ['normal','Ma belle','Moha La Squale',2019,'NsxdxA_j8nk EaVfEN5uK7k',60],
+    ['normal','Life','Hamza',2017,'mdcBqqWj3kY Dw-X6Uju41g',65],
+    ['normal','Ouais Ouais','Zola',2018,'ZKnUrhbKL6g',60],
+    ['normal','Black Beatles','Rae Sremmurd ft. Gucci Mane',2016,'b8m9zhNAgKs',75],
+    ['normal','Guerilla','Soolking',2018,'RxpU6C_Vd9M fiys5d-Hfd4',70],
+    ['normal','Ne reviens pas','Gradur ft. Heuss L\'Enfoiré',2019,'ZVgdQHA_IH4 kt9WmnUUk-U',70],
+    ['normal','Médicament','Niska ft. Booba',2019,'AhO3INtwFwA LVqXpm3hkFA',70],
+    ['normal','The Box','Roddy Ricch',2019,'UNZqm3dxd2w',60],
+    ['normal','Air Max','Rim\'K ft. Ninho',2018,'6JmrZDZGVH0 I-OZmei3O4E',70],
+    ['normal','Madrina','Maes ft. Booba',2018,'GcKXgYlnM7A vbdIxLm9ZTI',65],
+    ['normal','Congratulations','Post Malone ft. Quavo',2016,'SC4xMk98Pdc',75],
+    ['normal','a lot','21 Savage ft. J. Cole',2018,'DmWWqogr_r8',80],
+    ['accelere','In My Feelings','Drake',2018,'DRS_PpOrUZ4',60],
+    ['envers','Gucci Gang','Lil Pump',2017,'4LfJnj66HVQ',40],
+    ['puzzle','Sunflower','Post Malone & Swae Lee',2018,'ApXoWvfEYVU',0]
+  ]
+};
+const R1520D = {
+  name: 'r1520d', label: 'Rap 2015-2020 · Difficile',
+  title: 'RAP 2015-20 · DIFFICILE', color: '#FFD23F', q: 10, a: 5, next: 'RAP 2010-15 · FACILE',
+  tracks: [
+    ['normal','Maladresse','Laylow',2018,'MwAHtDqT4lM',60],
+    ['normal','Crystal Lake','Luv Resval ft. Freeze Corleone',2019,'Vv103_q3ECg',60],
+    ['normal','EARFQUAKE','Tyler, The Creator',2019,'HmAsUQEFYGI',70],
+    ['normal','Baton Rouge','Freeze Corleone',2018,'HtJibkNpXZI',60],
+    ['normal','Belles femmes','Zola',2017,'TzECmqe61_g',55],
+    ['normal','Stupéfiant et noir','Alpha Wann',2018,'2UMML7hPDec',65],
+    ['normal','Magnolia','Playboi Carti',2017,'oCveByMXd_0',60],
+    ['normal','Porsche','Rsko',2020,'3XSUmSi0hsQ',60],
+    ['normal','Malade','Roméo Elvis',2019,'_piXExiUd80 zzskezvcaRI',65],
+    ['normal','Cigarette 2 haine','Infinit\' ft. Alpha Wann',2020,'2CSHN02HeNo',60],
+    ['normal','Dior','Pop Smoke',2019,'oorVWW9ywG0',55],
+    ['normal','10 balles','Kekra',2018,'5P1tLPYQkY4',60],
+    ['normal','XS','Josman',2019,'MzLOAEyF3Bk',60],
+    ['normal','Sur mon nom','Caballero & JeanJass',2017,'w0na7OG-16A our5EOHfnWM',60],
+    ['normal','King Kunta','Kendrick Lamar',2015,'hRK7PVJFbS8',70],
+    ['normal','Megatron','Laylow',2019,'y6XWegR-HYE',60],
+    ['normal','Paradise','Lefa ft. Lomepal',2018,'mnUWGtCokbc dx1rW4ZiJkE',65],
+    ['normal','Immunité diplomatique','Deen Burbigo ft. Alpha Wann',2020,'i3mIs4TQZtY',60],
+    ['normal','Ultimate','Denzel Curry',2015,'yK8HfzDlOD4 VR24Pfw7Ykw',45],
+    ['normal','Joe Dalton','Luv Resval',2019,'6CtJ-6b2jG0',60],
+    ['normal','Vibes','Hamza',2017,'1PWfFP3U6rI -xPH53zhXJ8',60],
+    ['normal','T\'as capté','S.Pri Noir ft. Alpha Wann & Sneazzy',2020,'2Dvc-z9sFA0',70],
+    ['normal','Praise the Lord (Da Shine)','A$AP Rocky ft. Skepta',2018,'Kbj2Zss-5GY',75],
+    ['normal','California Girl','Zola',2018,'A2PMldDoKaQ',60],
+    ['normal','Hors ligne','Freeze Corleone',2020,'JXYNYzaGIns',70],
+    ['normal','Bambi','Josman',2019,'lkHqOn4jnzQ',60],
+    ['normal','Norf Norf','Vince Staples',2015,'mb6Jc4juSF8 Jiy2R9whqdA',60],
+    ['normal','À la vie à la mort','Aladin 135 ft. Laylow',2020,'WxNQaLv9vsk',70],
+    ['normal','Tunnel Vision','Kodak Black',2017,'JzSUgOmP66Q',70],
+    ['normal','Bank Account','21 Savage',2017,'sV2t3tW_JTQ',70],
+    ['accelere','Jeremy Lin','Freeze Corleone',2018,'ALk_MPJkoMM',60],
+    ['envers','Side','Luv Resval',2020,'MEWR67GoXmI',60],
+    ['puzzle','Bro Bro','Zola',2020,'dIA8yFCGjl0',0]
+  ]
+};
+const PRESETS = { facile: DEFAULT, moyen: MOYEN, difficile: DIFFICILE, r1520f: R1520F, r1520m: R1520M, r1520d: R1520D };
 const TYPES = { normal:'Titre', accelere:'Bonus accéléré', envers:"Bonus à l'envers", puzzle:'Bonus 10 × 1 s' };
-const KEY = 'gamemusic-lecteur-v3';
+const KEY = 'gamemusic-lecteur-v5';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => Array.from(document.querySelectorAll(s));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-function fromDefault() {
+function fromDefault(name) {
+  const P0 = PRESETS[name] || DEFAULT;
   return {
-    title: DEFAULT.title, color: DEFAULT.color, q: DEFAULT.q, a: DEFAULT.a, next: DEFAULT.next,
-    tracks: DEFAULT.tracks.map(([type, t, a, y, v, s]) => ({ type, t, a, y, v, s }))
+    preset: P0.name, title: P0.title, color: P0.color, q: P0.q, a: P0.a, next: P0.next,
+    tracks: P0.tracks.map(([type, t, a, y, v, s]) => ({ type, t, a, y, v, s }))
   };
 }
 let S;
-try { S = JSON.parse(localStorage.getItem(KEY)) || fromDefault(); } catch (e) { S = fromDefault(); }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+let PRESET = (() => { try { return localStorage.getItem('gm-preset') || 'facile'; } catch (e) { return 'facile'; } })();
+if (!PRESETS[PRESET]) PRESET = 'facile';
+const keyFor = (name) => KEY + ':' + name;
+function loadPreset(name) {
+  let st = null;
+  try { st = JSON.parse(localStorage.getItem(keyFor(name))); } catch (e) {}
+  if (st) return st;
+  st = fromDefault(name);
+  // reprend les réglages des versions précédentes (débuts, fins, pochettes) quand le lien n'a pas changé
+  for (const k of ['gamemusic-lecteur-v4', 'gamemusic-lecteur-v3']) {
+    try {
+      const old = JSON.parse(localStorage.getItem(k));
+      if (!old || !old.tracks) continue;
+      st.tracks.forEach((tr) => {
+        const o = old.tracks.find((x) => x.t === tr.t && x.a === tr.a);
+        if (!o) return;
+        if (o.c && !tr.c) tr.c = o.c;
+        const oid = String(o.v || '').split(/\s+/)[0];
+        if (oid && String(tr.v).split(/\s+/)[0] === oid && !tr._m) {
+          if (o.s != null) tr.s = o.s;
+          ['qe', 'ae', 'd', 'sync'].forEach((f) => { if (o[f] != null) tr[f] = o[f]; });
+          tr._m = 1;
+        }
+      });
+    } catch (e) {}
+  }
+  st.tracks.forEach((tr) => delete tr._m);
+  return st;
+}
+S = loadPreset(PRESET);
+function save() { try { localStorage.setItem(keyFor(PRESET), JSON.stringify(S)); localStorage.setItem('gm-preset', PRESET); } catch (e) {} }
 
 function ytId(str) {
   str = String(str || '').trim();
@@ -398,6 +627,17 @@ function ytId(str) {
   return /^[\w-]{11}$/.test(str) ? str : '';
 }
 const say = (t) => { $('#msg').textContent = t; };
+// Un titre peut avoir plusieurs liens (séparés par des espaces) : le lecteur prend le premier qui marche.
+// « id@45 » = ce lien commence à 45 s.
+function alts(tr) {
+  return String(tr.v || '').split(/[\s,;]+/).map((tok) => {
+    const m = tok.match(/^(.+?)(?:@(\d+(?:\.\d+)?))?$/);
+    if (!m) return null;
+    const id = ytId(m[1]);
+    return id ? { id, s: m[2] != null ? +m[2] : (tr.s || 0) } : null;
+  }).filter(Boolean);
+}
+const firstId = (tr) => (alts(tr)[0] || {}).id || '';
 
 // ------------------------------------------------------------------
 // Tableau de préparation
@@ -419,6 +659,8 @@ function renderRows() {
       () => inputCell(tr, 'y', 'num'),
       () => inputCell(tr, 'v', 'text'),
       () => inputCell(tr, 's', 'num'),
+      () => inputCell(tr, 'qe', 'num', 'auto'),
+      () => inputCell(tr, 'ae', 'num', 'auto'),
       () => {
         const td = document.createElement('td'); td.style.whiteSpace = 'nowrap';
         const url = coverOf(tr);
@@ -431,9 +673,11 @@ function renderRows() {
       () => {
         const td = document.createElement('td'); td.style.whiteSpace = 'nowrap';
         const mk = (txt, title, fn) => { const b = document.createElement('button'); b.className = 'mini'; b.textContent = txt; b.title = title; b.style.marginRight = '4px'; b.addEventListener('click', fn); td.appendChild(b); };
-        mk('▶ Extrait', "Écouter l'extrait de 10 s", () => preview(i, false));
-        mk('▶ Depuis 0', 'Écouter le morceau depuis le début pour trouver le bon moment', () => preview(i, true));
-        mk('Marquer ici', "Le début de l'extrait devient le moment en cours d'écoute", () => markHere(i));
+        mk('▶ Extrait', "Écouter l'extrait puis la réponse, comme dans la vidéo", () => preview(i, false));
+        mk('▶ Depuis 0', 'Écouter le morceau depuis le début pour trouver les bons moments', () => preview(i, true));
+        mk('Début ici', "Le début de l'extrait devient le moment en cours d'écoute (début d'une phrase)", () => markHere(i, 's'));
+        mk('Fin extrait', "L'extrait s'arrête ici (fin d'une phrase) : la réponse s'affiche, la musique continue", () => markHere(i, 'qe'));
+        mk('Fin réponse', 'La musique baisse en fondu jusqu’ici (fin d’une phrase), puis on passe au titre suivant', () => markHere(i, 'ae'));
         mk('■', 'Arrêter', () => { previewToken++; stopYT(); });
         return td;
       },
@@ -443,22 +687,28 @@ function renderRows() {
     tb.appendChild(row);
   });
 }
-function inputCell(tr, key, kind) {
+function inputCell(tr, key, kind, ph) {
   const td = document.createElement('td');
   const inp = document.createElement('input');
   inp.value = tr[key] ?? '';
+  if (ph) inp.placeholder = ph;
+  const W = { t: '150px', a: '130px', v: '170px' };
+  if (W[key]) inp.style.width = W[key];
+  if (key === 'v') inp.title = 'Un ou plusieurs liens YouTube, séparés par un espace : le premier qui marche est utilisé';
   if (kind === 'num') { inp.className = 'num'; inp.inputMode = 'numeric'; }
   inp.setAttribute('aria-label', key);
   inp.addEventListener('change', () => {
-    tr[key] = kind === 'num' ? (parseFloat(inp.value) || 0) : inp.value;
+    if (ph && inp.value.trim() === '') delete tr[key];
+    else tr[key] = kind === 'num' ? (parseFloat(inp.value) || 0) : inp.value;
     save();
   });
   td.appendChild(inp);
   return td;
 }
 function paintStatus(td, st) {
-  td.className = 'st ' + (st === 'ok' ? 'ok' : st === 'wait' || !st ? 'wait' : 'ko');
-  td.textContent = st === 'ok' ? '✓ OK' : st === 'wait' ? '…' : !st ? '–' : '✗ ' + st;
+  const good = st && /^ok|^calé/.test(st);
+  td.className = 'st ' + (good ? 'ok' : st === 'wait' || !st ? 'wait' : 'ko');
+  td.textContent = st === 'ok' ? '✓ OK' : good ? '✓ ' + st.replace(/^ok /, '') : st === 'wait' ? '…' : !st ? '–' : '✗ ' + st;
 }
 function setStatus(i, st) { status[i] = st; const td = document.getElementById('st' + i); if (td) paintStatus(td, st); }
 
@@ -475,7 +725,7 @@ $('#cfgColor').addEventListener('input', (e) => { S.color = e.target.value; docu
 // Import / export texte
 const rev = { normal: 'normal', accelere: 'accelere', 'accéléré': 'accelere', envers: 'envers', puzzle: 'puzzle' };
 $('#btnExport').addEventListener('click', () => {
-  $('#bulk').value = S.tracks.map((t) => [t.type, t.t, t.a, t.y, t.v ? 'https://youtu.be/' + t.v : '', t.s].concat(t.c ? [t.c] : []).join(' | ')).join('\n');
+  $('#bulk').value = S.tracks.map((t) => [t.type, t.t, t.a, t.y, alts(t).map((x) => x.id).join(' '), t.s].concat(t.c ? [t.c] : []).join(' | ')).join('\n');
 });
 $('#btnImport').addEventListener('click', () => {
   const lines = $('#bulk').value.split('\n').map((l) => l.trim()).filter(Boolean);
@@ -484,14 +734,25 @@ $('#btnImport').addEventListener('click', () => {
     const p = l.split('|').map((x) => x.trim());
     if (p.length < 5) continue;
     const type = rev[p[0].toLowerCase()] || 'normal';
-    out.push({ type, t: p[1], a: p[2], y: parseInt(p[3]) || '', v: ytId(p[4]), s: parseFloat(p[5]) || 0, c: p[6] || '' });
+    out.push({ type, t: p[1], a: p[2], y: parseInt(p[3]) || '', v: p[4].split(/[\s,;]+/).map((x) => { const m = x.match(/^(.+?)(@\d+(?:\.\d+)?)?$/); const id = m && ytId(m[1]); return id ? id + (m[2] || '') : ''; }).filter(Boolean).join(' '), s: parseFloat(p[5]) || 0, c: p[6] || '' });
   }
   if (!out.length) { say('Aucune ligne lisible. Format : type | titre | artiste | année | lien | début'); return; }
   const normals = out.filter((t) => t.type === 'normal');
   S.tracks = normals.concat(out.filter((t) => t.type !== 'normal'));
   save(); renderRows(); say(out.length + ' titres chargés.');
 });
-$('#btnReset').addEventListener('click', () => { S = fromDefault(); save(); loadCfg(); renderRows(); say('Playlist années 50 rechargée.'); });
+$('#btnReset').addEventListener('click', () => { S = fromDefault(PRESET); save(); loadCfg(); renderRows(); say('Playlist « ' + PRESETS[PRESET].label + ' » remise à zéro (débuts et fins marqués effacés).'); });
+// Choix de la playlist : chacune garde ses propres réglages
+(() => {
+  const sel = $('#cfgPreset');
+  Object.values(PRESETS).forEach((p0) => { const o = document.createElement('option'); o.value = p0.name; o.textContent = p0.label; sel.appendChild(o); });
+  sel.value = PRESET;
+  sel.addEventListener('change', () => {
+    save();
+    PRESET = sel.value; S = loadPreset(PRESET); Object.keys(status).forEach((k) => delete status[k]); save(); loadCfg(); renderRows();
+    say('Playlist « ' + PRESETS[PRESET].label + ' » chargée. Pense à « Vérifier les liens » et « Caler sur les phrases ».');
+  });
+})();
 
 // ------------------------------------------------------------------
 // Lecteur YouTube
@@ -531,31 +792,53 @@ async function waitPlaying(o, ms) {
   }
   throw new Error('trop lent à charger');
 }
+// Fondus de volume (pour ne jamais couper sec)
+function fadeIn(o) {
+  let v = 0;
+  const step = () => { v = Math.min(100, v + 20); try { o.p.setVolume(v); } catch (e) {} if (v < 100) setTimeout(step, 60); };
+  step();
+}
+async function fadeOut(o, ms) {
+  const n = Math.max(1, Math.round(ms / 50));
+  for (let k = 1; k <= n; k++) {
+    try { o.p.setVolume(Math.round(100 * (1 - k / n))); } catch (e) {}
+    await wait(50);
+  }
+}
 async function loadOn(o, id, start, muted) {
   o.err = null; o.state = -1; o.key = null;
+  try { o.p.setVolume(100); } catch (e) {}
   if (muted) o.p.mute(); else o.p.unMute();
   o.p.setPlaybackRate(1);
   o.p.loadVideoById({ videoId: id, startSeconds: start });
   await waitPlaying(o, 12000);
 }
-const keyOf = (tr) => ytId(tr.v) + '@' + (tr.s || 0);
+const keyOf = (tr) => String(tr.v) + '#' + (tr.s || 0);
 function other(o) { return P[o === P[0] ? 1 : 0]; }
 function setActive(o) { cur = o; P.forEach((x) => document.getElementById('ytp' + x.i).classList.toggle('act', x === o)); }
 // Précharge un titre : son coupé, en pause pile au début de l'extrait
 function preload(o, tr) {
-  const id = ytId(tr.v);
-  if (!id || !o) return Promise.resolve();
+  const list = alts(tr);
+  if (!list.length || !o) return Promise.resolve();
   const k = keyOf(tr);
   o.pendKey = k; o.key = null; o.loadErr = null;
   o.pending = (async () => {
-    try { await loadOn(o, id, tr.s || 0, true); o.p.pauseVideo(); o.p.seekTo(tr.s || 0, true); if (o.pendKey === k) o.key = k; }
-    catch (e) { if (o.pendKey === k) o.loadErr = e.message; try { o.p.stopVideo(); } catch (x) {} }
+    let lastErr = 'erreur de chargement';
+    for (const a of list) {
+      if (o.pendKey !== k) return;
+      try {
+        await loadOn(o, a.id, a.s, true); o.p.pauseVideo(); o.p.seekTo(a.s, true);
+        if (o.pendKey === k) { o.key = k; o.startAt = a.s; o.altId = a.id; }
+        return;
+      } catch (e) { lastErr = e.message; try { o.p.stopVideo(); } catch (x) {} }
+    }
+    if (o.pendKey === k) o.loadErr = lastErr;
   })();
   return o.pending;
 }
 // Renvoie un lecteur sur lequel ce titre est prêt à partir
 async function ready(tr) {
-  if (!ytId(tr.v)) throw new Error('lien manquant');
+  if (!alts(tr).length) throw new Error('lien manquant');
   const k = keyOf(tr);
   let o = P.find((x) => x.pendKey === k);
   if (!o) { o = other(cur); preload(o, tr); }
@@ -564,9 +847,10 @@ async function ready(tr) {
   throw new Error(o.loadErr || 'erreur de chargement');
 }
 async function startOn(o, tr, rate) {
-  o.p.unMute(); o.p.setPlaybackRate(1); o.p.seekTo(tr.s || 0, true);
+  o.p.setVolume(0); o.p.unMute(); o.p.setPlaybackRate(1); o.p.seekTo(o.startAt != null ? o.startAt : (tr.s || 0), true);
   o.state = -1; o.p.playVideo();
   await waitPlaying(o, 5000);
+  fadeIn(o);
   if (rate && rate !== 1) o.p.setPlaybackRate(rate);
   o.key = null; o.pendKey = null;
   setActive(o);
@@ -578,77 +862,202 @@ async function playYT(id, start, rate) {
   await loadOn(o, id, start, false);
   if (rate && rate !== 1) o.p.setPlaybackRate(rate);
 }
-function stopYT() { try { cur.p.pauseVideo(); cur.p.setPlaybackRate(1); } catch (e) {} }
+function stopYT() { try { cur.p.pauseVideo(); cur.p.setPlaybackRate(1); cur.p.setVolume(100); } catch (e) {} }
 
 let previewIdx = -1, previewToken = 0;
 async function preview(i, full) {
   const tr = S.tracks[i];
-  if (!ytId(tr.v)) { setStatus(i, 'lien manquant'); return; }
+  if (!firstId(tr)) { setStatus(i, 'lien manquant'); return; }
   const tok = ++previewToken;
   previewIdx = i;
   setStatus(i, 'wait');
   try {
-    await playYT(ytId(tr.v), full ? 0 : (tr.s || 0), !full && tr.type === 'accelere' ? 2 : 1);
+    await playYT(firstId(tr), full ? 0 : (tr.s || 0), !full && tr.type === 'accelere' ? 2 : 1);
     setStatus(i, 'ok');
-    if (full) { say('Lecture de « ' + tr.t + ' » depuis le début. Clique « Marquer ici » au bon moment.'); return; }
-    await sleep(10000);
+    if (full) { say('Lecture de « ' + tr.t + ' » depuis le début. Clique « Début ici », « Fin extrait » puis « Fin réponse » aux bons moments.'); return; }
+    const t = timing(tr, { q: S.q, a: S.a });
+    await sleep(t.q * 1000);
+    if (tok !== previewToken) return;
+    say('« ' + tr.t + ' » : fin de l’extrait, la réponse continue ' + t.a.toFixed(1) + ' s.');
+    await sleep(Math.max(0, t.a * 1000 - 1500));
+    if (tok !== previewToken) return;
+    for (let k = 1; k <= 30 && tok === previewToken; k++) { try { P[0].p.setVolume(Math.round(100 * (1 - k / 30))); } catch (e) {} await sleep(50); }
     if (tok === previewToken) stopYT();
   } catch (e) { setStatus(i, e.message); stopYT(); }
 }
-function markHere(i) {
-  if (previewIdx !== i || !P[0] || P[0].state !== 1) { say("Lance d'abord « Depuis 0 » sur cette ligne, puis clique « Marquer ici » pendant l'écoute."); return; }
-  const t = Math.max(0, Math.floor(P[0].p.getCurrentTime()));
-  S.tracks[i].s = t; save(); renderRows();
-  say('Début de « ' + S.tracks[i].t + ' » réglé à ' + Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0') + ' (' + t + ' s).');
+const mmss = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+function markHere(i, what) {
+  if (previewIdx !== i || !P[0] || P[0].state !== 1) { say("Lance d'abord « Depuis 0 » sur cette ligne, puis clique pendant l'écoute."); return; }
+  const tr = S.tracks[i];
+  const t = Math.max(0, Math.round(P[0].p.getCurrentTime() * 10) / 10);
+  if (what === 'qe') {
+    if (t <= (tr.s || 0) + 3) { say('La fin de l’extrait doit être après le début (' + mmss(tr.s || 0) + ').'); return; }
+    tr.qe = t; tr.sync = 'main'; say('Fin de l’extrait de « ' + tr.t + ' » : ' + mmss(t) + ' (extrait de ' + (t - (tr.s || 0)).toFixed(1) + ' s).');
+  } else if (what === 'ae') {
+    const q = tr.qe || (tr.s || 0) + S.q;
+    if (t <= q + 1.5) { say('La fin de la réponse doit être après la fin de l’extrait (' + mmss(q) + ').'); return; }
+    tr.ae = t; tr.sync = 'main'; say('Fin de la réponse de « ' + tr.t + ' » : ' + mmss(t) + ' (réponse de ' + (t - q).toFixed(1) + ' s, avec fondu).');
+  } else {
+    const old = tr.s || 0;
+    tr.s = Math.floor(t);
+    if (tr.qe && tr.qe <= tr.s + 3) delete tr.qe;
+    if (tr.ae && (!tr.qe || tr.ae <= tr.qe)) delete tr.ae;
+    tr.sync = '';
+    say('Début de « ' + tr.t + ' » réglé à ' + mmss(tr.s) + ' (' + tr.s + ' s).' + (old !== tr.s ? ' Pense à remarquer les fins si besoin.' : ''));
+  }
+  save(); renderRows();
+}
+// Durées réelles d'un titre : fins marquées (ou calées sur les phrases), sinon durées par défaut
+function timing(tr, def) {
+  const s = tr.s || 0;
+  let q = def.q, a = def.a;
+  if (tr.qe && tr.qe - s >= 5 && tr.qe - s <= 20) q = tr.qe - s;
+  if (tr.ae && tr.qe && tr.ae - tr.qe >= 2 && tr.ae - tr.qe <= 15) a = tr.ae - tr.qe;
+  return { q, a };
 }
 $('#btnCheck').addEventListener('click', async () => {
   if (!ytReady) { say('YouTube pas encore prêt, réessaie dans quelques secondes.'); return; }
   say('Vérification en cours… (son coupé)');
   P[0].p.mute();
-  let bad = 0;
+  let bad = 0, swapped = 0;
   for (let i = 0; i < S.tracks.length; i++) {
     const tr = S.tracks[i];
-    if (!ytId(tr.v)) { setStatus(i, 'lien manquant'); bad++; continue; }
+    const list = alts(tr);
+    if (!list.length) { setStatus(i, 'lien manquant'); bad++; continue; }
     setStatus(i, 'wait');
-    try { await playYT(ytId(tr.v), tr.s || 0); setStatus(i, 'ok'); } catch (e) { setStatus(i, e.message); bad++; }
+    let okIdx = -1, err = '';
+    for (let k = 0; k < list.length && okIdx < 0; k++) {
+      try { await playYT(list[k].id, list[k].s); okIdx = k; } catch (e) { err = e.message; }
+    }
+    if (okIdx >= 0) {
+      try { tr.d = Math.round(P[0].p.getDuration()); } catch (e) {}
+      if (okIdx > 0) {
+        const a = list[okIdx];
+        if (a.s !== (tr.s || 0)) { tr.s = a.s; delete tr.qe; delete tr.ae; }
+        tr.v = [a.id].concat(list.filter((x, k) => k !== okIdx).map((x) => x.id)).join(' ');
+        delete tr.qe; delete tr.ae; tr.sync = '';
+        swapped++;
+        setStatus(i, 'ok (lien de secours)');
+      } else setStatus(i, 'ok');
+    } else { setStatus(i, err); bad++; }
     stopYT();
   }
-  P[0].p.unMute();
-  say(bad ? bad + ' lien(s) à remplacer : colle un autre lien YouTube dans la ligne en rouge.' : 'Tous les liens marchent.');
+  P[0].p.unMute(); save(); renderRows();
+  say((bad ? bad + ' titre(s) sans lien qui marche : colle un autre lien YouTube dans la ligne en rouge (tu peux en mettre plusieurs, séparés par un espace). ' : 'Tous les titres ont un lien qui marche. ')
+    + (swapped ? swapped + ' titre(s) passent sur un lien de secours : vérifie leur début avec « Depuis 0 ».' : ''));
 });
 
 // Pochettes : recherche automatique dans le catalogue iTunes (JSONP)
 let covers = {};
-try { covers = JSON.parse(localStorage.getItem('gm-covers')) || {}; } catch (e) {}
+try { covers = JSON.parse(localStorage.getItem('gm-covers2')) || {}; } catch (e) {}
 const coverKey = (tr) => (tr.t + '|' + tr.a).toLowerCase();
 function coverOf(tr) { return tr.c || covers[coverKey(tr)] || ''; }
-function itunes(term) {
+// Comparaison souple : sans accents, sans ponctuation, sans « feat. … »
+const norm = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+  .replace(/\(.*?\)|\[.*?\]/g, ' ').replace(/\b(feat|ft)\b.*$/, ' ').replace(/[^a-z0-9]+/g, '');
+const mainArtist = (a) => String(a || '').split(/\s(?:ft\.?|feat\.?|&|x)\s|,|\(/i)[0].trim();
+function jsonp(url) {
   return new Promise((res) => {
     const cb = 'itcb' + Math.random().toString(36).slice(2);
-    const s = document.createElement('script');
-    const done = (v) => { clearTimeout(to); delete window[cb]; s.remove(); res(v); };
-    const to = setTimeout(() => done(null), 6000);
-    window[cb] = (d) => { const r = (d && d.results || [])[0]; done(r && r.artworkUrl100 ? r.artworkUrl100.replace('100x100bb', '600x600bb') : null); };
-    s.onerror = () => done(null);
-    s.src = 'https://itunes.apple.com/search?country=FR&media=music&entity=song&limit=1&term=' + encodeURIComponent(term) + '&callback=' + cb;
-    document.head.appendChild(s);
+    const sc = document.createElement('script');
+    const done = (v) => { clearTimeout(to); delete window[cb]; sc.remove(); res(v); };
+    const to = setTimeout(() => done(null), 7000);
+    window[cb] = (d) => done(d);
+    sc.onerror = () => done(null);
+    sc.src = url + '&callback=' + cb;
+    document.head.appendChild(sc);
   });
 }
-async function findCover(tr) {
-  if (coverOf(tr)) return coverOf(tr);
-  const artist = String(tr.a).split(/ ft\.| feat| & |,| x |\(/i)[0].trim();
-  const url = await itunes(tr.t + ' ' + artist) || await itunes(tr.t);
-  if (url) { covers[coverKey(tr)] = url; try { localStorage.setItem('gm-covers', JSON.stringify(covers)); } catch (e) {} }
+// Ne garde un résultat iTunes que si le titre ET l'artiste correspondent vraiment
+async function itunesCover(tr) {
+  const T = norm(tr.t), A = norm(mainArtist(tr.a));
+  if (!T || !A) return null;
+  const d = await jsonp('https://itunes.apple.com/search?country=FR&media=music&entity=song&limit=25&term=' + encodeURIComponent(mainArtist(tr.a) + ' ' + tr.t));
+  const list = (d && d.results) || [];
+  const ok = (r) => {
+    const rt = norm(r.trackName), ra = norm(r.artistName);
+    const titleOk = rt === T || (rt.startsWith(T) && T.length >= 4) || (T.startsWith(rt) && rt.length >= 4);
+    const artistOk = ra.includes(A) || (A.includes(ra) && ra.length >= 3);
+    return titleOk && artistOk && r.artworkUrl100;
+  };
+  const r = list.find((x) => ok(x) && norm(x.trackName) === T) || list.find(ok);
+  if (r) return r.artworkUrl100.replace('100x100bb', '600x600bb');
+  // sinon : le single ou l'album qui porte le nom du titre, du même artiste
+  const d2 = await jsonp('https://itunes.apple.com/search?country=FR&media=music&entity=album&limit=25&term=' + encodeURIComponent(mainArtist(tr.a) + ' ' + tr.t));
+  const al = ((d2 && d2.results) || []).find((x) => {
+    const rc = norm(x.collectionName), ra = norm(x.artistName);
+    return (rc === T || (rc.startsWith(T) && T.length >= 4)) && (ra.includes(A) || (A.includes(ra) && ra.length >= 3)) && x.artworkUrl100;
+  });
+  return al ? al.artworkUrl100.replace('100x100bb', '600x600bb') : null;
+}
+// Dernier recours sans vidéo : la pochette d'un album du même artiste
+async function artistCover(tr) {
+  const A = norm(mainArtist(tr.a));
+  const d = await jsonp('https://itunes.apple.com/search?country=FR&media=music&entity=album&limit=10&term=' + encodeURIComponent(mainArtist(tr.a)));
+  const al = ((d && d.results) || []).find((x) => norm(x.artistName) === A && x.artworkUrl100);
+  return al ? al.artworkUrl100.replace('100x100bb', '600x600bb') : null;
+}
+// À défaut : la miniature de la vidéo YouTube du titre (elle correspond toujours au son)
+const ytThumb = (tr) => firstId(tr) ? 'https://i.ytimg.com/vi/' + firstId(tr) + '/hqdefault.jpg' : '';
+async function findCover(tr, force) {
+  if (tr.c) return tr.c;
+  if (!force && covers[coverKey(tr)]) return covers[coverKey(tr)];
+  const url = await itunesCover(tr) || ytThumb(tr) || await artistCover(tr);
+  if (url) { covers[coverKey(tr)] = url; try { localStorage.setItem('gm-covers2', JSON.stringify(covers)); } catch (e) {} }
   return url || '';
 }
 $('#btnCovers').addEventListener('click', async () => {
-  let found = 0;
+  let it = 0, yt = 0;
   for (let i = 0; i < S.tracks.length; i++) {
     say('Recherche des pochettes… ' + (i + 1) + ' / ' + S.tracks.length);
-    if (await findCover(S.tracks[i])) found++;
+    const u = await findCover(S.tracks[i], true);
+    if (/ytimg/.test(u)) yt++; else if (u) it++;
   }
   renderRows();
-  say(found + ' pochettes trouvées sur ' + S.tracks.length + '. Si une pochette est fausse ou manque, colle le lien d’une image dans sa case.');
+  say(it + ' pochettes d’album trouvées' + (yt ? ', ' + yt + ' titres utilisent l’image de leur clip YouTube' : '') + '. Si une image ne va pas, colle le lien d’une autre image dans sa case.');
+});
+
+// Fins calées sur les phrases : horaires des lignes de paroles (LRCLIB), seuls les horaires sont utilisés
+async function lineTimes(tr) {
+  const q = 'https://lrclib.net/api/search?track_name=' + encodeURIComponent(tr.t) + '&artist_name=' + encodeURIComponent(mainArtist(tr.a));
+  let arr = [];
+  try { const r = await fetch(q); arr = await r.json(); } catch (e) { return { err: 'paroles introuvables' }; }
+  const cands = (arr || []).filter((x) => x.syncedLyrics && x.duration);
+  if (!cands.length) return { err: 'paroles introuvables' };
+  if (!tr.d) return { err: 'lance « Vérifier les liens » d’abord' };
+  cands.sort((x, y) => Math.abs(x.duration - tr.d) - Math.abs(y.duration - tr.d));
+  const best = cands[0];
+  if (Math.abs(best.duration - tr.d) > 2.5) return { err: 'clip ≠ version album : marque à la main' };
+  const times = [];
+  best.syncedLyrics.split('\n').forEach((l) => { const m = l.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/); if (m && m[3].trim()) times.push(+m[1] * 60 + +m[2]); });
+  return times.length ? { times: times.sort((a, b) => a - b) } : { err: 'paroles introuvables' };
+}
+const near = (list, target, lo, hi) => list.filter((t) => t >= lo && t <= hi).sort((a, b) => Math.abs(a - target) - Math.abs(b - target))[0];
+$('#btnSync').addEventListener('click', async () => {
+  let done = 0, skip = 0;
+  const idx = S.tracks.map((t, i) => i).filter((i) => S.tracks[i].type === 'normal');
+  for (let n = 0; n < idx.length; n++) {
+    const i = idx[n], tr = S.tracks[i];
+    say('Calage sur les phrases… ' + (n + 1) + ' / ' + idx.length);
+    if (tr.sync === 'main') { setStatus(i, 'calé (à la main)'); done++; continue; }
+    const r = await lineTimes(tr);
+    if (r.err) { setStatus(i, r.err); skip++; continue; }
+    const T = r.times, s0 = tr.s || 0;
+    const s = near(T, s0, s0 - 4, s0 + 4);
+    if (s == null) { setStatus(i, 'pas de phrase près du début'); skip++; continue; }
+    const qe = near(T, s + S.q, s + 8, s + 13);
+    if (qe == null) { setStatus(i, 'phrase trop longue : marque à la main'); skip++; continue; }
+    const b2 = near(T, qe + S.a, qe + 4, qe + 8);
+    tr.s = Math.round(s * 10) / 10;
+    tr.qe = Math.round(qe * 10) / 10;
+    tr.ae = Math.round(((b2 != null ? b2 : qe + S.a) + 1) * 10) / 10;
+    tr.sync = 'auto';
+    setStatus(i, 'calé : ' + (tr.qe - tr.s).toFixed(1) + ' s + ' + (tr.ae - tr.qe).toFixed(1) + ' s');
+    done++;
+  }
+  save(); renderRows();
+  idx.forEach((i) => { const tr = S.tracks[i]; if (tr.sync === 'auto') setStatus(i, 'calé : ' + (tr.qe - tr.s).toFixed(1) + ' s + ' + (tr.ae - tr.qe).toFixed(1) + ' s'); });
+  say(done + ' titres calés sur les phrases' + (skip ? ', ' + skip + ' à caler à la main (« Depuis 0 », puis « Fin extrait » et « Fin réponse » au bon moment)' : '') + '. Écoute-les avec « ▶ Extrait ».');
 });
 
 // Bonus à l'envers : fichier local inversé avec Web Audio
@@ -823,15 +1232,18 @@ function setPause(on) {
 }
 
 async function countdown(sec) {
-  for (let k = sec; k >= 0; k--) { $('#qCount').textContent = pad(k); if (k) await wait(1000); }
-  await wait(500);
+  let left = Math.round(sec * 1000) - 400;
+  while (left > 0) { $('#qCount').textContent = pad(Math.ceil(left / 1000)); const st = Math.min(100, left); await wait(st); left -= st; }
+  $('#qCount').textContent = '00';
+  await wait(400);
 }
 
 function setReels(cls) { $$('.qreel').forEach((r) => { r.classList.remove('spin', 'spinfast', 'spinback'); if (cls) r.classList.add(cls); }); }
 
 async function playTrack(tr, nextTr, number, total, bonusIdx, bonusTotal) {
-  const id = ytId(tr.v);
   const isB = tr.type !== 'normal';
+  // durées : fins calées sur les phrases pour les titres normaux (vidéo complète uniquement)
+  const TT = (!isB && !T.fixed) ? timing(tr, { q: T.q, a: T.a }) : { q: T.q, a: T.a };
   // annonce du bonus
   if (isB) {
     const info = {
@@ -858,7 +1270,7 @@ async function playTrack(tr, nextTr, number, total, bonusIdx, bonusTotal) {
   $('#qCassette').classList.toggle('hide', puzzle);
   $('#qTiles').classList.toggle('hide', !puzzle);
   $$('#qTiles .tile').forEach((t) => t.classList.remove('lit', 'done'));
-  $('#qCount').textContent = pad(puzzle ? 10 : T.q);
+  $('#qCount').textContent = pad(puzzle ? 10 : Math.ceil(TT.q - 0.4));
   setReels(null);
   show('sQ');
 
@@ -898,7 +1310,7 @@ async function playTrack(tr, nextTr, number, total, bonusIdx, bonusTotal) {
       kick(other(o));
       await startOn(o, tr, tr.type === 'accelere' ? 2 : 1);
       setReels(tr.type === 'accelere' ? 'spinfast' : tr.type === 'envers' ? 'spinback' : 'spin');
-      await countdown(T.q);
+      await countdown(TT.q);
     }
   } catch (e) {
     if (e.message === '__stop' || e.message === '__skip') throw e;
@@ -907,7 +1319,7 @@ async function playTrack(tr, nextTr, number, total, bonusIdx, bonusTotal) {
     console.warn('Extrait indisponible :', tr.t, e.message);
     $('#qAsk').textContent = 'extrait indisponible';
     kick(other(cur));
-    await countdown(T.q);
+    await countdown(TT.q);
   }
   guard();
 
@@ -920,18 +1332,21 @@ async function playTrack(tr, nextTr, number, total, bonusIdx, bonusTotal) {
   $('#aP1').textContent = isB ? '+2 TITRE' : '+1 TITRE';
   $('#aP2').textContent = isB ? '+2 ARTISTE' : '+1 ARTISTE';
   $('#aSleeve').textContent = ok ? '' : 'extrait indisponible';
-  const cov = $('#cfgReveal').value === 'cover' ? coverOf(tr) : '';
+  const cov = $('#cfgReveal').value === 'cover' ? (coverOf(tr) || ytThumb(tr)) : '';
   $('#aCover').classList.toggle('hide', !cov);
   if (cov) { $('#aCover').src = cov; $('#aSleeve').textContent = ''; }
   clipVisible = ok && !useBuffer && !cov;
   ding();
   if (ok) {
     if (useBuffer) { playBuffer(revBuf, Math.min(start, Math.max(0, revBuf.duration - T.a)), T.a, false); }
-    else if (tr.type !== 'normal') { cur.p.setPlaybackRate(1); cur.p.seekTo(start, true); cur.p.playVideo(); }
+    else if (tr.type !== 'normal') { cur.p.setPlaybackRate(1); cur.p.seekTo(cur.startAt != null ? cur.startAt : start, true); cur.p.playVideo(); }
   }
   if (useBuffer && !cov) $('#aSleeve').textContent = "à l'envers !";
   show('sA');
-  await wait(T.a * 1000);
+  // la musique continue, puis baisse en fondu (jamais coupée sec)
+  const fade = Math.min(1500, TT.a * 1000 * 0.4);
+  await wait(TT.a * 1000 - fade);
+  if (ok && !useBuffer) await fadeOut(cur, fade); else await wait(fade);
   stopYT(); stopBuffer();
   clipVisible = false; $('#ytwrap').classList.remove('on'); placeClip();
 }
@@ -942,8 +1357,8 @@ async function run(preview) {
   running = true; abortFlag = false; skipFlag = false; failures = [];
   SHORT = $('#cfgShort').checked;
   const shortN = Math.min(6, Math.max(2, parseInt($('#cfgShortN').value) || 4));
-  T = preview ? { intro: 2000, rules: 3000, bonus: 2000, end: 4000, q: 3, a: 2, count: 1 }
-      : SHORT ? { intro: 2500, rules: 0, bonus: 0, end: 5000, q: 8, a: 4, count: 0 }
+  T = preview ? { intro: 2000, rules: 3000, bonus: 2000, end: 4000, q: 3, a: 2, count: 1, fixed: true }
+      : SHORT ? { intro: 2500, rules: 0, bonus: 0, end: 5000, q: 8, a: 4, count: 0, fixed: true }
               : { intro: 6000, rules: 8000, bonus: 5000, end: 15000, q: S.q, a: S.a, count: 0 };
   $('#show').classList.toggle('short', SHORT);
   $('#show').classList.toggle('preview', !!preview);
