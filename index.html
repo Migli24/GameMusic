@@ -358,7 +358,7 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
 const DEFAULT = {
   name: 'facile', label: 'Rap FR 2020-2026 · Facile',
   title: 'RAP FR 2020-26 · FACILE', color: '#FF4B1F', q: 14, a: 7, next: 'RAP FR 2020-26 · MOYEN',
-  intro: ['jdRE5jJUWhg', 40, 'Best Life · Naps ft. GIMS'], 
+  intro: ['6z7pk_iJhIY', 40, 'Cœur de ice · Naps ft. Gazo'], 
   tracks: [
     ['normal','Jefe','Ninho',2021,'pxjsZK_fkO4',70],
     ['normal','Pilé','Mauvais Djo',2025,'jodJzaVZfj8 eHPo3Z-dJLE',75],
@@ -368,7 +368,7 @@ const DEFAULT = {
     ['normal','KYKY2BONDY','Hamza',2025,'WJXj4_YYB6s',65],
     ['normal','La Kiffance','Naps',2021,'3r9vJI5OiV8',8],
     ['normal','Position','Franglish',2024,'CxVVD_5Yk2U k04W3c7el0Q',70],
-    ['normal','Grand bain','Dadju ft. Ninho',2020,'P7ZjlJINFk8 Glu_FyvFgLM',42],
+    ['normal','Best Life','Naps ft. GIMS',2021,'jdRE5jJUWhg',70],
     ['normal','Saiyan','Heuss L\'Enfoiré ft. Gazo',2023,'Wt2fuNtgYDM',75],
     ['normal','Pocahontas','PLK',2026,'7Kouia1rYzg BN_B84QS2vU -YK6D3peGxs',90],
     ['normal','Petrouchka','Soso Maness ft. PLK',2021,'n3UBSa7-H0U',75],
@@ -639,13 +639,19 @@ function loadPreset(name) {
     }
     // titres bloqués dans le monde entier sur YouTube (9 déc. 2026) : remplacés
     if (!st.swap1) {
-      const SW = { 'Bande organisée': ['Grand bain', 'Dadju ft. Ninho', 2020, 'P7ZjlJINFk8 Glu_FyvFgLM', 42],
+      const SW = { 'Bande organisée': ['Best Life', 'Naps ft. GIMS', 2021, 'jdRE5jJUWhg', 70],
                    'Bande organisée 2': ['Cœur de ice', 'Naps ft. Gazo', 2023, '6z7pk_iJhIY', 60] };
       (st.tracks || []).forEach((tr, i) => {
         const r = SW[tr.t];
         if (r) st.tracks[i] = { type: tr.type, t: r[0], a: r[1], y: r[2], v: r[3], s: r[4] };
       });
       st.swap1 = 1;
+    }
+    if (!st.swap2) {
+      (st.tracks || []).forEach((tr, i) => {
+        if (tr.t === 'Grand bain') st.tracks[i] = { type: tr.type, t: 'Best Life', a: 'Naps ft. GIMS', y: 2021, v: 'jdRE5jJUWhg', s: 70 };
+      });
+      st.swap2 = 1;
     }
     if (!st.fx3) {
       (st.tracks || []).forEach((tr) => { if (tr.type === 'ralenti') tr.type = 'envers'; });
@@ -654,7 +660,7 @@ function loadPreset(name) {
     }
     return st;
   }
-  st = fromDefault(name); st.fx3 = 1; st.swap1 = 1; st.dur2 = 1; st.dur3 = 1;
+  st = fromDefault(name); st.fx3 = 1; st.swap1 = 1; st.swap2 = 1; st.dur2 = 1; st.dur3 = 1;
   // reprend les réglages des versions précédentes (débuts, fins, pochettes) quand le lien n'a pas changé
   for (const k of ['gamemusic-lecteur-v4', 'gamemusic-lecteur-v3']) {
     try {
