@@ -807,7 +807,7 @@ $('#btnReset').addEventListener('click', () => { S = fromDefault(PRESET); save()
   sel.value = PRESET;
   sel.addEventListener('change', () => {
     save();
-    PRESET = sel.value; S = loadPreset(PRESET); Object.keys(status).forEach((k) => delete status[k]); save(); loadCfg(); renderRows(); fxRefresh();
+    PRESET = sel.value; S = loadPreset(PRESET); Object.keys(status).forEach((k) => delete status[k]); save(); loadCfg(); renderRows(); fxRefresh(); fillAlbums();
     say('Playlist « ' + PRESETS[PRESET].label + ' » chargée. Pense à « Vérifier les liens » et « Caler sur les phrases ».');
   });
 })();
@@ -1079,6 +1079,19 @@ async function itunesCover(tr) {
   if (al) setAlbum(tr, al.collectionName);
   return al ? al.artworkUrl100.replace('100x100bb', '600x600bb') : null;
 }
+// Noms d'albums : recherchés tout seuls en arrière-plan pour les titres qui n'en ont pas encore
+let albumsBusy = false;
+async function fillAlbums() {
+  if (albumsBusy) return; albumsBusy = true;
+  try {
+    for (const tr of S.tracks.slice()) {
+      if (albums[coverKey(tr)] !== undefined) continue;
+      try { await itunesCover(tr); } catch (e) {}
+      if (albums[coverKey(tr)] === undefined) albums[coverKey(tr)] = ''; // rien trouvé : on ne recherche plus
+    }
+  } finally { albumsBusy = false; try { localStorage.setItem('gm-albums', JSON.stringify(albums)); } catch (e) {} }
+}
+setTimeout(fillAlbums, 1500);
 // Dernier recours sans vidéo : la pochette d'un album du même artiste
 async function artistCover(tr) {
   const A = norm(mainArtist(tr.a));
@@ -1608,6 +1621,7 @@ async function run(preview) {
   $('#setup').classList.add('hide');
   $('#show').classList.remove('hide');
   fit();
+  fillAlbums();
   if (!preview) { try { await document.documentElement.requestFullscreen(); } catch (e) {} }
   fit();
   // écran noir le temps que le bandeau « Pour quitter le plein écran… » de Chrome disparaisse (à couper au montage)
