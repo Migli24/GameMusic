@@ -139,16 +139,18 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
     </table>
   </div>
 
-  <h2 class="hide">Bonus à l'envers : fichier audio</h2>
-  <div class="help hide">
-    YouTube ne sait pas lire à l'envers. Pour ce bonus, choisis le fichier audio du morceau sur ton ordi (MP3, M4A, WAV…). Le lecteur l'inverse tout seul, rien n'est envoyé nulle part.<br><br>
-    <input type="file" id="revFile" accept="audio/*"> <span id="revState" class="st wait">Aucun fichier : le titre sera joué à l'endroit.</span>
+  <h2>Bonus x3 et à l'envers</h2>
+  <div class="help">
+    YouTube ne sait lire ni en x3 ni à l'envers : le site enregistre donc lui-même les extraits des 2 bonus, une fois par vidéo (environ 1 minute).<br>
+    Clique sur le bouton, puis dans la fenêtre de Chrome choisis <b>cet onglet</b>, laisse <b>« Partager l'audio »</b> coché et clique sur <b>Partager</b>. Ne touche à rien pendant l'enregistrement. Sois connecté à YouTube Premium (sinon une pub peut être enregistrée).<br><br>
+    <button id="btnFx" type="button" style="width:auto">🎛 Préparer les bonus</button> <span id="fxState" class="st wait"></span>
+    <div style="display:none"><input type="file" id="revFile" accept="audio/*"><span id="revState"></span></div>
   </div>
 
   <h2>Changer de playlist</h2>
   <div class="help">
     Une ligne par titre : <b>type | titre | artiste | année | lien YouTube | début en secondes</b>.<br>
-    Types : <b>normal</b>, <b>accelere</b>, <b>ralenti</b>, <b>puzzle</b>. Les bonus se mettent à la fin.
+    Types : <b>normal</b>, <b>accelere</b>, <b>envers</b>, <b>puzzle</b>. Les bonus se mettent à la fin.
     <textarea id="bulk" spellcheck="false" aria-label="Playlist au format texte"></textarea>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
       <button class="btn" id="btnImport">Remplacer la playlist par ce texte</button>
@@ -387,7 +389,7 @@ const DEFAULT = {
     ['normal','Air Force Blanche','GIMS & Jul',2025,'mvdF42vbb-E',28],
     ['normal','Tout en Gucci','Ninho',2021,'HqJ1qP05Si0',80],
     ['accelere','Ciel','GIMS',2024,'KG6ft_YDp5k',20],
-    ['ralenti','Petit génie','Jungeli ft. Imen Es, Alonzo, Abou Debeing & Lossa',2023,'iANdoKq5ty4',30],
+    ['envers','Petit génie','Jungeli ft. Imen Es, Alonzo, Abou Debeing & Lossa',2023,'iANdoKq5ty4',30],
     ['puzzle','VVS','Ninho',2021,'4KFIweKJFkg',0]
   ]
 };
@@ -427,7 +429,7 @@ const MOYEN = {
     ['normal','Fille à papa','Vacra ft. La Rvfleuze',2026,'qNi9vyiYdxk',70],
     ['normal','Fleurs','Gazo ft. Tiakola',2022,'_QDeXTaUzcU',75],
     ['accelere','Location','Werenoi',2024,'39V2jvBv-js',60],
-    ['ralenti','Dans un verre','Werenoi ft. SDM',2024,'FjR2kJTbslQ',60],
+    ['envers','Dans un verre','Werenoi ft. SDM',2024,'FjR2kJTbslQ',60],
     ['puzzle','Afrikanbadman','Gazo & Tiakola',2023,'0WUmOrFYkC8',0]
   ]
 };
@@ -467,7 +469,7 @@ const DIFFICILE = {
     ['normal','Des piges','Ninho',2026,'afemFfEHYeY',60],
     ['normal','Phoenix','Norsacce & Alpha Wann',2022,'XmE5qkNDPIE',60],
     ['accelere','ISUZU','TH ft. Alpha Wann',2024,'kd6Dx4SoGQ4',55],
-    ['ralenti','Netflix Chill','Zola & Kalash',2026,'MMrukVegwz0',60],
+    ['envers','Netflix Chill','Zola & Kalash',2026,'MMrukVegwz0',60],
     ['puzzle','SELECT','Freeze Corleone & Gazo',2026,'qw-T4gDubtA',0]
   ]
 };
@@ -507,7 +509,7 @@ const R1520F = {
     ['normal','Hotline Bling','Drake',2015,'uxpDa-c-4Mc',75],
     ['normal','Old Town Road','Lil Nas X ft. Billy Ray Cyrus',2019,'w2Ov5jzm3j8',90],
     ['accelere','Panda','Desiigner',2016,'E5ONTXHS2mM',60],
-    ['ralenti','SAD!','XXXTENTACION',2018,'pgN-vvVVxMA',50],
+    ['envers','SAD!','XXXTENTACION',2018,'pgN-vvVVxMA',50],
     ['puzzle','Sapés comme jamais','GIMS ft. Niska',2015,'4bPGxLxogvw LySMyOVcoRk',0]
   ]
 };
@@ -547,7 +549,7 @@ const R1520M = {
     ['normal','Congratulations','Post Malone ft. Quavo',2016,'SC4xMk98Pdc',75],
     ['normal','a lot','21 Savage ft. J. Cole',2018,'DmWWqogr_r8',80],
     ['accelere','In My Feelings','Drake',2018,'DRS_PpOrUZ4',60],
-    ['ralenti','Gucci Gang','Lil Pump',2017,'4LfJnj66HVQ',40],
+    ['envers','Gucci Gang','Lil Pump',2017,'4LfJnj66HVQ',40],
     ['puzzle','Sunflower','Post Malone & Swae Lee',2018,'ApXoWvfEYVU',0]
   ]
 };
@@ -587,13 +589,14 @@ const R1520D = {
     ['normal','Tunnel Vision','Kodak Black',2017,'JzSUgOmP66Q',70],
     ['normal','Bank Account','21 Savage',2017,'sV2t3tW_JTQ',70],
     ['accelere','Jeremy Lin','Freeze Corleone',2018,'ALk_MPJkoMM',60],
-    ['ralenti','Side','Luv Resval',2020,'MEWR67GoXmI',60],
+    ['envers','Side','Luv Resval',2020,'MEWR67GoXmI',60],
     ['puzzle','Bro Bro','Zola',2020,'dIA8yFCGjl0',0]
   ]
 };
 const PRESETS = { facile: DEFAULT, moyen: MOYEN, difficile: DIFFICILE, r1520f: R1520F, r1520m: R1520M, r1520d: R1520D };
-const rateOf = (tr) => tr.type === 'accelere' ? 2 : tr.type === 'ralenti' ? 0.5 : 1;
-const TYPES = { normal:'Titre', accelere:'Bonus accéléré', ralenti:'Bonus ralenti', puzzle:'Bonus 10 × 1 s' };
+// sans préparation : accéléré x2, envers remplacé par un ralenti x0,5 (YouTube ne fait pas mieux)
+const rateOf = (tr) => tr.type === 'accelere' ? 2 : (tr.type === 'ralenti' || tr.type === 'envers') ? 0.5 : 1;
+const TYPES = { normal:'Titre', accelere:'Bonus accéléré', envers:"Bonus à l'envers", ralenti:'Bonus ralenti', puzzle:'Bonus 10 × 1 s' };
 const KEY = 'gamemusic-lecteur-v5';
 
 const $ = (s) => document.querySelector(s);
@@ -632,14 +635,14 @@ function loadPreset(name) {
       st.dur3 = 1;
       try { localStorage.setItem(keyFor(name), JSON.stringify(st)); } catch (e) {}
     }
-    if (!st.ralenti) {
-      (st.tracks || []).forEach((tr) => { if (tr.type === 'envers') tr.type = 'ralenti'; });
-      st.ralenti = 1;
+    if (!st.fx3) {
+      (st.tracks || []).forEach((tr) => { if (tr.type === 'ralenti') tr.type = 'envers'; });
+      st.fx3 = 1;
       try { localStorage.setItem(keyFor(name), JSON.stringify(st)); } catch (e) {}
     }
     return st;
   }
-  st = fromDefault(name); st.ralenti = 1; st.dur2 = 1; st.dur3 = 1;
+  st = fromDefault(name); st.fx3 = 1; st.dur2 = 1; st.dur3 = 1;
   // reprend les réglages des versions précédentes (débuts, fins, pochettes) quand le lien n'a pas changé
   for (const k of ['gamemusic-lecteur-v4', 'gamemusic-lecteur-v3']) {
     try {
@@ -767,7 +770,7 @@ $('#cfgA').addEventListener('change', (e) => { S.a = Math.max(2, parseInt(e.targ
 $('#cfgColor').addEventListener('input', (e) => { S.color = e.target.value; document.documentElement.style.setProperty('--accent', S.color); save(); });
 
 // Import / export texte
-const rev = { normal: 'normal', accelere: 'accelere', 'accéléré': 'accelere', ralenti: 'ralenti', envers: 'ralenti', puzzle: 'puzzle' };
+const rev = { normal: 'normal', accelere: 'accelere', 'accéléré': 'accelere', ralenti: 'ralenti', envers: 'envers', puzzle: 'puzzle' };
 $('#btnExport').addEventListener('click', () => {
   $('#bulk').value = S.tracks.map((t) => [t.type, t.t, t.a, t.y, alts(t).map((x) => x.id).join(' '), t.s].concat(t.c ? [t.c] : []).join(' | ')).join('\n');
 });
@@ -793,7 +796,7 @@ $('#btnReset').addEventListener('click', () => { S = fromDefault(PRESET); save()
   sel.value = PRESET;
   sel.addEventListener('change', () => {
     save();
-    PRESET = sel.value; S = loadPreset(PRESET); Object.keys(status).forEach((k) => delete status[k]); save(); loadCfg(); renderRows();
+    PRESET = sel.value; S = loadPreset(PRESET); Object.keys(status).forEach((k) => delete status[k]); save(); loadCfg(); renderRows(); fxRefresh();
     say('Playlist « ' + PRESETS[PRESET].label + ' » chargée. Pense à « Vérifier les liens » et « Caler sur les phrases ».');
   });
 })();
@@ -1154,6 +1157,97 @@ function playBuffer(buf, from, dur, reversed) {
   revSrc.connect(actx.destination);
   revSrc.start();
 }
+// ---- Bonus x3 / à l'envers : extraits enregistrés depuis l'onglet, gardés dans le navigateur ----
+const FX = {};               // clé -> AudioBuffer
+const fxNeed = (tr) => (tr.type === 'accelere' ? S.q * 3 : S.q) + 2;
+const fxKey = (tr) => [S.preset, tr.type, tr.t, tr.s || 0, S.q].join('|');
+const fxTracks = () => S.tracks.filter((t) => t.type === 'accelere' || t.type === 'envers');
+const fxOf = (tr) => FX[fxKey(tr)] || null;
+function fxDB() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('gamemusic-fx', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('fx');
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+async function fxGet(k) { const db = await fxDB(); return new Promise((res) => { const q = db.transaction('fx').objectStore('fx').get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); }
+async function fxPut(k, blob) { const db = await fxDB(); return new Promise((res) => { const t = db.transaction('fx', 'readwrite'); t.objectStore('fx').put(blob, k); t.oncomplete = () => res(); t.onerror = () => res(); }); }
+async function fxDecode(blob) { actx = actx || new AudioContext(); return actx.decodeAudioData(await blob.arrayBuffer()); }
+async function fxRefresh() {
+  const list = fxTracks();
+  for (const tr of list) {
+    const k = fxKey(tr);
+    if (FX[k]) continue;
+    try { const b = await fxGet(k); if (b) FX[k] = await fxDecode(b); } catch (e) {}
+  }
+  const st = $('#fxState'); if (!st) return;
+  if (!list.length) { st.className = 'st wait'; st.textContent = 'Pas de bonus accéléré ou à l’envers dans cette playlist.'; return; }
+  const done = list.filter((t) => FX[fxKey(t)]);
+  st.className = 'st ' + (done.length === list.length ? 'ok' : 'wait');
+  st.textContent = done.length === list.length ? '✓ Bonus prêts : accéléré x3 et à l’envers.'
+    : done.length + ' / ' + list.length + ' prêt(s). Sans préparation : accéléré x2, envers remplacé par un ralenti.';
+}
+async function fxPrepare() {
+  const list = fxTracks(); const st = $('#fxState');
+  if (!list.length) { fxRefresh(); return; }
+  if (!ytReady) { st.className = 'st ko'; st.textContent = 'YouTube pas encore prêt, réessaie.'; return; }
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: { suppressLocalAudioPlayback: false }, preferCurrentTab: true, selfBrowserSurface: 'include', systemAudio: 'exclude' });
+  } catch (e) { st.className = 'st ko'; st.textContent = '✗ Partage annulé.'; return; }
+  const at = stream.getAudioTracks()[0];
+  if (!at) { stream.getTracks().forEach((t) => t.stop()); st.className = 'st ko'; st.textContent = '✗ Pas de son partagé : recommence en choisissant « cet onglet » et en cochant « Partager l’audio ».'; return; }
+  $('#btnFx').disabled = true;
+  try {
+    for (let i = 0; i < list.length; i++) {
+      const tr = list[i]; const need = fxNeed(tr);
+      st.className = 'st wait'; st.textContent = 'Enregistrement ' + (i + 1) + ' / ' + list.length + ' : ' + tr.t + ' (' + Math.round(need) + ' s)…';
+      let done = false;
+      for (const alt of alts(tr)) {
+        try {
+          await playYT(alt.id, alt.s, 1);
+          await passAds(P[0], alt.s);
+          P[0].p.seekTo(alt.s, true); P[0].p.setVolume(100);
+          await wait(250);
+          const rec = new MediaRecorder(new MediaStream([at]), { mimeType: 'audio/webm;codecs=opus' });
+          const parts = []; rec.ondataavailable = (e) => { if (e.data.size) parts.push(e.data); };
+          const stopped = new Promise((r) => { rec.onstop = r; });
+          rec.start(); await wait(need * 1000); rec.stop(); await stopped;
+          stopYT();
+          const blob = new Blob(parts, { type: 'audio/webm' });
+          const buf = await fxDecode(blob);
+          let peak = 0; const d = buf.getChannelData(0); for (let j = 0; j < d.length; j += 64) peak = Math.max(peak, Math.abs(d[j]));
+          if (peak < 0.01) throw new Error('silence');
+          FX[fxKey(tr)] = buf; await fxPut(fxKey(tr), blob); done = true; break;
+        } catch (e) { stopYT(); }
+      }
+      if (!done) console.warn('capture impossible', tr.t);
+    }
+  } finally {
+    stream.getTracks().forEach((t) => t.stop());
+    $('#btnFx').disabled = false;
+  }
+  await fxRefresh();
+}
+// joue un extrait enregistré : x3 (plus aigu, effet « chipmunk ») ou à l'envers
+function playFx(buf, rate, reversed, dur) {
+  actx = actx || new AudioContext();
+  let b = buf;
+  if (reversed) {
+    const len = Math.min(buf.length, Math.floor(dur * buf.sampleRate));
+    b = actx.createBuffer(buf.numberOfChannels, len, buf.sampleRate);
+    for (let c = 0; c < buf.numberOfChannels; c++) {
+      const src = buf.getChannelData(c), dst = b.getChannelData(c);
+      for (let k = 0; k < len; k++) dst[k] = src[len - 1 - k];
+    }
+  }
+  stopBuffer();
+  revSrc = actx.createBufferSource(); revSrc.buffer = b; revSrc.playbackRate.value = rate;
+  const g = actx.createGain(); g.gain.setValueAtTime(0, actx.currentTime); g.gain.linearRampToValueAtTime(1, actx.currentTime + 0.15);
+  revSrc.connect(g).connect(actx.destination); revSrc.start();
+}
+$('#btnFx').addEventListener('click', fxPrepare);
+setTimeout(fxRefresh, 300);
 function stopBuffer() { try { revSrc && revSrc.stop(); } catch (e) {} revSrc = null; }
 
 function ding() {
@@ -1246,7 +1340,7 @@ function prepareStatic(normals, bonus) {
   setText('[data-nbonus]', bonus.length);
   $('[data-bonusband]').classList.toggle('hide', !bonus.length);
   const bl = $('[data-bonuslist]'); bl.textContent = '';
-  bonus.forEach((b) => { const s = document.createElement('span'); s.textContent = { accelere: 'ACCÉLÉRÉ', ralenti: 'AU RALENTI', puzzle: '10 × 1 SECONDE' }[b.type]; bl.appendChild(s); });
+  bonus.forEach((b) => { const s = document.createElement('span'); s.textContent = { accelere: 'ACCÉLÉRÉ', ralenti: 'AU RALENTI', envers: fxOf(b) ? "À L'ENVERS" : 'AU RALENTI', puzzle: '10 × 1 SECONDE' }[b.type]; bl.appendChild(s); });
   const deco = S.title.replace(/^ANNÉES\s*/i, '');
   $('#qHead').textContent = 'BLINDTEST ' + deco;
   $('#qMix').textContent = 'mixtape ' + deco.toLowerCase();
@@ -1333,8 +1427,10 @@ async function playTrack(tr, nextTr, number, total, bonusIdx, bonusTotal) {
   const TT = (!isB && !T.fixed) ? timing(tr, { q: T.q, a: T.a }) : { q: T.q, a: T.a };
   // annonce du bonus
   if (isB) {
+    const fxb = fxOf(tr);
     const info = {
-      accelere: ['EN<br>ACCÉLÉRÉ', 'LE SON PASSE EN VITESSE x2', 'x2', 'spinfast'],
+      accelere: fxb ? ['EN<br>ACCÉLÉRÉ', 'LE SON PASSE EN VITESSE x3', 'x3', 'spinfast'] : ['EN<br>ACCÉLÉRÉ', 'LE SON PASSE EN VITESSE x2', 'x2', 'spinfast'],
+      envers: fxb ? ["À<br>L'ENVERS", 'LE SON EST JOUÉ DE LA FIN AU DÉBUT', '?!', 'spinback'] : ['AU<br>RALENTI', 'LE SON PASSE EN VITESSE x0,5', 'x0,5', 'spinslow'],
       ralenti: ['AU<br>RALENTI', 'LE SON PASSE EN VITESSE x0,5', 'x0,5', 'spinslow'],
       puzzle: ['10 × 1<br>SECONDE', "10 BOUTS D'UNE SECONDE, PRIS AU HASARD", '10', 'spinfast']
     }[tr.type];
@@ -1350,7 +1446,7 @@ async function playTrack(tr, nextTr, number, total, bonusIdx, bonusTotal) {
   // question
   $('#qTrack').textContent = isB ? 'BONUS ' + bonusIdx + ' / ' + bonusTotal : 'TRACK ' + pad(number) + ' / ' + pad(total);
   fillDots(total, isB ? total : number - 1);
-  $('#qAsk').textContent = isB ? { accelere: 'ça va vite !', ralenti: 'tout doux…', puzzle: 'reconstitue !' }[tr.type] : "C'est qui ?!";
+  $('#qAsk').textContent = isB ? { accelere: 'ça va vite !', envers: fxOf(tr) ? "c'est à l'envers !" : 'tout doux…', ralenti: 'tout doux…', puzzle: 'reconstitue !' }[tr.type] : "C'est qui ?!";
   $('#qPts').textContent = isB ? '2 PTS LE TITRE · 2 PTS L’ARTISTE' : '1 PT LE TITRE · 1 PT L’ARTISTE';
   $('#qSide').textContent = isB ? 'BONUS' : 'SIDE A';
   const puzzle = tr.type === 'puzzle';
@@ -1386,17 +1482,21 @@ async function playTrack(tr, nextTr, number, total, bonusIdx, bonusTotal) {
       }
       $('#qCount').textContent = '00';
       await wait(2000);
-    } else if (useBuffer) {
-      kick(other(cur));
-      setReels('spinback');
-      playBuffer(revBuf, Math.min(start, Math.max(0, revBuf.duration - T.q)), T.q, true);
-      await countdown(T.q);
+    } else if (fxOf(tr)) {
+      // extrait enregistré : x3 ou à l'envers ; le clip YouTube reste prêt pour la réponse
+      const o = await ready(tr);
+      kick(other(o));
+      setActive(o); o.key = null; o.pendKey = null; o.p.unMute(); o.p.setVolume(100);
+      const env = tr.type === 'envers';
+      playFx(fxOf(tr), env ? 1 : 3, env, TT.q + 0.5);
+      setReels(env ? 'spinback' : 'spinfast');
+      await countdown(TT.q);
       stopBuffer();
     } else {
       const o = await ready(tr);
       kick(other(o));
       await startOn(o, tr, rateOf(tr));
-      setReels(tr.type === 'accelere' ? 'spinfast' : tr.type === 'ralenti' ? 'spinslow' : 'spin');
+      setReels(tr.type === 'accelere' ? 'spinfast' : (tr.type === 'ralenti' || tr.type === 'envers') ? 'spinslow' : 'spin');
       await countdown(TT.q);
     }
   } catch (e) {
