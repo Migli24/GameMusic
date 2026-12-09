@@ -119,6 +119,7 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
     <label style="flex-direction:row;align-items:center;gap:8px"><input id="cfgShort" type="checkbox" style="width:auto">Format Short (vertical)</label>
     <label>Titres dans le Short<input id="cfgShortN" type="number" min="2" max="6" value="4"></label>
     <label>ou n° précis (ex. 9,7,5,18)<input id="cfgShortList" placeholder="vide = à la suite" style="width:170px"></label>
+    <label>Son d'ouverture du Short (lien@seconde)<input id="cfgShortIntro" value="rDrIRNUaE6s@0" style="width:190px"></label> <button id="btnShortIntro" type="button" style="width:auto">▶ Écouter</button>
     <label style="flex-direction:row;align-items:center;gap:8px"><input id="cfgIntro" type="checkbox" checked style="width:auto">Intro + règles</label>
     <label style="flex-direction:row;align-items:center;gap:8px"><input id="cfgJingle" type="checkbox" checked style="width:auto">Jingle (résultats)</label> <button id="btnJingle" type="button" style="width:auto">▶ Écouter le jingle</button>
     <label style="flex-direction:row;align-items:center;gap:8px"><input id="cfgDing" type="checkbox" checked style="width:auto">« Ding » à la réponse</label>
@@ -1688,10 +1689,11 @@ async function run(preview, test) {
   $('#show').classList.remove('hide');
   fit();
   fillAlbums();
+  P.forEach((x) => { try { x.p.stopVideo(); x.p.mute(); } catch (e) {} x.key = null; x.pendKey = null; });
   // son d'intro : chargé pendant le passage en plein écran et l'écran noir
   // Shorts : le « C'est carré » de Werenoi, à vitesse normale et moins fort
   const wantIntro = SHORT || ($('#cfgIntro').checked && (parseInt($('#cfgFrom').value) || 1) === 1);
-  const introPre = wantIntro ? introSong(SHORT ? { def: ['rDrIRNUaE6s', 0, '10.03.2023 · Werenoi'], rate: 1, vol: 45 } : {}) : { start() {}, async stop() {} };
+  const introPre = wantIntro ? introSong(SHORT ? { def: shortIntroDef() || ['rDrIRNUaE6s', 0, ''], rate: 1, vol: 45 } : {}) : { start() {}, async stop() {} };
   if (!preview) { try { await document.documentElement.requestFullscreen(); } catch (e) {} }
   fit();
   // écran noir le temps que le bandeau « Pour quitter le plein écran… » de Chrome disparaisse (à couper au montage)
@@ -1834,6 +1836,19 @@ function introSong(opt) {
     }
   };
 }
+function shortIntroDef() {
+  const v = ($('#cfgShortIntro').value || '').trim();
+  const m = v.match(/^(\S+?)(?:@(\d+(?:\.\d+)?))?$/);
+  const id = m && ytId(m[1]);
+  return id ? [id, m[2] != null ? +m[2] : 0, 'Ouverture du Short'] : null;
+}
+try { const v = localStorage.getItem('gm-short-intro'); if (v) $('#cfgShortIntro').value = v; } catch (e) {}
+$('#cfgShortIntro').addEventListener('change', () => { try { localStorage.setItem('gm-short-intro', $('#cfgShortIntro').value); } catch (e) {} });
+$('#btnShortIntro').addEventListener('click', async () => {
+  const d = shortIntroDef(); if (!d) { say('Lien du son d’ouverture invalide (ex. rDrIRNUaE6s@12).'); return; }
+  try { await playYT(d[0], d[1], 1); cur.p.setVolume(45); say('Son d’ouverture : 3 secondes à partir de ' + d[1] + ' s.'); setTimeout(() => stopYT(), 3000); }
+  catch (e) { say('Impossible de lire ce son : ' + e.message); }
+});
 function jingleOn() { return $('#cfgJingle').checked; }
 // Petit « sting » d'ouverture pour les Shorts (environ 2 s) : montée, impact, accord
 function gmSting(ctx, out, t0) {
