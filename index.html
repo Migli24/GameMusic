@@ -2791,21 +2791,37 @@ async function wdFind(tr) {
 }
 // Pochette / album / photo de l'artiste sur Deezer
 async function deezerInfo(tr) {
-  const T = norm(tr.t), AS = artistsOf(tr.a);
-  const d = await jsonp('https://api.deezer.com/search?limit=40&output=jsonp&q=' + encodeURIComponent(mainArtist(tr.a) + ' ' + tr.t.replace(/\(.*?\)/g, '')));
+  const T = norm(tr.t), AS = artistsOf(tr.a), Y = +tr.y || 0;
+  const d = await jsonp('https://api.deezer.com/search?limit=50&output=jsonp&q=' + encodeURIComponent(mainArtist(tr.a) + ' ' + tr.t.replace(/\(.*?\)/g, '')));
   if (!d || !d.data) return null;
   const okA = (r) => { const ra = norm(r.artist && r.artist.name); return ra && AS.some((A) => ra === A || (ra.includes(A) && A.length >= 3) || (A.includes(ra) && ra.length >= 3)); };
   const okT = (r) => { const rt = norm(r.title_short || r.title); return rt === T || (rt.startsWith(T) && T.length >= 4) || (T.startsWith(rt) && rt.length >= 4); };
   const list = d.data.filter((r) => okA(r) && okT(r) && r.album);
   const anyA = d.data.find(okA);
   const out = { pic: anyA && anyA.artist && anyA.artist.picture_xl && !/\/artist\/\//.test(anyA.artist.picture_xl) ? anyA.artist.picture_xl : '' };
-  if (list.length) {
-    const bad = /best of|greatest|hits|collection|essential|anthology|gold|compil|years|ann[ée]es|tubes|integrale|intégrale|platinum|ultimate|the very|live|remix|karaok|version|top /i;
-    const real = list.find((r) => norm(r.album.title) !== T && !bad.test(r.album.title));
-    const sameName = list.find((r) => norm(r.album.title) === T);
-    const pick = real || sameName || list[0];
-    out.cover = pick.album.cover_xl; out.album = pick.album.title; out.albumId = pick.album.id; out.real = !!real;
+  if (!list.length) return out;
+  out.dz = list[0].duration || 0;
+  const bad = /best of|greatest|hits|collection|essential|anthology|gold|compil|years|ann[ée]es|tubes|int[ée]grale|platinum|ultimate|the very|live|remix|karaok|version|top |soundtrack|bande originale|deadpool|heritage|series|meilleur|classement|women of|master serie|ballads|love songs|party|summer|now |\bvol\.|anniversary|deluxe edition/i;
+  const seen = new Set(); const cands = [];
+  list.forEach((r) => { if (!seen.has(r.album.id) && cands.length < 6) { seen.add(r.album.id); cands.push(r); } });
+  const scored = [];
+  for (const r of cands) {
+    let al = null; try { al = await jsonp('https://api.deezer.com/album/' + r.album.id + '?output=jsonp'); } catch (e) {}
+    const yr = al && al.release_date ? +al.release_date.slice(0, 4) : 0;
+    const kind = (al && al.record_type) || 'album';
+    let sc = 0;
+    if (kind === 'compile' || bad.test(r.album.title)) sc -= 20;
+    if (Y && yr) { const dy = Math.abs(yr - Y); sc -= dy <= 1 ? 0 : Math.min(dy, 15) * 1.5; } else sc -= 4;
+    if (/remaster|\(.*edition|expanded/i.test(r.album.title)) sc -= 1.5;
+    if (norm(r.album.title) === T) sc -= 0.5;
+    scored.push({ r, yr, kind, sc });
   }
+  scored.sort((x, y) => y.sc - x.sc);
+  const p = scored[0];
+  out.cover = p.r.album.cover_xl; out.albumId = p.r.album.id; out.ayear = p.yr;
+  if (p.sc <= -8) out.album = '-';
+  else out.album = p.r.album.title.replace(/\s*[\(\[](\d{4} )?remaster(ed|isation)?[^\)\]]*[\)\]]/i, '').replace(/\s*-\s*(EP|Single)$/i, '') + (p.kind === 'ep' ? '|EP' : p.kind === 'single' ? '|SINGLE' : '');
+  if (p.r.duration) out.dz = p.r.duration;
   return out;
 }
 // Meilleur passage : le plus « connu » (phrases qui reviennent = refrain) sans que le titre soit chanté
@@ -2821,7 +2837,7 @@ async function bestStart(tr) {
   const hit = (a, b) => L.some((l, k) => endOf(k) + 0.5 > a && l.t - 0.5 < b && keys.some((x) => x.length >= 2 && l.n.includes(x)));
   const hasTitle = (a, b) => offs.some((o) => hit(a - o, b - o));
   const cnt = {}; L.forEach((l) => { if (l.n.length > 3) cnt[l.n] = (cnt[l.n] || 0) + 1; });
-  const dur = tr.d || (L[L.length - 1].t + 15);
+  const dur = tr.d || tr.dz || (L[L.length - 1].t + 15);
   let best = null;
   L.forEach((l) => offs.forEach((o) => {
     const s = l.t + o;
@@ -2855,32 +2871,27 @@ async function prepTrack(i) {
   if (w.y && tr.y && w.y !== +tr.y) { tr.wy = w.y; notes.push('année ? (' + w.y + ' selon Wikidata)'); } else delete tr.wy;
   // 2. vidéo qui marche
   const list = alts(tr); let okIdx = -1;
-  if (ytReady) {
+  if (ytReady && !NOYT) {
     for (let k = 0; k < list.length && okIdx < 0; k++) { try { await playYT(list[k].id, 30); okIdx = k; } catch (e) {} }
     if (okIdx >= 0) { try { tr.d = Math.round(P[0].p.getDuration()); } catch (e) {} }
     stopYT();
     if (okIdx > 0) tr.v = [list[okIdx].id].concat(list.filter((x, k) => k !== okIdx).map((x) => x.id)).join(' ');
     if (okIdx < 0) notes.push(list.length ? 'aucun lien ne marche' : 'lien manquant');
-  }
+  } else if (!list.length) notes.push('lien manquant');
   // 3. pochette, album, photo
   const key = coverKey(tr);
   let dz = null; try { dz = await deezerInfo(tr); } catch (e) {}
   if (dz && (dz.cover || dz.pic)) covers[key] = dz.cover || dz.pic;
   if (dz && !dz.cover && dz.pic) notes.push("photo de l'artiste");
-  if (dz && dz.album) {
-    if (dz.real) albums[key] = dz.album;
-    else {
-      const al = await jsonp('https://api.deezer.com/album/' + dz.albumId + '?output=jsonp');
-      const kind = al && al.record_type;
-      albums[key] = kind === 'compile' ? '-' : dz.album + (kind === 'album' ? '' : kind === 'ep' ? '|EP' : '|SINGLE');
-    }
-  }
+  if (dz && dz.album) albums[key] = dz.album;
+  if (dz && dz.album === '-') notes.push('pochette à vérifier');
+  if (!tr.d && dz && dz.dz) tr.dz = dz.dz;
   if (!covers[key] && firstId(tr)) covers[key] = ytThumb(tr);
   saveCovers();
   // 4. passage
   const b = await bestStart(tr);
   if (b.err) {
-    if (tr.d && (!tr.s || tr.s === 40)) tr.s = Math.round(tr.d * 0.3);
+    const dd = tr.d || tr.dz; if (dd && (!tr.s || tr.s === 40)) tr.s = Math.round(dd * 0.3);
     delete tr.qe; delete tr.ae; delete tr.sync;
     notes.push('passage à vérifier (' + b.err + ')');
   } else {
@@ -2891,11 +2902,12 @@ async function prepTrack(i) {
   setStatus(i, notes.length ? notes.join(' · ') : 'ok préparé');
   return notes;
 }
+const NOYT = /[?&]noyt\b/.test(location.search);
 let prepBusy = false;
 async function prepAll() {
   if (prepBusy) return; prepBusy = true;
   try {
-    for (let n = 0; n < 60 && !ytReady; n++) await sleep(500);
+    for (let n = 0; n < 60 && !ytReady && !NOYT; n++) await sleep(500);
     try { P[0].p.mute(); } catch (e) {}
     const t0 = Date.now(); let warn = 0;
     for (let i = 0; i < S.tracks.length; i++) {
@@ -2912,7 +2924,7 @@ $('#btnPrep').addEventListener('click', prepAll);
 // Export compact (sert à intégrer les réglages dans le site)
 function prepExport() {
   const shortC = (u) => !u ? '' : /dzcdn\.net\/images\/cover\/(\w+)\//.test(u) ? 'c:' + RegExp.$1 : /dzcdn\.net\/images\/artist\/(\w+)\//.test(u) ? 'a:' + RegExp.$1 : /ytimg/.test(u) ? 'y' : u;
-  return S.tracks.map((tr, i) => [i, tr.v || '', tr.s, tr.qe || '', tr.ae || '', tr.d || '', tr.wy || '', shortC(covers[coverKey(tr)]), albums[coverKey(tr)] || '', (status[i] && !/^ok/.test(status[i])) ? status[i] : ''].join('¦')).join('\n');
+  return S.tracks.map((tr, i) => [i, tr.v || '', tr.s, tr.qe || '', tr.ae || '', tr.d || (tr.dz ? '~' + tr.dz : ''), tr.wy || '', shortC(covers[coverKey(tr)]), albums[coverKey(tr)] || '', (status[i] && !/^ok/.test(status[i])) ? status[i] : ''].join('¦')).join('\n');
 }
 // ?prep=fam1,d80v1 : prépare ces playlists l'une après l'autre et affiche l'export (pour l'intégration)
 (async () => {
