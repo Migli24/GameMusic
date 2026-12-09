@@ -306,7 +306,8 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
         <span style="border:3px solid var(--ink);padding:8px 14px" id="aP2">+1 ARTISTE</span>
       </div>
     </div>
-    <div class="abs" style="right:70px;bottom:60px;width:150px;height:150px;border-radius:50%;border:5px solid var(--accent);color:var(--accent);display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(14deg)">
+    <div class="abs" id="aEq" style="left:0;right:0;bottom:0;height:92px;display:flex;align-items:flex-end;gap:6px;padding:0 8px;z-index:1"></div>
+    <div class="abs" style="right:70px;bottom:130px;width:150px;height:150px;border-radius:50%;border:5px solid var(--accent);color:var(--accent);display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(14deg)">
       <span style="font-size:14px;font-weight:700;letter-spacing:3px">SORTI EN</span>
       <span class="anton" style="font-size:52px;line-height:1" id="aYear">1985</span>
     </div>
@@ -1190,6 +1191,10 @@ let clipVisible = false;
     d.style.background = i % 4 === 0 ? 'var(--accent)' : 'var(--cream)';
     d.style.animationDelay = (-((i * 0.137) % 0.8)).toFixed(2) + 's';
     eq.appendChild(d);
+    const d2 = d.cloneNode();
+    d2.style.background = i % 4 === 0 ? 'var(--accent)' : 'var(--ink)';
+    d2.style.opacity = '0';
+    $('#aEq').appendChild(d2);
   }
   const lines = $('#bLines');
   for (let i = 0; i < 14; i++) {
@@ -1273,7 +1278,21 @@ function setPause(on) {
   try { if (on) cur.p.pauseVideo(); else if (cur.state === 2) cur.p.playVideo(); } catch (e) {}
 }
 
+// Fait disparaître (ou réapparaître) les barres de l'égaliseur une à une
+// dir 'ltr' : de gauche à droite ; 'rtl' : de droite à gauche
+function eqWipe(sel, ms, show, dir) {
+  const bars = Array.from($(sel).children);
+  const n = bars.length;
+  bars.forEach((b) => { b.style.transition = 'none'; b.style.opacity = show ? '0' : '1'; });
+  void $(sel).offsetWidth;
+  bars.forEach((b, i) => {
+    const k = dir === 'rtl' ? n - 1 - i : i;
+    b.style.transition = 'opacity .35s ease ' + Math.round(k / n * Math.max(0, ms - 350)) + 'ms';
+    b.style.opacity = show ? '1' : '0';
+  });
+}
 async function countdown(sec) {
+  eqWipe('#qEq', Math.round(sec * 1000), false, 'ltr');
   let left = Math.round(sec * 1000) - 400;
   while (left > 0) { $('#qCount').textContent = pad(Math.ceil(left / 1000)); const st = Math.min(100, left); await wait(st); left -= st; }
   $('#qCount').textContent = '00';
@@ -1387,6 +1406,7 @@ async function playTrack(tr, nextTr, number, total, bonusIdx, bonusTotal) {
   }
   if (useBuffer && !cov) $('#aSleeve').textContent = "à l'envers !";
   show('sA');
+  eqWipe('#aEq', Math.round(TT.a * 1000 * 0.8), true, 'rtl');
   // la musique continue, puis baisse en fondu (jamais coupée sec)
   const fade = Math.min(1500, TT.a * 1000 * 0.4);
   await wait(TT.a * 1000 - fade);
