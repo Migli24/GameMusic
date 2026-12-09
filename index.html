@@ -116,7 +116,7 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
     <label>Titres dans le Short<input id="cfgShortN" type="number" min="2" max="6" value="4"></label>
     <label>ou n° précis (ex. 9,7,5,18)<input id="cfgShortList" placeholder="vide = à la suite" style="width:170px"></label>
     <label style="flex-direction:row;align-items:center;gap:8px"><input id="cfgIntro" type="checkbox" checked style="width:auto">Intro + règles</label>
-    <label style="flex-direction:row;align-items:center;gap:8px"><input id="cfgJingle" type="checkbox" checked style="width:auto">Jingle (intro + résultats)</label> <button id="btnJingle" type="button" style="width:auto">▶ Écouter le jingle</button>
+    <label style="flex-direction:row;align-items:center;gap:8px"><input id="cfgJingle" type="checkbox" checked style="width:auto">Jingle (résultats)</label> <button id="btnJingle" type="button" style="width:auto">▶ Écouter le jingle</button>
     <label style="flex-direction:row;align-items:center;gap:8px"><input id="cfgDing" type="checkbox" checked style="width:auto">« Ding » à la réponse</label>
     <label>À la réponse, montrer<select id="cfgReveal" style="background:#141414;border:1px solid #444;color:var(--cream);border-radius:8px;padding:8px 10px"><option value="clip">clip dans le cadre + pochette sur le disque</option><option value="cover">pochette seulement (si pubs)</option></select></label>
     <button class="btn ghost" id="btnCovers">Chercher les pochettes</button>
@@ -264,30 +264,17 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
       <span style="font-size:20px;font-weight:700;letter-spacing:4px;color:var(--ink);opacity:.75" id="qHead">BLINDTEST RAP FR 2020-2026</span>
     </div>
     <div style="position:relative;display:flex;align-items:center;justify-content:space-between;margin-top:70px">
-      <div id="qCassette" style="width:580px;height:330px;position:relative;transform:rotate(-4deg)">
-        <div class="abs" style="left:150px;top:-58px;width:280px;height:70px;border:14px solid #141414;border-bottom:none;border-radius:30px 30px 0 0"></div>
-        <div class="abs" style="left:470px;top:-120px;width:8px;height:130px;background:#141414;transform:rotate(24deg);transform-origin:bottom;border-radius:4px"></div>
-        <div class="abs" style="inset:0;background:#141414;border-radius:36px;box-shadow:0 26px 50px rgba(80,0,0,.45);padding:18px 22px;display:flex;flex-direction:column;gap:14px">
-          <div style="display:flex;justify-content:space-between;align-items:center;color:var(--yellow);font-weight:700;font-size:15px;letter-spacing:3px">
-            <span style="display:flex;gap:8px"><i style="width:26px;height:12px;background:var(--yellow);border-radius:3px"></i><i style="width:26px;height:12px;background:#3A3A3A;border-radius:3px"></i><i style="width:26px;height:12px;background:#3A3A3A;border-radius:3px"></i></span>
-            <span>GAMEMUSIC · STEREO</span>
-            <span style="display:flex;align-items:center;gap:7px"><i class="pulse" style="width:12px;height:12px;border-radius:50%;background:#E3241B"></i>REC</span>
-          </div>
-          <div style="display:flex;align-items:center;justify-content:space-between;flex-grow:1">
-            <div style="width:150px;height:150px;border-radius:50%;background:#1E1E1E;border:5px solid var(--yellow);display:flex;align-items:center;justify-content:center;background-image:radial-gradient(#3A3A3A 1.6px,transparent 1.8px);background-size:9px 9px"><div class="thump" style="width:70px;height:70px;border-radius:50%;background:radial-gradient(circle,#4A4A4A 0 22%,#161616 24% 60%,#2C2C2C 62%);border:3px solid #000"></div></div>
-            <div style="width:210px;height:190px;background:#0A0A0A;border:4px solid var(--yellow);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px">
-              <div style="display:flex;justify-content:space-between;color:var(--yellow);font-weight:700;font-size:12px;letter-spacing:2px"><span id="qSide">SIDE A</span><span>C-60</span></div>
-              <span class="marker" style="font-size:17px;color:var(--cream);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="qMix">mixtape rap fr 2020-2026</span>
-              <div style="flex-grow:1;background:var(--yellow);border-radius:40px;display:flex;align-items:center;justify-content:space-around">
-                <div class="reel qreel" style="width:62px;height:62px;border-radius:50%;border:4px solid #141414"></div>
-                <div class="reel qreel" style="width:62px;height:62px;border-radius:50%;border:4px solid #141414"></div>
-              </div>
-            </div>
-            <div style="width:150px;height:150px;border-radius:50%;background:#1E1E1E;border:5px solid var(--yellow);display:flex;align-items:center;justify-content:center;background-image:radial-gradient(#3A3A3A 1.6px,transparent 1.8px);background-size:9px 9px"><div class="thump" style="width:70px;height:70px;border-radius:50%;background:radial-gradient(circle,#4A4A4A 0 22%,#161616 24% 60%,#2C2C2C 62%);border:3px solid #000"></div></div>
-          </div>
-          <div style="height:12px;border-radius:6px;background:linear-gradient(90deg,var(--yellow) 0 62%,#3A3A3A 62%)"></div>
-        </div>
-      </div>
+      <div id="qCassette" style="width:600px;height:300px;position:relative;transform:rotate(3deg)"><div class="abs" style="left:170px;top:-58px;width:260px;height:70px;border:14px solid #141414;border-bottom:none;border-radius:30px 30px 0 0"></div><div class="abs" style="left:60px;top:-120px;width:8px;height:130px;background:#141414;transform:rotate(24deg);transform-origin:bottom;border-radius:4px"></div><div class="abs" style="inset:0;background:#141414;border-radius:36px;box-shadow:0 26px 50px rgba(80,0,0,.45);padding:18px 22px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;align-items:center;justify-content:space-between;flex-grow:1"><div style="width:160px;height:160px;border-radius:50%;background:#1E1E1E;border:5px solid var(--yellow);display:flex;align-items:center;justify-content:center;background-image:radial-gradient(#3A3A3A 1.6px,transparent 1.8px);background-size:9px 9px;flex:none"><div class="thump" style="width:80px;height:80px;border-radius:50%;background:radial-gradient(circle,#4A4A4A 0 22%,#161616 24% 60%,#2C2C2C 62%);border:3px solid #000"></div></div>
+<div style="display:flex;flex-direction:column;gap:10px;align-items:center"><div style="display:flex;justify-content:space-between;align-items:center;color:var(--yellow);font-weight:700;font-size:11px;letter-spacing:1px;gap:10px;white-space:nowrap">
+<span style="display:flex;gap:8px"><i style="width:26px;height:12px;background:var(--yellow);border-radius:3px"></i><i style="width:26px;height:12px;background:#3A3A3A;border-radius:3px"></i><i style="width:26px;height:12px;background:#3A3A3A;border-radius:3px"></i></span>
+<span>GAMEMUSIC</span>
+<span style="display:flex;align-items:center;gap:7px"><i class="pulse" style="width:12px;height:12px;border-radius:50%;background:#E3241B"></i>REC</span></div><div style="width:190px;height:140px;background:#0A0A0A;border:4px solid var(--yellow);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;flex:none">
+<div style="display:flex;justify-content:space-between;color:var(--yellow);font-weight:700;font-size:12px;letter-spacing:2px"><span id="qSide">SIDE A</span><span>C-60</span></div>
+<span class="marker" style="font-size:14px;color:var(--cream);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="qMix">mixtape rap fr 2020-2026</span>
+<div style="flex-grow:1;background:var(--yellow);border-radius:40px;display:flex;align-items:center;justify-content:space-around">
+<div class="reel qreel" style="width:50px;height:50px;border-radius:50%;border:4px solid #141414"></div>
+<div class="reel qreel" style="width:50px;height:50px;border-radius:50%;border:4px solid #141414"></div></div></div><div style="display:flex;gap:4px;align-items:flex-end;height:40px"><i class="eq" style="width:8px;height:14px;background:#E3241B;animation-delay:-0.00s"></i><i class="eq" style="width:8px;height:27px;background:var(--yellow);animation-delay:-0.13s"></i><i class="eq" style="width:8px;height:14px;background:var(--yellow);animation-delay:-0.26s"></i><i class="eq" style="width:8px;height:27px;background:#E3241B;animation-delay:-0.39s"></i><i class="eq" style="width:8px;height:14px;background:var(--yellow);animation-delay:-0.52s"></i><i class="eq" style="width:8px;height:27px;background:var(--yellow);animation-delay:-0.65s"></i><i class="eq" style="width:8px;height:14px;background:#E3241B;animation-delay:-0.78s"></i><i class="eq" style="width:8px;height:27px;background:var(--yellow);animation-delay:-0.11s"></i><i class="eq" style="width:8px;height:14px;background:var(--yellow);animation-delay:-0.24s"></i><i class="eq" style="width:8px;height:27px;background:#E3241B;animation-delay:-0.37s"></i><i class="eq" style="width:8px;height:14px;background:var(--yellow);animation-delay:-0.50s"></i><i class="eq" style="width:8px;height:27px;background:var(--yellow);animation-delay:-0.63s"></i><i class="eq" style="width:8px;height:14px;background:#E3241B;animation-delay:-0.76s"></i><i class="eq" style="width:8px;height:27px;background:var(--yellow);animation-delay:-0.09s"></i></div></div><div style="width:160px;height:160px;border-radius:50%;background:#1E1E1E;border:5px solid var(--yellow);display:flex;align-items:center;justify-content:center;background-image:radial-gradient(#3A3A3A 1.6px,transparent 1.8px);background-size:9px 9px;flex:none"><div class="thump" style="width:80px;height:80px;border-radius:50%;background:radial-gradient(circle,#4A4A4A 0 22%,#161616 24% 60%,#2C2C2C 62%);border:3px solid #000"></div></div></div></div></div>
       <div id="qTiles" class="hide" style="width:560px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px"></div>
       <div style="display:flex;flex-direction:column;align-items:center;width:520px">
         <div style="position:relative;width:400px;height:400px;margin-top:-40px">
@@ -366,6 +353,7 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
 const DEFAULT = {
   name: 'facile', label: 'Rap FR 2020-2026 · Facile',
   title: 'RAP FR 2020-26 · FACILE', color: '#FF4B1F', q: 14, a: 7, next: 'RAP FR 2020-26 · MOYEN',
+  intro: ['jdRE5jJUWhg', 40, 'Best Life · Naps ft. GIMS'], 
   tracks: [
     ['normal','Jefe','Ninho',2021,'pxjsZK_fkO4',70],
     ['normal','Pilé','Mauvais Djo',2025,'jodJzaVZfj8 eHPo3Z-dJLE',75],
@@ -405,6 +393,7 @@ const DEFAULT = {
 const MOYEN = {
   name: 'moyen', label: 'Rap FR 2020-2026 · Moyen',
   title: 'RAP FR 2020-26 · MOYEN', color: '#2BB3FF', q: 14, a: 7, next: 'RAP FR 2020-26 · DIFFICILE',
+  intro: ['jdRE5jJUWhg', 40, 'Best Life · Naps ft. GIMS'], 
   tracks: [
     ['normal','Pétunias','Werenoi',2024,'n2THLWjJ3Wo',70],
     ['normal','Cartier','Gazo & Tiakola',2023,'QzZflH4liuU',85],
@@ -444,6 +433,7 @@ const MOYEN = {
 const DIFFICILE = {
   name: 'difficile', label: 'Rap FR 2020-2026 · Difficile',
   title: 'RAP FR 2020-26 · DIFFICILE', color: '#FF3D9A', q: 14, a: 7, next: 'RAP 2015-20 · FACILE',
+  intro: ['jdRE5jJUWhg', 40, 'Best Life · Naps ft. GIMS'], 
   tracks: [
     ['normal','Guadalajara','Werenoi',2021,'EZzwCeKgSPE',70],
     ['normal','Toute la journée','Zola ft. Tiakola',2023,'y6elGd2Bjao',60],
@@ -483,6 +473,7 @@ const DIFFICILE = {
 const R1520F = {
   name: 'r1520f', label: 'Rap 2015-2020 · Facile',
   title: 'RAP 2015-20 · FACILE', color: '#2ECC71', q: 14, a: 7, next: 'RAP 2015-20 · MOYEN',
+  intro: ['KVpeHSX2ZEY zka6uW2aurU', 45, 'Salé · Niska'], 
   tracks: [
     ['normal','Au DD','PNL',2019,'BtyHYIpykN0',70],
     ['normal','Réseaux','Niska',2017,'tul6zYBp9tA uG8n5mkPLTE',60],
@@ -522,6 +513,7 @@ const R1520F = {
 const R1520M = {
   name: 'r1520m', label: 'Rap 2015-2020 · Moyen',
   title: 'RAP 2015-20 · MOYEN', color: '#8B5CF6', q: 14, a: 7, next: 'RAP 2015-20 · DIFFICILE',
+  intro: ['KVpeHSX2ZEY zka6uW2aurU', 45, 'Salé · Niska'], 
   tracks: [
     ['normal','J\'suis QLF','PNL',2016,'pT2Mynyc51A 7T6FMnRr5EY dqJ7nKs1akU',70],
     ['normal','DNA.','Kendrick Lamar',2017,'NLZRYQMLDW4',60],
@@ -561,6 +553,7 @@ const R1520M = {
 const R1520D = {
   name: 'r1520d', label: 'Rap 2015-2020 · Difficile',
   title: 'RAP 2015-20 · DIFFICILE', color: '#FFD23F', q: 14, a: 7, next: 'RAP 2010-15 · FACILE',
+  intro: ['KVpeHSX2ZEY zka6uW2aurU', 45, 'Salé · Niska'], 
   tracks: [
     ['normal','Maladresse','Laylow',2018,'MwAHtDqT4lM',60],
     ['normal','Crystal Lake','Luv Resval ft. Freeze Corleone',2019,'Vv103_q3ECg',60],
@@ -1442,9 +1435,9 @@ async function run(preview) {
   running = true; abortFlag = false; skipFlag = false; failures = [];
   SHORT = $('#cfgShort').checked;
   const shortN = Math.min(6, Math.max(2, parseInt($('#cfgShortN').value) || 4));
-  T = preview ? { intro: 2000, rules: 3000, bonus: 2000, end: 4000, q: 3, a: 2, count: 1, fixed: true }
+  T = preview ? { intro: 2000, rules: 1500, bonus: 2000, end: 4000, q: 3, a: 2, count: 1, fixed: true }
       : SHORT ? { intro: 2500, rules: 0, bonus: 0, end: 5000, q: 8, a: 4, count: 0, fixed: true }
-              : { intro: 6000, rules: 8000, bonus: 5000, end: 15000, q: S.q, a: S.a, count: 0 };
+              : { intro: 6000, rules: 4000, bonus: 5000, end: 15000, q: S.q, a: S.a, count: 0 };
   $('#show').classList.toggle('short', SHORT);
   $('#show').classList.toggle('preview', !!preview);
   $('#ctrl').classList.toggle('hide', !preview);
@@ -1478,9 +1471,13 @@ async function run(preview) {
     const queue = normals.slice(from - 1).concat(bonus);
     if (queue[0]) preload(other(cur), queue[0]);
     if (SHORT) {
-      try { show('sIntro'); if (!preview) playJingle(); await wait(T.intro); } catch (e) { if (e.message !== '__skip') throw e; }
+      const song = introSong();
+      try { show('sIntro'); await wait(T.intro); } catch (e) { if (e.message !== '__skip') throw e; }
+      await song.stop();
     } else if ($('#cfgIntro').checked && from === 1) {
-      try { show('sIntro'); playJingle(); await wait(T.intro); show('sRules'); await wait(T.rules); } catch (e) { if (e.message !== '__skip') throw e; }
+      const song = introSong();
+      try { show('sIntro'); await wait(T.intro); show('sRules'); await wait(T.rules); } catch (e) { if (e.message !== '__skip') throw e; }
+      await song.stop();
     }
     const step = async (fn) => { try { await fn(); } catch (e) { if (e.message !== '__skip') throw e; stopYT(); stopBuffer(); clipVisible = false; $('#ytwrap').classList.remove('on'); placeClip(); } };
     for (let i = from - 1; i < normals.length; i++) {
@@ -1564,6 +1561,33 @@ function gmJingle(ctx, out, t0) {
   return E + 1.4 - t0; // durée totale (s)
 }
 
+// Son d'intro : un titre populaire du thème (absent de la playlist), joué en x2 pendant l'intro et les règles.
+// Si YouTube ne le lance pas à temps, on joue le jingle à la place.
+function introSong() {
+  const P0 = Object.values(PRESETS).find((p) => p.name === S.preset) || PRESETS[S.preset];
+  const def = P0 && P0.intro;
+  const o = cur; let alive = true, playing = false;
+  if (!def) { playJingle(); return { stop: async () => {} }; }
+  const ids = String(def[0]).split(/\s+/).filter(Boolean);
+  const fallback = setTimeout(() => { if (alive && !playing) playJingle(); }, 2500);
+  (async () => {
+    for (const id of ids) {
+      if (!alive) return;
+      try {
+        await loadOn(o, id, def[1], true);
+        await passAds(o, def[1]);
+        if (!alive) { o.p.pauseVideo(); return; }
+        o.p.seekTo(def[1], true); o.p.setPlaybackRate(2); o.p.setVolume(0); o.p.unMute();
+        playing = true; fadeIn(o); return;
+      } catch (e) { try { o.p.stopVideo(); } catch (x) {} }
+    }
+  })();
+  return { stop: async () => {
+    alive = false; clearTimeout(fallback);
+    if (playing) await fadeOut(o, 500);
+    try { o.p.pauseVideo(); o.p.setPlaybackRate(1); o.p.setVolume(100); } catch (e) {}
+  } };
+}
 function jingleOn() { return $('#cfgJingle').checked; }
 function playJingle() {
   if (!jingleOn()) return;
