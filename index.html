@@ -1659,7 +1659,7 @@ async function run(preview, test) {
   const shortN = Math.min(6, Math.max(2, parseInt($('#cfgShortN').value) || 4));
   T = test ? { intro: 3000, rules: 0, bonus: 600, end: 2000, q: 8, a: 1, count: 0, fixed: true }
       : preview ? { intro: 2000, rules: 1500, bonus: 2000, end: 4000, q: 3, a: 2, count: 1, fixed: true }
-      : SHORT ? { intro: 2500, rules: 0, bonus: 0, end: 5000, q: 8, a: 4, count: 0, fixed: true }
+      : SHORT ? { intro: 2500, rules: 0, bonus: 0, end: 6000, q: 8, a: 4, count: 0, fixed: true }
               : { intro: 6000, rules: 4000, bonus: 5000, end: 15000, q: S.q, a: S.a, count: 0 };
   $('#show').classList.toggle('short', SHORT);
   $('#show').classList.toggle('preview', !!preview);
@@ -1719,7 +1719,7 @@ async function run(preview, test) {
       await step(() => playTrack(bonus[b], bonus[b + 1], 0, normals.length, b + 1, bonus.length));
     }
     show('sEnd');
-    if (!SHORT && !test) playJingle();
+    if (!test) playJingle();
     await step(() => wait(T.end));
   } catch (e) {
     if (e.message !== '__stop') console.error(e);
