@@ -309,7 +309,8 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
       <span style="font-size:18px;font-weight:700;letter-spacing:4px" id="aTrack">TRACK 07 · LA RÉPONSE</span>
       <div class="anton" style="font-size:112px;line-height:.92;margin-top:10px;overflow-wrap:anywhere" id="aTitle">TAKE ON ME</div>
       <div class="marker" style="align-self:flex-start;background:var(--ink);color:var(--cream);font-size:44px;line-height:1.05;padding:8px 22px 12px;transform:rotate(-2deg);margin-top:8px;max-width:500px" id="aArtist">a-ha</div>
-      <div style="display:flex;gap:12px;margin-top:26px;font-size:18px;font-weight:700;letter-spacing:2px">
+      <div id="aAlbum" style="margin-top:20px;font-size:22px;font-weight:700;letter-spacing:2px;display:flex;align-items:center;gap:10px;max-width:520px"><span style="width:22px;height:22px;border-radius:50%;flex:none;background:radial-gradient(circle,var(--accent) 0 28%,var(--ink) 30%)"></span><span id="aAlbumTxt" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">ALBUM · Hunting High and Low</span></div>
+      <div style="display:flex;gap:12px;margin-top:22px;font-size:18px;font-weight:700;letter-spacing:2px">
         <span style="border:3px solid var(--ink);padding:8px 14px" id="aP1">+1 TITRE</span>
         <span style="border:3px solid var(--ink);padding:8px 14px" id="aP2">+1 ARTISTE</span>
       </div>
@@ -1023,6 +1024,22 @@ let covers = {};
 try { covers = JSON.parse(localStorage.getItem('gm-covers2')) || {}; } catch (e) {}
 const coverKey = (tr) => (tr.t + '|' + tr.a).toLowerCase();
 function coverOf(tr) { return tr.c || covers[coverKey(tr)] || ''; }
+// Nom de l'album (trouvé avec la pochette sur iTunes)
+let albums = {};
+try { albums = JSON.parse(localStorage.getItem('gm-albums')) || {}; } catch (e) {}
+function setAlbum(tr, name) {
+  if (!name) return;
+  let n = String(name).replace(/\s*-\s*(Single|EP)\s*$/i, (m, k) => '|' + k.toUpperCase());
+  albums[coverKey(tr)] = n;
+  try { localStorage.setItem('gm-albums', JSON.stringify(albums)); } catch (e) {}
+}
+// texte affiché : « ALBUM · Nom » ou « SINGLE »
+function albumOf(tr) {
+  const a = albums[coverKey(tr)]; if (!a) return '';
+  const [name, kind] = a.split('|');
+  if (kind === 'SINGLE' || (kind && norm(name) === norm(tr.t))) return kind === 'EP' ? 'EP · ' + name : 'SINGLE';
+  return (kind === 'EP' ? 'EP · ' : 'ALBUM · ') + name;
+}
 // Comparaison souple : sans accents, sans ponctuation, sans « feat. … »
 const norm = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
   .replace(/\(.*?\)|\[.*?\]/g, ' ').replace(/\b(feat|ft)\b.*$/, ' ').replace(/[^a-z0-9]+/g, '');
@@ -1052,13 +1069,14 @@ async function itunesCover(tr) {
     return titleOk && artistOk && r.artworkUrl100;
   };
   const r = list.find((x) => ok(x) && norm(x.trackName) === T) || list.find(ok);
-  if (r) return r.artworkUrl100.replace('100x100bb', '600x600bb');
+  if (r) { setAlbum(tr, r.collectionName); return r.artworkUrl100.replace('100x100bb', '600x600bb'); }
   // sinon : le single ou l'album qui porte le nom du titre, du même artiste
   const d2 = await jsonp('https://itunes.apple.com/search?country=FR&media=music&entity=album&limit=25&term=' + encodeURIComponent(mainArtist(tr.a) + ' ' + tr.t));
   const al = ((d2 && d2.results) || []).find((x) => {
     const rc = norm(x.collectionName), ra = norm(x.artistName);
     return (rc === T || (rc.startsWith(T) && T.length >= 4)) && (ra.includes(A) || (A.includes(ra) && ra.length >= 3)) && x.artworkUrl100;
   });
+  if (al) setAlbum(tr, al.collectionName);
   return al ? al.artworkUrl100.replace('100x100bb', '600x600bb') : null;
 }
 // Dernier recours sans vidéo : la pochette d'un album du même artiste
@@ -1526,6 +1544,7 @@ async function playTrack(tr, nextTr, number, total, bonusIdx, bonusTotal) {
   $('#aTitle').style.fontSize = tr.t.length > 22 ? '72px' : tr.t.length > 14 ? '92px' : '112px';
   $('#aArtist').textContent = tr.a;
   $('#aYear').textContent = tr.y || '—';
+  const alb = albumOf(tr); $('#aAlbumTxt').textContent = alb; $('#aAlbum').classList.toggle('hide', !alb);
   $('#aP1').textContent = isB ? '+2 TITRE' : '+1 TITRE';
   $('#aP2').textContent = isB ? '+2 ARTISTE' : '+1 ARTISTE';
   $('#aSleeve').textContent = ok ? '' : 'extrait indisponible';
