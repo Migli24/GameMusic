@@ -1688,6 +1688,10 @@ async function run(preview, test) {
   $('#show').classList.remove('hide');
   fit();
   fillAlbums();
+  // son d'intro : chargé pendant le passage en plein écran et l'écran noir
+  // Shorts : le « C'est carré » de Werenoi, à vitesse normale et moins fort
+  const wantIntro = SHORT || ($('#cfgIntro').checked && (parseInt($('#cfgFrom').value) || 1) === 1);
+  const introPre = wantIntro ? introSong(SHORT ? { def: ['rDrIRNUaE6s', 0, '10.03.2023 · Werenoi'], rate: 1, vol: 45 } : {}) : { start() {}, async stop() {} };
   if (!preview) { try { await document.documentElement.requestFullscreen(); } catch (e) {} }
   fit();
   // écran noir le temps que le bandeau « Pour quitter le plein écran… » de Chrome disparaisse (à couper au montage)
@@ -1703,13 +1707,12 @@ async function run(preview, test) {
     const queue = normals.slice(from - 1).concat(bonus);
     if (queue[0]) preload(other(cur), queue[0]);
     if (SHORT) {
-      // Shorts : le « C'est carré » de Werenoi, à vitesse normale et moins fort
-      const song = introSong({ def: ['rDrIRNUaE6s', 0, "10.03.2023 · Werenoi"], rate: 1, vol: 45 });
-      try { show('sIntro'); await wait(T.intro); } catch (e) { if (e.message !== '__skip') throw e; }
+      const song = introPre;
+      try { show('sIntro'); song.start(); await wait(T.intro); } catch (e) { if (e.message !== '__skip') throw e; }
       await song.stop();
     } else if ($('#cfgIntro').checked && from === 1) {
-      const song = introSong();
-      try { show('sIntro'); await wait(T.intro); show('sRules'); await wait(T.rules); } catch (e) { if (e.message !== '__skip') throw e; }
+      const song = introPre;
+      try { show('sIntro'); song.start(); await wait(T.intro); show('sRules'); await wait(T.rules); } catch (e) { if (e.message !== '__skip') throw e; }
       await song.stop();
     }
     const step = async (fn) => { try { await fn(); } catch (e) { if (e.message !== '__skip') throw e; stopYT(); stopBuffer(); clipVisible = false; $('#ytwrap').classList.remove('on'); placeClip(); } };
@@ -1797,13 +1800,19 @@ function gmJingle(ctx, out, t0) {
 // Son d'intro : un titre populaire du thème (absent de la playlist), joué en x2 pendant l'intro et les règles.
 // Si YouTube ne le lance pas à temps, on joue le jingle à la place.
 function introSong(opt) {
+  // Se charge tout de suite (en silence, pendant l'écran noir) et ne joue qu'au start()
   opt = opt || {};
   const P0 = Object.values(PRESETS).find((p) => p.name === S.preset) || PRESETS[S.preset];
   const def = opt.def || (P0 && P0.intro);
-  const o = cur; let alive = true, playing = false;
-  if (!def) { playJingle(); return { stop: async () => {} }; }
+  const o = cur; let alive = true, playing = false, ready = false, started = false, fallback = null;
+  const fb = opt.def ? playSting : playJingle;
+  if (!def) return { start: () => playJingle(), stop: async () => {} };
   const ids = String(def[0]).split(/\s+/).filter(Boolean);
-  const fallback = setTimeout(() => { if (alive && !playing) (opt.def ? playSting : playJingle)(); }, opt.def ? 1200 : 2500);
+  const go = () => {
+    if (!alive || playing || !ready || !started) return;
+    o.p.seekTo(def[1], true); o.p.setPlaybackRate(opt.rate || 2); o.p.setVolume(0); o.p.unMute(); o.p.playVideo();
+    playing = true; clearTimeout(fallback); fadeIn(o, opt.vol);
+  };
   (async () => {
     for (const id of ids) {
       if (!alive) return;
@@ -1811,16 +1820,19 @@ function introSong(opt) {
         await loadOn(o, id, def[1], true);
         await passAds(o, def[1]);
         if (!alive) { o.p.pauseVideo(); return; }
-        o.p.seekTo(def[1], true); o.p.setPlaybackRate(opt.rate || 2); o.p.setVolume(0); o.p.unMute();
-        playing = true; fadeIn(o, opt.vol); return;
+        o.p.pauseVideo(); o.p.seekTo(def[1], true);
+        ready = true; go(); return;
       } catch (e) { try { o.p.stopVideo(); } catch (x) {} }
     }
   })();
-  return { stop: async () => {
-    alive = false; clearTimeout(fallback);
-    if (playing) await fadeOut(o, 500);
-    try { o.p.pauseVideo(); o.p.setPlaybackRate(1); o.p.setVolume(100); } catch (e) {}
-  } };
+  return {
+    start: () => { started = true; go(); if (!playing) fallback = setTimeout(() => { if (alive && !playing) { alive = false; fb(); } }, opt.def ? 700 : 2500); },
+    stop: async () => {
+      alive = false; clearTimeout(fallback);
+      if (playing) await fadeOut(o, 400);
+      try { o.p.pauseVideo(); o.p.setPlaybackRate(1); o.p.setVolume(100); } catch (e) {}
+    }
+  };
 }
 function jingleOn() { return $('#cfgJingle').checked; }
 // Petit « sting » d'ouverture pour les Shorts (environ 2 s) : montée, impact, accord
