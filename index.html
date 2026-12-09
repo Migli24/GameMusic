@@ -128,6 +128,7 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
     <span style="flex:1"></span>
     <button class="btn ghost" id="btnCheck">Vérifier les liens</button>
     <button class="btn ghost" id="btnPreview">Aperçu rapide</button>
+    <button class="btn ghost" id="btnTest" title="Enchaîne 8 s de chaque titre (environ 5 min) : enregistre avec OBS, mets en ligne en privé, et YouTube te dit quels sons bloquent avant la vraie vidéo">🛡 Test droits (5 min)</button>
     <button class="btn go" id="btnGo">▶ Lancer en plein écran</button>
   </div>
   <p id="msg" role="status"></p>
@@ -1650,13 +1651,14 @@ async function playTrack(tr, nextTr, number, total, bonusIdx, bonusTotal) {
   clipVisible = false; $('#ytwrap').classList.remove('on'); placeClip();
 }
 
-async function run(preview) {
+async function run(preview, test) {
   if (running) return;
   if (!ytReady) { say('YouTube pas encore prêt, réessaie dans quelques secondes.'); return; }
   running = true; abortFlag = false; skipFlag = false; failures = [];
   SHORT = $('#cfgShort').checked;
   const shortN = Math.min(6, Math.max(2, parseInt($('#cfgShortN').value) || 4));
-  T = preview ? { intro: 2000, rules: 1500, bonus: 2000, end: 4000, q: 3, a: 2, count: 1, fixed: true }
+  T = test ? { intro: 3000, rules: 0, bonus: 600, end: 2000, q: 8, a: 1, count: 0, fixed: true }
+      : preview ? { intro: 2000, rules: 1500, bonus: 2000, end: 4000, q: 3, a: 2, count: 1, fixed: true }
       : SHORT ? { intro: 2500, rules: 0, bonus: 0, end: 5000, q: 8, a: 4, count: 0, fixed: true }
               : { intro: 6000, rules: 4000, bonus: 5000, end: 15000, q: S.q, a: S.a, count: 0 };
   $('#show').classList.toggle('short', SHORT);
@@ -1689,7 +1691,7 @@ async function run(preview) {
   if (!preview) { try { await document.documentElement.requestFullscreen(); } catch (e) {} }
   fit();
   // écran noir le temps que le bandeau « Pour quitter le plein écran… » de Chrome disparaisse (à couper au montage)
-  if (!preview) {
+  if (!preview && !test) {
     const blk = document.createElement('div');
     blk.style.cssText = 'position:fixed;inset:0;background:#000;z-index:99999';
     document.body.appendChild(blk);
@@ -1717,7 +1719,7 @@ async function run(preview) {
       await step(() => playTrack(bonus[b], bonus[b + 1], 0, normals.length, b + 1, bonus.length));
     }
     show('sEnd');
-    if (!SHORT) playJingle();
+    if (!SHORT && !test) playJingle();
     await step(() => wait(T.end));
   } catch (e) {
     if (e.message !== '__stop') console.error(e);
@@ -1728,7 +1730,7 @@ async function run(preview) {
   $('#setup').classList.remove('hide');
   running = false;
   const fails = failures.length ? ' Extraits qui n’ont pas marché : ' + failures.join(', ') + '. Remplace ces liens et relance.' : '';
-  say((abortFlag ? 'Arrêté.' : preview ? 'Aperçu terminé.' : 'Terminé ! Tu peux arrêter l’enregistrement OBS.') + fails);
+  say((abortFlag ? 'Arrêté.' : test ? 'Test terminé : arrête OBS, mets la vidéo en ligne en « Privée » et regarde l’étape Vérifications (les titres « bloqués dans le monde entier » sont à remplacer).' : preview ? 'Aperçu terminé.' : 'Terminé ! Tu peux arrêter l’enregistrement OBS.') + fails);
 }
 // ---- Jingle GameMusic (synthétisé, libre de droits) ----
 function gmJingle(ctx, out, t0) {
@@ -1828,6 +1830,7 @@ $('#cfgJingle').addEventListener('change', () => { try { localStorage.setItem('g
 $('#btnJingle').addEventListener('click', () => { try { actx = actx || new AudioContext(); actx.resume(); gmJingle(actx, actx.destination, actx.currentTime + 0.05); } catch (e) {} });
 $('#btnGo').addEventListener('click', () => run(false));
 $('#btnPreview').addEventListener('click', () => run(true));
+$('#btnTest').addEventListener('click', () => run(false, true));
 $('#cPause').addEventListener('click', () => setPause(!paused));
 $('#cNext').addEventListener('click', () => { skipFlag = true; });
 $('#cQuit').addEventListener('click', () => { abortFlag = true; });
