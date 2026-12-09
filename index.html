@@ -1026,12 +1026,12 @@ const coverKey = (tr) => (tr.t + '|' + tr.a).toLowerCase();
 function coverOf(tr) { return tr.c || covers[coverKey(tr)] || ''; }
 // Nom de l'album (trouvé avec la pochette sur iTunes)
 let albums = {};
-try { albums = JSON.parse(localStorage.getItem('gm-albums')) || {}; } catch (e) {}
+try { albums = JSON.parse(localStorage.getItem('gm-albums2')) || {}; } catch (e) {}
 function setAlbum(tr, name) {
   if (!name) return;
   let n = String(name).replace(/\s*-\s*(Single|EP)\s*$/i, (m, k) => '|' + k.toUpperCase());
   albums[coverKey(tr)] = n;
-  try { localStorage.setItem('gm-albums', JSON.stringify(albums)); } catch (e) {}
+  try { localStorage.setItem('gm-albums2', JSON.stringify(albums)); } catch (e) {}
 }
 // texte affiché : « ALBUM · Nom » ou « SINGLE »
 function albumOf(tr) {
@@ -1069,7 +1069,14 @@ async function itunesCover(tr) {
     return titleOk && artistOk && r.artworkUrl100;
   };
   const r = list.find((x) => ok(x) && norm(x.trackName) === T) || list.find(ok);
-  if (r) { setAlbum(tr, r.collectionName); return r.artworkUrl100.replace('100x100bb', '600x600bb'); }
+  if (r) {
+    // nom d'album : on préfère le vrai album de l'artiste (pas le single, pas une compilation)
+    const own = (x) => !x.collectionArtistName || norm(x.collectionArtistName).includes(A);
+    const isSingle = (x) => /-\s*(Single|EP)\s*$/i.test(x.collectionName || '');
+    const alb = list.find((x) => ok(x) && own(x) && !isSingle(x)) || r;
+    setAlbum(tr, alb.collectionName);
+    return r.artworkUrl100.replace('100x100bb', '600x600bb');
+  }
   // sinon : le single ou l'album qui porte le nom du titre, du même artiste
   const d2 = await jsonp('https://itunes.apple.com/search?country=FR&media=music&entity=album&limit=25&term=' + encodeURIComponent(mainArtist(tr.a) + ' ' + tr.t));
   const al = ((d2 && d2.results) || []).find((x) => {
@@ -1089,7 +1096,7 @@ async function fillAlbums() {
       try { await itunesCover(tr); } catch (e) {}
       if (albums[coverKey(tr)] === undefined) albums[coverKey(tr)] = ''; // rien trouvé : on ne recherche plus
     }
-  } finally { albumsBusy = false; try { localStorage.setItem('gm-albums', JSON.stringify(albums)); } catch (e) {} }
+  } finally { albumsBusy = false; try { localStorage.setItem('gm-albums2', JSON.stringify(albums)); } catch (e) {} }
 }
 setTimeout(fillAlbums, 1500);
 // Dernier recours sans vidéo : la pochette d'un album du même artiste
