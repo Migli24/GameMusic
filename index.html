@@ -106,6 +106,7 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
 @keyframes pglowp{0%,100%{opacity:.3;transform:scale(.97)}50%{opacity:.6;transform:scale(1.03)}}
 .pdisc{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#1b1b20 0 32%,#0b0b0d 33%,#141418 60%,#0a0a0c 100%);box-shadow:0 30px 70px rgba(0,0,0,.6),inset 0 0 0 6px #050506;animation:spin 1.8s linear infinite}
 .pdisc.stop{animation-play-state:paused}
+#psEq.stop .eq{animation-play-state:paused}
 .pgroove{position:absolute;inset:14px;border-radius:50%;background:repeating-radial-gradient(circle,rgba(255,255,255,.05) 0 1px,transparent 1px 4px)}
 .plabel{position:absolute;left:50%;top:50%;width:200px;height:200px;margin:-100px 0 0 -100px;border-radius:50%;overflow:hidden;background:radial-gradient(circle,var(--plab) 0 60%,rgba(0,0,0,.25) 61% 63%,var(--plab) 64%);box-shadow:0 0 0 6px rgba(0,0,0,.5)}
 .pstreak{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0deg,rgba(255,255,255,.28) 12deg,transparent 26deg,transparent 180deg,rgba(255,255,255,.2) 192deg,transparent 206deg);mix-blend-mode:screen}
@@ -447,6 +448,7 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
     </div>
     <div id="psBips" class="abs hide" style="left:56px;top:632px;display:flex;gap:16px"><span class="pbip"></span><span class="pbip"></span><span class="pbip"></span><span class="pbip"></span><span class="pbip"></span></div>
     <div id="psPts" class="hide"></div>
+    <div id="psEq" class="abs" style="left:0;right:0;bottom:0;height:60px;display:flex;align-items:flex-end;gap:6px;padding:0 8px;opacity:.55" aria-hidden="true"></div>
   </section>
 
   <!-- ===== Complète les paroles : résultats ===== -->
@@ -3110,18 +3112,18 @@ const bare = (w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
 const hideCount = (n) => Math.max(3, Math.min(6, n >= 8 ? 5 + (n >= 11 ? 1 : 0) : n - 2));
 function pickLine(L, dur, tr, loose) {
   const cnt = {}; L.forEach((l) => { const n = norm(l.text); cnt[n] = (cnt[n] || 0) + 1; });
+  const nw = (l) => wordsOf(l.text).filter((x) => bare(x)).length;
   const ok = (l, k) => {
-    const w = wordsOf(l.text).filter((x) => bare(x)); const next = L[k + 1];
-    const D = next ? next.t - l.t : 0, h = hideCount(w.length);
-    return w.length >= (loose ? 4 : 5) && w.length <= 16 && l.text.length <= 80 && l.t > (loose ? 12 : 22) && l.t < dur - (loose ? 15 : 30) && D >= (loose ? 1.8 : 2.5) && D <= 12 && k >= 1 && L[k + 2] &&
-      w.slice(-h).every((x) => bare(x).length <= 14);
+    const n = nw(l), D = L[k + 1] ? L[k + 1].t - l.t : 0;
+    return n >= 3 && n <= (loose ? 8 : 7) && l.text.length <= 60 && l.t > (loose ? 12 : 20) && l.t < dur - 15 && D >= (loose ? 1.5 : 2) && D <= 9 && k >= 3 &&
+      L[k].t - L[k - 1].t >= 1.2 && wordsOf(l.text).every((x) => bare(x).length <= 14);
   };
   if (tr.pl != null) { const k = L.findIndex((l) => Math.abs(l.t - tr.pl) < 0.6); if (k >= 0) return k; }
   let best = -1, bs = -1e9;
   L.forEach((l, k) => {
     if (!ok(l, k)) return;
-    const c = cnt[norm(l.text)], n = wordsOf(l.text).filter((x) => bare(x)).length;
-    const sc = (c >= 3 ? 3 : c === 2 ? 2 : 0) + (n >= 7 ? 1.5 : n >= 6 ? 0.8 : 0) - Math.abs(l.t / dur - 0.33) * 4 - (L.slice(0, k).some((x) => norm(x.text) === norm(l.text)) ? 0.6 : 0);
+    const c = cnt[norm(l.text)], n = nw(l);
+    const sc = (c >= 3 ? 3 : c === 2 ? 2 : 0) + (n >= 5 && n <= 6 ? 1.5 : n === 4 || n === 7 ? 0.7 : 0) - Math.abs(l.t / dur - 0.33) * 4 - (L.slice(0, k).some((x) => norm(x.text) === norm(l.text)) ? 0.6 : 0);
     if (sc > bs) { bs = sc; best = k; }
   });
   return best < 0 && !loose ? pickLine(L, dur, tr, true) : best;
@@ -3133,10 +3135,7 @@ async function planLyric(tr, cd) {
   if (ly.err) return (tr._plan = { err: ly.err });
   const L = ly.lines, k = pickLine(L, ly.dur, tr);
   if (k < 0) return (tr._plan = { err: 'pas de phrase adaptée' });
-  const words = wordsOf(L[k].text);
-  const want = tr.pk || hideCount(words.filter((x) => bare(x)).length);
-  let cut = words.length, n = 0; while (cut > 1 && n < want) { cut--; if (bare(words[cut])) n++; }
-  return (tr._plan = { cd, L, k, dur: ly.dur, vis: words.slice(0, cut).join(' '), hid: words.slice(cut).map(bare).filter(Boolean) });
+  return (tr._plan = { cd, L, k, dur: ly.dur, vis: '', hid: wordsOf(L[k].text).map(bare).filter(Boolean) });
 }
 function beep(f, ms) {
   try { actx = actx || new AudioContext(); const o = actx.createOscillator(), g = actx.createGain(); o.type = 'square'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.18, actx.currentTime + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + ms / 1000); o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + ms / 1000 + 0.05); } catch (e) {}
@@ -3170,7 +3169,7 @@ async function playLyric(tr, nextTr, num, total) {
   $('#psList').innerHTML = ''; $('#psSlots').innerHTML = ''; $('#psPts').innerHTML = ''; $('#psBips').classList.add('hide'); $('#psNudge').textContent = $('#show').classList.contains('preview') ? '(↑ ↓ pour caler les paroles)' : '';
   $$('#psBips .pbip').forEach((b) => b.className = 'pbip');
   $('#psState').textContent = 'EN ÉCOUTE · CHANTE AVEC'; $('#psDot').style.background = '#FF4B4B';
-  $('#psDisc').classList.add('stop');
+  $('#psDisc').classList.add('stop'); $('#psEq').classList.add('stop');
   show('sPSong');
   let o;
   try { o = await ready(tr); } catch (e) { failures.push(tr.t + ' (' + e.message + ')'); $('#psList').textContent = 'clip indisponible'; await wait(1500); return; }
@@ -3185,46 +3184,41 @@ async function playLyric(tr, nextTr, num, total) {
   let sh = 0; if (cd && Math.abs(cd - pl.dur) > 2.5 && Math.abs(cd - pl.dur) < 40) sh = cd - pl.dur;
   if (tr.po != null) sh = +tr.po;
   pShift = sh; pTrack = tr;
-  // la musique démarre au moins 10 s avant le trou ; on affiche au plus 3 phrases avant la phrase à compléter (le bloc ne bouge pas)
-  let k0 = Math.max(0, k - 3); while (k0 > 0 && L[k].t - L[k0].t < 10) k0--;
-  const kd = Math.max(k0, k - 3);
+  // on affiche les phrases qui précèdent (3, jusqu'à 5 pour avoir ~8 s de musique) et la musique démarre sur la première affichée
+  let kd = Math.max(0, k - 3); while (kd > 0 && k - kd < 5 && L[k].t - L[kd].t < 8) kd--;
   const lineEnd = (x) => (L[x + 1] ? Math.min(L[x + 1].t, L[x].t + 9) : L[x].t + 5);
-  // coupure : juste avant le premier mot caché (estimé), avec une marge pour ne rien entendre de la réponse
-  const D = lineEnd(k) - L[k].t, frac = vis.length / Math.max(1, L[k].text.length);
-  const tCut = Math.max(L[k].t + 0.25, L[k].t + D * frac - 0.45);
-  const startT = Math.max(0, L[k0].t + sh - 1.5);
+  const tCut = L[k].t - 0.2;
+  const startT = Math.max(0, L[kd].t + sh - 0.8);
   const rows = [];
-  for (let x = kd; x <= k; x++) {
-    const d = document.createElement('div'); d.className = 'prow' + (x === k ? ' tgt' : '');
-    d.textContent = x === k ? vis : L[x].text;
+  for (let x = kd; x < k; x++) {
+    const d = document.createElement('div'); d.className = 'prow'; d.textContent = L[x].text;
     $('#psList').appendChild(d); rowFit(d); rows[x] = d;
   }
-  const layout = (j) => { for (let x = kd; x <= k; x++) { rows[x].classList.toggle('past', x < j); rows[x].classList.toggle('cur', x === j); } };
+  const layout = (j) => { for (let x = kd; x < k; x++) { rows[x].classList.toggle('past', x < j); rows[x].classList.toggle('cur', x === j); } };
   layout(-1);
   $('#psSlots').innerHTML = slotsHTML(hid);
   o.p.setVolume(0); o.p.unMute(); o.p.setPlaybackRate(1); o.p.seekTo(startT, true); o.state = -1; o.p.playVideo();
   await waitPlaying(o, 6000); fadeIn(o); o.key = null; o.pendKey = null; setActive(o);
-  $('#psDisc').classList.remove('stop');
+  $('#psDisc').classList.remove('stop'); $('#psEq').classList.remove('stop');
   const now = () => { try { return o.p.getCurrentTime() - pShift; } catch (e) { return 0; } };
   const karaoke = (j, ct) => {
     const r = rows[j]; if (!r) return;
-    const txt = j === k ? vis : L[j].text, end = j === k ? tCut : lineEnd(j);
-    r.classList.add('pkar'); r.setAttribute('data-t', txt); r.style.setProperty('--dur', Math.max(0.5, end - Math.max(ct, L[j].t)).toFixed(2) + 's'); r.classList.remove('go'); void r.offsetWidth; r.classList.add('go');
+    r.classList.add('pkar'); r.setAttribute('data-t', L[j].text); r.style.setProperty('--dur', Math.max(0.5, lineEnd(j) - Math.max(ct, L[j].t)).toFixed(2) + 's'); r.classList.remove('go'); void r.offsetWidth; r.classList.add('go');
   };
   // 1. on chante avec les paroles
   let shown = -2; const t0 = Date.now(), maxMs = (tCut + sh - startT + 10) * 1000;
   for (;;) {
     guard();
     const ct = now();
-    if (ct >= tCut - 0.12 || Date.now() - t0 > maxMs) break;
-    let j = -1; for (let x = kd; x <= k; x++) if (L[x].t <= ct + 0.05) j = x;
+    if (ct >= tCut - 0.08 || Date.now() - t0 > maxMs) break;
+    let j = -1; for (let x = kd; x < k; x++) if (L[x].t <= ct + 0.05) j = x;
     if (j !== shown) { shown = j; layout(j); if (j >= kd) karaoke(j, ct); }
     await wait(80);
   }
   // 2. le trou : la musique se coupe, 5 bips
   try { o.p.pauseVideo(); } catch (e) {}
   $('#psDisc').classList.add('stop');
-  layout(k); rows[k].classList.remove('pkar', 'go');
+  layout(k); $('#psEq').classList.add('stop');
   $('#psState').textContent = 'À TOI ! CHANTE LA SUITE'; $('#psDot').style.background = '#FFD23F';
   $('#psBips').classList.remove('hide');
   const bips = $$('#psBips .pbip');
@@ -3232,10 +3226,10 @@ async function playLyric(tr, nextTr, num, total) {
   // 3. la réponse, puis au moins 12 s de musique : phrase suivante forte, celle d'après en fondu
   $('#psBips').classList.add('hide');
   $('#psState').textContent = 'LA MUSIQUE REPREND · LA RÉPONSE'; $('#psDot').style.background = '#3BD16F';
-  try { o.p.seekTo(Math.max(0, tCut + pShift - 0.1), true); o.p.playVideo(); } catch (e) {}
-  $('#psDisc').classList.remove('stop');
-  $$('#psSlots .pslot').forEach((s, x) => setTimeout(() => s.classList.add('show'), 90 * x));
-  const tEnd = tCut + 7.5, tFade = tEnd - 2.5;
+  try { o.p.seekTo(Math.max(0, L[k].t + pShift - 0.15), true); o.p.playVideo(); } catch (e) {}
+  $('#psDisc').classList.remove('stop'); $('#psEq').classList.remove('stop');
+  { const sl = $$('#psSlots .pslot'), span = Math.min(3, Math.max(1, (lineEnd(k) - L[k].t) * 0.7)) * 1000; sl.forEach((x, i) => setTimeout(() => x.classList.add('show'), 150 + span * i / Math.max(1, sl.length))); }
+  const tEnd = Math.max(L[k].t + 7.5, lineEnd(k) + 3.5), tFade = tEnd - 2.5;
   let fading = false; const t1 = Date.now();
   for (;;) {
     guard();
@@ -3308,6 +3302,7 @@ async function runParoles(preview, test) {
   out.textContent += 'FIN\n';
 })();
 
+(() => { const eq = $('#psEq'); if (!eq) return; for (let i = 0; i < 56; i++) { const d = document.createElement('div'); d.className = 'eq'; d.style.cssText = 'flex-grow:1;border-radius:3px 3px 0 0;height:' + (22 + ((i * 37) % 38)) + 'px;background:' + (i % 3 === 0 ? 'var(--phi)' : '#F6F1E6') + ';animation-delay:' + (-((i * 0.137) % 0.9)).toFixed(2) + 's'; eq.appendChild(d); } })();
 window.GM = { rowFit, show, setLine, fit, isParoles, pickLine, planLyric, get S() { return S; } };
 loadCfg();
 renderRows();
