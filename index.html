@@ -107,14 +107,15 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
 .pdisc{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#1b1b20 0 32%,#0b0b0d 33%,#141418 60%,#0a0a0c 100%);box-shadow:0 30px 70px rgba(0,0,0,.6),inset 0 0 0 6px #050506;animation:spin 1.8s linear infinite}
 .pdisc.stop{animation-play-state:paused}
 .pgroove{position:absolute;inset:14px;border-radius:50%;background:repeating-radial-gradient(circle,rgba(255,255,255,.05) 0 1px,transparent 1px 4px)}
-.plabel{position:absolute;left:50%;top:50%;width:170px;height:170px;margin:-85px 0 0 -85px;border-radius:50%;overflow:hidden;background:var(--plab);box-shadow:0 0 0 6px rgba(0,0,0,.5)}
+.plabel{position:absolute;left:50%;top:50%;width:200px;height:200px;margin:-100px 0 0 -100px;border-radius:50%;overflow:hidden;background:radial-gradient(circle,var(--plab) 0 60%,rgba(0,0,0,.25) 61% 63%,var(--plab) 64%);box-shadow:0 0 0 6px rgba(0,0,0,.5)}
+.pstreak{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0deg,rgba(255,255,255,.28) 12deg,transparent 26deg,transparent 180deg,rgba(255,255,255,.2) 192deg,transparent 206deg);mix-blend-mode:screen}
 .plabel img{width:100%;height:100%;object-fit:cover;display:block}
 .phole{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#0b0b0d;box-shadow:0 0 0 4px rgba(255,255,255,.6)}
 .pmark{position:absolute;left:50%;top:30px;width:6px;height:60px;margin-left:-3px;border-radius:3px;background:rgba(255,255,255,.18)}
 .pshine{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,transparent 0deg,rgba(255,255,255,.18) 30deg,transparent 70deg,transparent 180deg,rgba(255,255,255,.12) 215deg,transparent 255deg);pointer-events:none;mix-blend-mode:screen}
 .parm{position:absolute;right:-70px;top:-24px;width:140px;height:298px;transform-origin:120px 40px;transform:rotate(14deg);transition:transform 1s ease;filter:drop-shadow(0 12px 14px rgba(0,0,0,.5))}
 .parm.up{transform:rotate(-6deg)}
-.prow{font-family:Anton,sans-serif;font-size:46px;line-height:1.12;white-space:nowrap;max-width:770px;overflow:hidden;color:rgba(246,241,230,.8);transition:color .25s,opacity .25s,transform .25s;transform-origin:0 50%;align-self:flex-start}
+.prow{font-family:Anton,sans-serif;font-size:46px;line-height:1.1;white-space:nowrap;max-width:880px;color:rgba(246,241,230,.8);transition:color .25s,opacity .25s,transform .25s;transform-origin:0 50%;align-self:flex-start}
 .prow.past{color:rgba(246,241,230,.38)}
 .prow.cur{color:#F6F1E6;transform:scale(1.06);text-shadow:0 6px 24px rgba(0,0,0,.35)}
 .prow.tgt{color:#F6F1E6}
@@ -418,22 +419,25 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
   <section class="scr pbg" id="sPSong">
     <div class="pdots"></div><div class="pglow"></div>
     <div class="pbeam"></div>
-    <!-- platine : disque qui tourne, pochette sur l'étiquette, reflets fixes, bras -->
-    <div class="abs" style="left:790px;top:120px;width:430px;height:430px">
+    <!-- disque en fond qui tourne (reflets qui tournent avec lui), pochette scotchée par-dessus -->
+    <div class="abs" style="left:900px;top:110px;width:600px;height:600px">
       <div class="pdisc-glow"></div>
       <div class="pdisc" id="psDisc">
         <div class="pgroove"></div>
-        <div class="plabel"><img id="psCover" alt=""><span class="phole"></span></div>
-        <div class="pmark"></div>
+        <div class="pstreak"></div>
+        <div class="plabel"><span class="phole"></span></div>
       </div>
       <div class="pshine"></div>
-      <svg class="parm" id="psArm" viewBox="0 0 160 340" aria-hidden="true"><circle cx="120" cy="40" r="30" fill="#2a2a2e" stroke="#9aa0aa" stroke-width="4"/><circle cx="120" cy="40" r="10" fill="#cfd3da"/><path d="M120 40 L112 230 L70 300" fill="none" stroke="#d9dde3" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><rect x="50" y="288" width="36" height="22" rx="4" fill="#2a2a2e" transform="rotate(32 68 299)"/></svg>
     </div>
-    <div class="abs" style="left:815px;top:588px;width:380px;display:flex;justify-content:center">
-      <div style="background:var(--pg3);padding:8px 22px 10px;transform:rotate(-2deg);display:flex;flex-direction:column;align-items:center;box-shadow:0 10px 24px rgba(0,0,0,.4);max-width:380px;text-align:center"><span class="anton" id="psTitle" style="font-size:32px;line-height:1.05">TITRE</span><span class="marker" id="psArtist" style="font-size:20px;color:var(--phi)">Artiste</span></div>
+    <div class="abs" style="left:970px;top:150px;width:270px;display:flex;flex-direction:column;align-items:center;gap:16px">
+      <div style="width:250px;height:250px;background:#F6F1E6;padding:10px;transform:rotate(4deg);box-shadow:0 26px 60px rgba(0,0,0,.55);position:relative">
+        <img id="psCover" alt="" style="width:100%;height:100%;object-fit:cover;display:block;background:#1d2230">
+        <div class="abs" style="left:-24px;top:-14px;width:104px;height:30px;background:rgba(255,225,77,.85);transform:rotate(-16deg)"></div>
+      </div>
+      <div style="background:var(--pg3);padding:8px 20px 10px;transform:rotate(-2deg);display:flex;flex-direction:column;align-items:center;box-shadow:0 10px 24px rgba(0,0,0,.4);max-width:290px;text-align:center"><span class="anton" id="psTitle" style="font-size:32px;line-height:1.05">TITRE</span><span class="marker" id="psArtist" style="font-size:20px;color:var(--phi)">Artiste</span></div>
     </div>
     <div class="pbar"><span class="anton" style="font-size:34px">SON <span id="psNum" style="color:var(--phi)">01</span> <span id="psTot" style="color:rgba(246,241,230,.45)">/ 20</span></span><span class="ptag" id="psLvl">NIVEAU FACILE</span><span class="anton" style="font-size:30px;letter-spacing:2px">COMPLÈTE <span style="color:var(--plab);-webkit-text-stroke:1px #F6F1E6">LES PAROLES</span></span></div>
-    <div class="abs" style="left:56px;top:104px;width:770px;display:flex;flex-direction:column;gap:6px">
+    <div class="abs" style="left:56px;top:104px;width:880px;display:flex;flex-direction:column;gap:6px">
       <span style="display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:3px;font-size:18px;margin-bottom:8px"><span id="psDot" style="width:14px;height:14px;border-radius:50%;background:#FF4B4B"></span><span id="psState">EN ÉCOUTE · CHANTE AVEC</span><span id="psNudge" style="margin-left:14px;color:var(--phi)"></span></span>
       <div id="psList" style="display:flex;flex-direction:column;gap:4px"></div>
       <div id="psSlots" style="display:flex;flex-wrap:wrap;align-items:flex-end;row-gap:10px;margin-top:8px"></div>
@@ -3146,7 +3150,7 @@ function slotsHTML(hid) {
   return hid.map((w) => '<span style="display:inline-flex;gap:4px;margin-right:' + (sm ? 22 : 34) + 'px">' + Array.from(w).map((c) => '<span class="pslot ' + sm + '"><b>' + c.replace(/</g, '&lt;') + '</b><i></i></span>').join('') + '</span>').join('');
 }
 // une ligne du bloc de paroles (réduite si trop longue)
-function rowFit(el) { el.style.fontSize = ''; const base = 46; for (let f = base; f > 26 && el.scrollWidth > 770; f -= 2) el.style.fontSize = f + 'px'; }
+function rowFit(el) { el.style.fontSize = ''; el.style.whiteSpace = ''; let f = 46; for (; f > 36 && el.scrollWidth > 880; f -= 2) el.style.fontSize = f + 'px'; if (el.scrollWidth > 880) { el.style.whiteSpace = 'normal'; el.style.fontSize = '40px'; } }
 let pShift = 0, pTrack = null;
 addEventListener('keydown', (e) => {
   if (!running || !pTrack || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
@@ -3163,7 +3167,7 @@ async function playLyric(tr, nextTr, num, total) {
   $('#psList').innerHTML = ''; $('#psSlots').innerHTML = ''; $('#psPts').innerHTML = ''; $('#psBips').classList.add('hide'); $('#psNudge').textContent = '';
   $$('#psBips .pbip').forEach((b) => b.className = 'pbip');
   $('#psState').textContent = 'EN ÉCOUTE · CHANTE AVEC'; $('#psDot').style.background = '#FF4B4B';
-  $('#psDisc').classList.add('stop'); $('#psArm').classList.add('up');
+  $('#psDisc').classList.add('stop');
   show('sPSong');
   let o;
   try { o = await ready(tr); } catch (e) { failures.push(tr.t + ' (' + e.message + ')'); $('#psList').textContent = 'clip indisponible'; await wait(1500); return; }
@@ -3206,7 +3210,7 @@ async function playLyric(tr, nextTr, num, total) {
   $('#psSlots').innerHTML = slotsHTML(hid);
   o.p.setVolume(0); o.p.unMute(); o.p.setPlaybackRate(1); o.p.seekTo(startT, true); o.state = -1; o.p.playVideo();
   await waitPlaying(o, 6000); fadeIn(o); o.key = null; o.pendKey = null; setActive(o);
-  $('#psDisc').classList.remove('stop'); $('#psArm').classList.remove('up');
+  $('#psDisc').classList.remove('stop');
   const now = () => { try { return o.p.getCurrentTime() - pShift; } catch (e) { return 0; } };
   const karaoke = (j, ct) => {
     const r = rows[j]; if (!r) return;
@@ -3256,7 +3260,7 @@ async function playLyric(tr, nextTr, num, total) {
     await wait(80);
   }
   if (!fading) await fadeOut(o, 1500);
-  $('#psArm').classList.add('up'); $('#psDisc').classList.add('stop');
+  $('#psDisc').classList.add('stop');
   stopYT(); pTrack = null;
 }
 let pMax = 0;
@@ -3319,7 +3323,7 @@ async function runParoles(preview, test) {
   out.textContent += 'FIN\n';
 })();
 
-window.GM = { show, setLine, fit, isParoles, pickLine, planLyric, get S() { return S; } };
+window.GM = { rowFit, show, setLine, fit, isParoles, pickLine, planLyric, get S() { return S; } };
 loadCfg();
 renderRows();
 }
