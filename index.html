@@ -3120,6 +3120,8 @@ const wordsOf = (txt) => String(txt).split(/\s+/).filter(Boolean);
 const bare = (w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
 // Choix de la phrase : une ligne du refrain (qui revient), vers le premier tiers du son, assez longue.
 // On cache la fin de la phrase : 3 à 6 mots (5 le plus souvent).
+// phrases choisies à la main (temps de la phrase dans les paroles)
+const PL_FIX = { 'jefe|ninho': 63.5 };
 const hideCount = (n) => Math.max(3, Math.min(6, n >= 8 ? 5 + (n >= 11 ? 1 : 0) : n - 2));
 function pickLine(L, dur, tr, loose) {
   const cnt = {}; L.forEach((l) => { const n = norm(l.text); cnt[n] = (cnt[n] || 0) + 1; });
@@ -3129,7 +3131,8 @@ function pickLine(L, dur, tr, loose) {
     return n >= 3 && n <= (loose ? 8 : 7) && l.text.length <= 60 && l.t > (loose ? 12 : 20) && l.t < dur - 15 && D >= (loose ? 1.5 : 2) && D <= 9 && k >= 3 &&
       L[k].t - L[k - 1].t >= 1.2 && wordsOf(l.text).every((x) => bare(x).length <= 14);
   };
-  if (tr.pl != null) { const k = L.findIndex((l) => Math.abs(l.t - tr.pl) < 0.6); if (k >= 0) return k; }
+  const fix = tr.pl != null ? tr.pl : PL_FIX[coverKey(tr)];
+  if (fix != null) { const k = L.findIndex((l) => Math.abs(l.t - fix) < 0.6); if (k >= 0) return k; }
   let best = -1, bs = -1e9;
   L.forEach((l, k) => {
     if (!ok(l, k)) return;
