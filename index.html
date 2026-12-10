@@ -392,10 +392,11 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
   <!-- ===== Complète les paroles : intro ===== -->
   <section class="scr pbg" id="sPIntro">
     <div class="pdots"></div><div class="pglow"></div>
-    <div class="abs grooves spin" style="right:-170px;top:60px;width:640px;height:640px;border-radius:50%;box-shadow:0 30px 80px rgba(0,0,0,.55)"><div class="abs" style="left:220px;top:220px;width:200px;height:200px;border-radius:50%;background:var(--plab)"></div></div>
-    <div class="abs" style="left:64px;top:70px;display:flex;flex-direction:column;gap:14px">
+    <div class="pbeam" style="right:60px"></div>
+    <div class="abs" style="left:760px;top:70px;width:640px;height:640px"><div class="pdisc-glow"></div><div class="pdisc"><div class="pgroove"></div><div class="pstreak"></div><div class="plabel" style="display:flex;align-items:center;justify-content:center"><span class="anton" style="font-size:24px;color:var(--pg3);letter-spacing:1px;transform:translateY(-44px)">GAMEMUSIC</span><span class="phole"></span></div></div><div class="pshine"></div></div>
+    <div class="abs" style="left:64px;top:56px;display:flex;flex-direction:column;gap:6px">
       <span style="font-size:20px;font-weight:700;letter-spacing:6px">GAMEMUSIC PRÉSENTE · FACE B</span>
-      <span class="anton" style="font-size:150px;line-height:.9">COMPLÈTE<br>LES PAROLES</span>
+      <span class="anton" style="font-size:140px;line-height:1.02;margin-top:26px">COMPLÈTE<br>LES PAROLES</span>
       <span class="anton" id="plSub" style="align-self:flex-start;font-size:60px;line-height:1;background:#FFD23F;color:var(--pg3);padding:8px 22px;transform:rotate(-2deg);margin-top:10px">RAP FR</span>
     </div>
     <div class="abs" style="left:700px;top:470px;width:150px;height:150px;border-radius:50%;background:#F6F1E6;color:var(--pg3);display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-8deg);box-shadow:6px 6px 0 #FFD23F"><span class="anton" id="plN" style="font-size:64px;line-height:1">20</span><span class="marker" style="font-size:22px">sons</span></div>
@@ -440,10 +441,12 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
     <div class="abs" style="left:56px;top:104px;width:880px;display:flex;flex-direction:column;gap:6px">
       <span style="display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:3px;font-size:18px;margin-bottom:8px"><span id="psDot" style="width:14px;height:14px;border-radius:50%;background:#FF4B4B"></span><span id="psState">EN ÉCOUTE · CHANTE AVEC</span><span id="psNudge" style="margin-left:14px;color:var(--phi)"></span></span>
       <div id="psList" style="display:flex;flex-direction:column;gap:4px"></div>
-      <div id="psSlots" style="display:flex;flex-wrap:wrap;align-items:flex-end;row-gap:10px;margin-top:8px"></div>
-      <div id="psBips" class="hide" style="display:flex;gap:16px;margin-top:16px"><span class="pbip"></span><span class="pbip"></span><span class="pbip"></span><span class="pbip"></span><span class="pbip"></span></div>
-      <div id="psPts" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:14px"></div>
     </div>
+    <div class="abs" style="left:56px;top:452px;width:880px;height:170px;display:flex;flex-direction:column;justify-content:flex-start">
+      <div id="psSlots" style="display:flex;flex-wrap:wrap;align-items:flex-end;row-gap:10px"></div>
+    </div>
+    <div id="psBips" class="abs hide" style="left:56px;top:632px;display:flex;gap:16px"><span class="pbip"></span><span class="pbip"></span><span class="pbip"></span><span class="pbip"></span><span class="pbip"></span></div>
+    <div id="psPts" class="hide"></div>
   </section>
 
   <!-- ===== Complète les paroles : résultats ===== -->
@@ -3164,7 +3167,7 @@ async function playLyric(tr, nextTr, num, total) {
   $('#psTitle').textContent = String(tr.t).toUpperCase(); $('#psTitle').style.fontSize = tr.t.length > 18 ? '26px' : '32px';
   $('#psArtist').textContent = tr.a + (tr.y ? ' · ' + tr.y : '');
   const cov = coverOf(tr) || ytThumb(tr); $('#psCover').src = cov || ''; $('#psCover').style.visibility = cov ? '' : 'hidden';
-  $('#psList').innerHTML = ''; $('#psSlots').innerHTML = ''; $('#psPts').innerHTML = ''; $('#psBips').classList.add('hide'); $('#psNudge').textContent = '';
+  $('#psList').innerHTML = ''; $('#psSlots').innerHTML = ''; $('#psPts').innerHTML = ''; $('#psBips').classList.add('hide'); $('#psNudge').textContent = $('#show').classList.contains('preview') ? '(↑ ↓ pour caler les paroles)' : '';
   $$('#psBips .pbip').forEach((b) => b.className = 'pbip');
   $('#psState').textContent = 'EN ÉCOUTE · CHANTE AVEC'; $('#psDot').style.background = '#FF4B4B';
   $('#psDisc').classList.add('stop');
@@ -3182,31 +3185,22 @@ async function playLyric(tr, nextTr, num, total) {
   let sh = 0; if (cd && Math.abs(cd - pl.dur) > 2.5 && Math.abs(cd - pl.dur) < 40) sh = cd - pl.dur;
   if (tr.po != null) sh = +tr.po;
   pShift = sh; pTrack = tr;
-  // au moins 3 phrases et 12 s de musique avant le trou
-  let k0 = Math.max(0, k - 3); while (k0 > 0 && L[k].t - L[k0].t < 12) k0--;
+  // la musique démarre au moins 10 s avant le trou ; on affiche au plus 3 phrases avant la phrase à compléter (le bloc ne bouge pas)
+  let k0 = Math.max(0, k - 3); while (k0 > 0 && L[k].t - L[k0].t < 10) k0--;
+  const kd = Math.max(k0, k - 3);
   const lineEnd = (x) => (L[x + 1] ? Math.min(L[x + 1].t, L[x].t + 9) : L[x].t + 5);
-  const tCut = L[k].t + (lineEnd(k) - L[k].t) * Math.min(0.9, Math.max(0.12, (vis.length + 0.5) / (L[k].text.length + 1)));
+  // coupure : juste avant le premier mot caché (estimé), avec une marge pour ne rien entendre de la réponse
+  const D = lineEnd(k) - L[k].t, frac = vis.length / Math.max(1, L[k].text.length);
+  const tCut = Math.max(L[k].t + 0.25, L[k].t + D * frac - 0.45);
   const startT = Math.max(0, L[k0].t + sh - 1.5);
-  // toutes les paroles du passage sont affichées dès le début
-  const kLast = Math.min(L.length - 1, k + 4);
   const rows = [];
-  for (let x = k0; x <= kLast; x++) {
-    const d = document.createElement('div'); d.className = 'prow';
+  for (let x = kd; x <= k; x++) {
+    const d = document.createElement('div'); d.className = 'prow' + (x === k ? ' tgt' : '');
     d.textContent = x === k ? vis : L[x].text;
-    if (x === k) d.classList.add('tgt');
-    if (x > k) d.style.display = 'none';
     $('#psList').appendChild(d); rowFit(d); rows[x] = d;
   }
-  const win = 5; // lignes visibles à la fois
-  const layout = (j) => {
-    const first = Math.max(k0, Math.min(j - 1, (j > k ? kLast : k) - win + 1));
-    for (let x = k0; x <= kLast; x++) {
-      const r = rows[x]; const inWin = x >= first && x < first + win && (x <= k || j > k);
-      r.style.display = inWin ? '' : 'none';
-      r.classList.toggle('past', x < j); r.classList.toggle('cur', x === j);
-    }
-  };
-  layout(k0 - 1);
+  const layout = (j) => { for (let x = kd; x <= k; x++) { rows[x].classList.toggle('past', x < j); rows[x].classList.toggle('cur', x === j); } };
+  layout(-1);
   $('#psSlots').innerHTML = slotsHTML(hid);
   o.p.setVolume(0); o.p.unMute(); o.p.setPlaybackRate(1); o.p.seekTo(startT, true); o.state = -1; o.p.playVideo();
   await waitPlaying(o, 6000); fadeIn(o); o.key = null; o.pendKey = null; setActive(o);
@@ -3215,7 +3209,7 @@ async function playLyric(tr, nextTr, num, total) {
   const karaoke = (j, ct) => {
     const r = rows[j]; if (!r) return;
     const txt = j === k ? vis : L[j].text, end = j === k ? tCut : lineEnd(j);
-    r.classList.add('pkar'); r.setAttribute('data-t', txt); r.style.setProperty('--dur', Math.max(0.6, end - Math.max(ct, L[j].t)).toFixed(2) + 's'); r.classList.remove('go'); void r.offsetWidth; r.classList.add('go');
+    r.classList.add('pkar'); r.setAttribute('data-t', txt); r.style.setProperty('--dur', Math.max(0.5, end - Math.max(ct, L[j].t)).toFixed(2) + 's'); r.classList.remove('go'); void r.offsetWidth; r.classList.add('go');
   };
   // 1. on chante avec les paroles
   let shown = -2; const t0 = Date.now(), maxMs = (tCut + sh - startT + 10) * 1000;
@@ -3223,8 +3217,8 @@ async function playLyric(tr, nextTr, num, total) {
     guard();
     const ct = now();
     if (ct >= tCut - 0.12 || Date.now() - t0 > maxMs) break;
-    let j = k0 - 1; for (let x = k0; x <= k; x++) if (L[x].t <= ct + 0.05) j = x;
-    if (j !== shown) { shown = j; layout(j); if (j >= k0) karaoke(j, ct); }
+    let j = -1; for (let x = kd; x <= k; x++) if (L[x].t <= ct + 0.05) j = x;
+    if (j !== shown) { shown = j; layout(j); if (j >= kd) karaoke(j, ct); }
     await wait(80);
   }
   // 2. le trou : la musique se coupe, 5 bips
@@ -3238,25 +3232,16 @@ async function playLyric(tr, nextTr, num, total) {
   // 3. la réponse, puis au moins 12 s de musique : phrase suivante forte, celle d'après en fondu
   $('#psBips').classList.add('hide');
   $('#psState').textContent = 'LA MUSIQUE REPREND · LA RÉPONSE'; $('#psDot').style.background = '#3BD16F';
-  try { o.p.seekTo(Math.max(0, tCut + pShift - 0.25), true); o.p.playVideo(); } catch (e) {}
+  try { o.p.seekTo(Math.max(0, tCut + pShift - 0.1), true); o.p.playVideo(); } catch (e) {}
   $('#psDisc').classList.remove('stop');
   $$('#psSlots .pslot').forEach((s, x) => setTimeout(() => s.classList.add('show'), 90 * x));
-  const tEnd = Math.max(tCut + 12, Math.min(lineEnd(Math.min(k + 2, kLast)), tCut + 20));
-  const tFade = tEnd - 3.5;
-  let phase = 0, fading = false, sj = k; const t1 = Date.now(), max2 = (tEnd - tCut + 8) * 1000;
+  const tEnd = tCut + 7.5, tFade = tEnd - 2.5;
+  let fading = false; const t1 = Date.now();
   for (;;) {
     guard();
     const ct = now();
-    if (ct >= tEnd || Date.now() - t1 > max2) break;
-    if (phase === 0 && ct >= Math.max(L[k + 1] ? L[k + 1].t : tEnd, tCut + 3.5) - 0.05) {
-      phase = 1; $('#psSlots').innerHTML = ''; $('#psPts').innerHTML = '';
-      rows[k].textContent = L[k].text; rowFit(rows[k]);
-    }
-    if (phase === 1) {
-      let j = k; for (let x = k + 1; x <= kLast; x++) if (L[x].t <= ct + 0.05) j = x;
-      if (j !== sj && j > k) { sj = j; layout(j); karaoke(j, ct); }
-    }
-    if (!fading && ct >= tFade) { fading = true; fadeOut(o, 3500); }
+    if (ct >= tEnd || Date.now() - t1 > 12000) break;
+    if (!fading && ct >= tFade) { fading = true; fadeOut(o, 2500); }
     await wait(80);
   }
   if (!fading) await fadeOut(o, 1500);
