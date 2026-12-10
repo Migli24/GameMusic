@@ -100,6 +100,25 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
 .dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink)}
 @media (prefers-reduced-motion:reduce){.spin,.spinfast,.spinback,.spinslow,.pulse,.thump,.ring,.eq{animation:none}}
 /* ---------- Complète les paroles ---------- */
+.pbeam{position:absolute;right:120px;top:-120px;width:520px;height:900px;background:conic-gradient(from 180deg at 50% 0%,transparent 160deg,rgba(255,255,255,.16) 175deg,rgba(255,255,255,.22) 180deg,rgba(255,255,255,.16) 185deg,transparent 200deg);transform-origin:50% 0;animation:psweep 7s ease-in-out infinite alternate;pointer-events:none;mix-blend-mode:screen}
+@keyframes psweep{from{transform:rotate(-14deg)}to{transform:rotate(12deg)}}
+.pdisc-glow{position:absolute;inset:-30px;border-radius:50%;background:radial-gradient(circle,var(--plab) 0%,transparent 65%);opacity:.45;filter:blur(18px);animation:pglowp 2.4s ease-in-out infinite}
+@keyframes pglowp{0%,100%{opacity:.3;transform:scale(.97)}50%{opacity:.6;transform:scale(1.03)}}
+.pdisc{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#1b1b20 0 32%,#0b0b0d 33%,#141418 60%,#0a0a0c 100%);box-shadow:0 30px 70px rgba(0,0,0,.6),inset 0 0 0 6px #050506;animation:spin 1.8s linear infinite}
+.pdisc.stop{animation-play-state:paused}
+.pgroove{position:absolute;inset:14px;border-radius:50%;background:repeating-radial-gradient(circle,rgba(255,255,255,.05) 0 1px,transparent 1px 4px)}
+.plabel{position:absolute;left:50%;top:50%;width:170px;height:170px;margin:-85px 0 0 -85px;border-radius:50%;overflow:hidden;background:var(--plab);box-shadow:0 0 0 6px rgba(0,0,0,.5)}
+.plabel img{width:100%;height:100%;object-fit:cover;display:block}
+.phole{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#0b0b0d;box-shadow:0 0 0 4px rgba(255,255,255,.6)}
+.pmark{position:absolute;left:50%;top:30px;width:6px;height:60px;margin-left:-3px;border-radius:3px;background:rgba(255,255,255,.18)}
+.pshine{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,transparent 0deg,rgba(255,255,255,.18) 30deg,transparent 70deg,transparent 180deg,rgba(255,255,255,.12) 215deg,transparent 255deg);pointer-events:none;mix-blend-mode:screen}
+.parm{position:absolute;right:-70px;top:-24px;width:140px;height:298px;transform-origin:120px 40px;transform:rotate(14deg);transition:transform 1s ease;filter:drop-shadow(0 12px 14px rgba(0,0,0,.5))}
+.parm.up{transform:rotate(-6deg)}
+.prow{font-family:Anton,sans-serif;font-size:46px;line-height:1.12;white-space:nowrap;max-width:770px;overflow:hidden;color:rgba(246,241,230,.8);transition:color .25s,opacity .25s,transform .25s;transform-origin:0 50%;align-self:flex-start}
+.prow.past{color:rgba(246,241,230,.38)}
+.prow.cur{color:#F6F1E6;transform:scale(1.06);text-shadow:0 6px 24px rgba(0,0,0,.35)}
+.prow.tgt{color:#F6F1E6}
+
 #show{--pg1:#1F5FA8;--pg2:#123E78;--pg3:#0A1F42;--phi:#FFD23F;--plab:#2BB3FF}
 #show.pt-facile{--pg1:#FF7A3D;--pg2:#D8461B;--pg3:#6E1C06;--phi:#FFE14D;--plab:#FFD23F}
 #show.pt-difficile{--pg1:#F2489A;--pg2:#B81A68;--pg3:#4E0A2C;--phi:#FFE14D;--plab:#FFD23F}
@@ -398,24 +417,28 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
   <!-- ===== Complète les paroles : le son ===== -->
   <section class="scr pbg" id="sPSong">
     <div class="pdots"></div><div class="pglow"></div>
-    <div class="abs grooves spin" style="right:-150px;top:40px;width:640px;height:640px;border-radius:50%;box-shadow:0 30px 80px rgba(0,0,0,.55)"><div class="abs" style="left:220px;top:220px;width:200px;height:200px;border-radius:50%;background:var(--plab)"></div></div>
-    <div class="pbar"><span class="anton" style="font-size:34px">SON <span id="psNum" style="color:var(--phi)">01</span> <span id="psTot" style="color:rgba(246,241,230,.45)">/ 20</span></span><span class="ptag" id="psLvl">NIVEAU FACILE · 2 MOTS</span><span class="anton" style="font-size:30px;letter-spacing:2px">COMPLÈTE <span style="color:var(--plab);-webkit-text-stroke:1px #F6F1E6">LES PAROLES</span></span></div>
-    <div class="abs" style="left:56px;top:116px;width:800px;display:flex;flex-direction:column;gap:8px">
-      <span style="display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:3px;font-size:18px"><span id="psDot" style="width:14px;height:14px;border-radius:50%;background:#FF4B4B"></span><span id="psState">EN ÉCOUTE · CHANTE AVEC</span></span>
-      <div style="height:10px"></div>
-      <div class="pline" id="psL2" style="font-size:44px;color:rgba(246,241,230,.38)">&nbsp;</div>
-      <div class="pline" id="psL1" style="font-size:50px;color:rgba(246,241,230,.62)">&nbsp;</div>
-      <div class="pline" id="psL0" style="font-size:80px;color:#F6F1E6;text-shadow:0 6px 24px rgba(0,0,0,.35)">&nbsp;</div>
-      <div id="psSlots" style="display:flex;flex-wrap:wrap;align-items:flex-end;row-gap:12px;margin-top:14px;min-height:86px"></div>
-      <div id="psBips" class="hide" style="display:flex;gap:16px;margin-top:20px"><span class="pbip"></span><span class="pbip"></span><span class="pbip"></span><span class="pbip"></span><span class="pbip"></span></div>
-      <div id="psPts" style="display:flex;gap:14px;margin-top:18px"></div>
-    </div>
-    <div class="abs" style="right:70px;top:150px;width:330px;display:flex;flex-direction:column;align-items:center;gap:16px">
-      <div style="width:300px;height:300px;background:#F6F1E6;padding:12px;transform:rotate(4deg);box-shadow:0 26px 60px rgba(0,0,0,.5);position:relative">
-        <img id="psCover" alt="" style="width:100%;height:100%;object-fit:cover;display:block;background:#1d2230">
-        <div class="abs" style="left:-26px;top:-16px;width:116px;height:34px;background:rgba(255,210,63,.85);transform:rotate(-16deg)"></div>
+    <div class="pbeam"></div>
+    <!-- platine : disque qui tourne, pochette sur l'étiquette, reflets fixes, bras -->
+    <div class="abs" style="left:790px;top:120px;width:430px;height:430px">
+      <div class="pdisc-glow"></div>
+      <div class="pdisc" id="psDisc">
+        <div class="pgroove"></div>
+        <div class="plabel"><img id="psCover" alt=""><span class="phole"></span></div>
+        <div class="pmark"></div>
       </div>
-      <div style="background:var(--pg3);padding:10px 22px 12px;transform:rotate(-2deg);display:flex;flex-direction:column;align-items:center;box-shadow:0 10px 24px rgba(0,0,0,.4);max-width:330px;text-align:center"><span class="anton" id="psTitle" style="font-size:36px;line-height:1.05">TITRE</span><span class="marker" id="psArtist" style="font-size:22px;color:var(--phi)">Artiste</span></div>
+      <div class="pshine"></div>
+      <svg class="parm" id="psArm" viewBox="0 0 160 340" aria-hidden="true"><circle cx="120" cy="40" r="30" fill="#2a2a2e" stroke="#9aa0aa" stroke-width="4"/><circle cx="120" cy="40" r="10" fill="#cfd3da"/><path d="M120 40 L112 230 L70 300" fill="none" stroke="#d9dde3" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><rect x="50" y="288" width="36" height="22" rx="4" fill="#2a2a2e" transform="rotate(32 68 299)"/></svg>
+    </div>
+    <div class="abs" style="left:815px;top:588px;width:380px;display:flex;justify-content:center">
+      <div style="background:var(--pg3);padding:8px 22px 10px;transform:rotate(-2deg);display:flex;flex-direction:column;align-items:center;box-shadow:0 10px 24px rgba(0,0,0,.4);max-width:380px;text-align:center"><span class="anton" id="psTitle" style="font-size:32px;line-height:1.05">TITRE</span><span class="marker" id="psArtist" style="font-size:20px;color:var(--phi)">Artiste</span></div>
+    </div>
+    <div class="pbar"><span class="anton" style="font-size:34px">SON <span id="psNum" style="color:var(--phi)">01</span> <span id="psTot" style="color:rgba(246,241,230,.45)">/ 20</span></span><span class="ptag" id="psLvl">NIVEAU FACILE</span><span class="anton" style="font-size:30px;letter-spacing:2px">COMPLÈTE <span style="color:var(--plab);-webkit-text-stroke:1px #F6F1E6">LES PAROLES</span></span></div>
+    <div class="abs" style="left:56px;top:104px;width:770px;display:flex;flex-direction:column;gap:6px">
+      <span style="display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:3px;font-size:18px;margin-bottom:8px"><span id="psDot" style="width:14px;height:14px;border-radius:50%;background:#FF4B4B"></span><span id="psState">EN ÉCOUTE · CHANTE AVEC</span><span id="psNudge" style="margin-left:14px;color:var(--phi)"></span></span>
+      <div id="psList" style="display:flex;flex-direction:column;gap:4px"></div>
+      <div id="psSlots" style="display:flex;flex-wrap:wrap;align-items:flex-end;row-gap:10px;margin-top:8px"></div>
+      <div id="psBips" class="hide" style="display:flex;gap:16px;margin-top:16px"><span class="pbip"></span><span class="pbip"></span><span class="pbip"></span><span class="pbip"></span><span class="pbip"></span></div>
+      <div id="psPts" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:14px"></div>
     </div>
   </section>
 
@@ -3051,21 +3074,27 @@ function prepExport() {
 // ================== COMPLÈTE LES PAROLES ==================
 const isParoles = () => (S.mode || (PRESETS[PRESET] || {}).mode) === 'paroles';
 const LYR = {};
-// Paroles minutées (LRCLIB), texte brut : affichées à l'écran pendant la vidéo
-async function lyricsOf(tr) {
-  const k = coverKey(tr); if (LYR[k]) return LYR[k];
-  const q = 'https://lrclib.net/api/search?track_name=' + encodeURIComponent(tr.t) + '&artist_name=' + encodeURIComponent(mainArtist(tr.a));
-  let arr = [];
-  try { const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 9000); const r = await fetch(q, { signal: ac.signal }); arr = await r.json(); clearTimeout(tm); } catch (e) { return { err: 'site des paroles injoignable' }; }
-  const T = norm(tr.t).replace(/\(.*?\)/g, '').trim();
-  const c = (arr || []).filter((x) => x.syncedLyrics && x.duration && norm(x.trackName || '').includes(T.slice(0, 8)));
-  const best = c[0] || (arr || []).find((x) => x.syncedLyrics && x.duration);
-  if (!best) return { err: 'paroles introuvables' };
-  const lines = [];
+// Paroles minutées (LRCLIB) : on garde les versions du bon artiste ; la plus proche de la durée du clip est choisie au moment de jouer
+async function lyricsOf(tr, cd) {
+  const k = coverKey(tr);
+  if (!LYR[k]) {
+    const q = 'https://lrclib.net/api/search?track_name=' + encodeURIComponent(tr.t) + '&artist_name=' + encodeURIComponent(mainArtist(tr.a));
+    let arr = [];
+    try { const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 9000); const r = await fetch(q, { signal: ac.signal }); arr = await r.json(); clearTimeout(tm); } catch (e) { return { err: 'site des paroles injoignable' }; }
+    const T = norm(tr.t).replace(/\(.*?\)/g, '').trim(), A = artistsOf(tr.a);
+    const okA = (x) => { const ra = norm(x.artistName || ''); return A.some((a) => ra.includes(a) || a.includes(ra)); };
+    const okT = (x) => { const rt = norm(x.trackName || ''); return rt.includes(T.slice(0, 10)) || T.includes(rt); };
+    const c = (arr || []).filter((x) => x.syncedLyrics && x.duration && okA(x) && okT(x) && !/instrumental|remix|live/i.test(x.trackName || ''));
+    if (!c.length) return { err: 'paroles introuvables' };
+    LYR[k] = c;
+  }
+  const c = LYR[k].slice(); const ref = cd || tr.d || 0;
+  if (ref) c.sort((x, y) => Math.abs(x.duration - ref) - Math.abs(y.duration - ref));
+  const best = c[0], lines = [];
   best.syncedLyrics.split('\n').forEach((l) => { const m = l.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/); if (m && m[3].trim()) lines.push({ t: +m[1] * 60 + +m[2], text: m[3].trim() }); });
   lines.sort((a, b) => a.t - b.t);
   if (lines.length < 6) return { err: 'paroles introuvables' };
-  return (LYR[k] = { lines, dur: best.duration });
+  return { lines, dur: best.duration, id: best.id };
 }
 const wordsOf = (txt) => String(txt).split(/\s+/).filter(Boolean);
 const bare = (w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
@@ -3091,16 +3120,16 @@ function pickLine(L, dur, tr, loose) {
   return best < 0 && !loose ? pickLine(L, dur, tr, true) : best;
 }
 // prépare un son : phrase choisie, mots cachés
-async function planLyric(tr) {
-  if (tr._plan) return tr._plan;
-  const ly = await lyricsOf(tr);
+async function planLyric(tr, cd) {
+  if (tr._plan && (!cd || tr._plan.cd === cd)) return tr._plan;
+  const ly = await lyricsOf(tr, cd);
   if (ly.err) return (tr._plan = { err: ly.err });
   const L = ly.lines, k = pickLine(L, ly.dur, tr);
   if (k < 0) return (tr._plan = { err: 'pas de phrase adaptée' });
   const words = wordsOf(L[k].text);
   const want = tr.pk || hideCount(words.filter((x) => bare(x)).length);
   let cut = words.length, n = 0; while (cut > 1 && n < want) { cut--; if (bare(words[cut])) n++; }
-  return (tr._plan = { L, k, dur: ly.dur, vis: words.slice(0, cut).join(' '), hid: words.slice(cut).map(bare).filter(Boolean) });
+  return (tr._plan = { cd, L, k, dur: ly.dur, vis: words.slice(0, cut).join(' '), hid: words.slice(cut).map(bare).filter(Boolean) });
 }
 function beep(f, ms) {
   try { actx = actx || new AudioContext(); const o = actx.createOscillator(), g = actx.createGain(); o.type = 'square'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.18, actx.currentTime + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + ms / 1000); o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + ms / 1000 + 0.05); } catch (e) {}
@@ -3116,88 +3145,119 @@ function slotsHTML(hid) {
   const n = hid.join('').length, sm = n > 16 ? (n > 24 ? 'xs' : 'sm') : '';
   return hid.map((w) => '<span style="display:inline-flex;gap:4px;margin-right:' + (sm ? 22 : 34) + 'px">' + Array.from(w).map((c) => '<span class="pslot ' + sm + '"><b>' + c.replace(/</g, '&lt;') + '</b><i></i></span>').join('') + '</span>').join('');
 }
+// une ligne du bloc de paroles (réduite si trop longue)
+function rowFit(el) { el.style.fontSize = ''; const base = 46; for (let f = base; f > 26 && el.scrollWidth > 770; f -= 2) el.style.fontSize = f + 'px'; }
+let pShift = 0, pTrack = null;
+addEventListener('keydown', (e) => {
+  if (!running || !pTrack || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+  e.preventDefault();
+  pShift = Math.round((pShift + (e.key === 'ArrowUp' ? 0.25 : -0.25)) * 100) / 100;
+  pTrack.po = pShift; save();
+  $('#psNudge').textContent = 'paroles ' + (pShift >= 0 ? '+' : '') + pShift.toFixed(2) + ' s';
+});
 async function playLyric(tr, nextTr, num, total) {
   $('#psNum').textContent = pad(num); $('#psTot').textContent = '/ ' + pad(total);
-  $('#psTitle').textContent = String(tr.t).toUpperCase(); $('#psTitle').style.fontSize = tr.t.length > 18 ? '28px' : '36px';
+  $('#psTitle').textContent = String(tr.t).toUpperCase(); $('#psTitle').style.fontSize = tr.t.length > 18 ? '26px' : '32px';
   $('#psArtist').textContent = tr.a + (tr.y ? ' · ' + tr.y : '');
-  const cov = coverOf(tr) || ytThumb(tr); $('#psCover').src = cov || '';
-  ['#psL2', '#psL1', '#psL0'].forEach((q) => setLine($(q), ''));
-  $('#psSlots').innerHTML = ''; $('#psPts').innerHTML = ''; $('#psBips').classList.add('hide');
+  const cov = coverOf(tr) || ytThumb(tr); $('#psCover').src = cov || ''; $('#psCover').style.visibility = cov ? '' : 'hidden';
+  $('#psList').innerHTML = ''; $('#psSlots').innerHTML = ''; $('#psPts').innerHTML = ''; $('#psBips').classList.add('hide'); $('#psNudge').textContent = '';
   $$('#psBips .pbip').forEach((b) => b.className = 'pbip');
   $('#psState').textContent = 'EN ÉCOUTE · CHANTE AVEC'; $('#psDot').style.background = '#FF4B4B';
+  $('#psDisc').classList.add('stop'); $('#psArm').classList.add('up');
   show('sPSong');
-  const pl = await planLyric(tr);
-  if (pl.err) { failures.push(tr.t + ' (' + pl.err + ')'); setLine($('#psL0'), 'son passé'); await wait(1500); return; }
+  let o;
+  try { o = await ready(tr); } catch (e) { failures.push(tr.t + ' (' + e.message + ')'); $('#psList').textContent = 'clip indisponible'; await wait(1500); return; }
+  if (nextTr) { try { preload(other(o), nextTr); } catch (e) {} }
+  let cd = 0; try { cd = Math.round(o.p.getDuration()) || 0; } catch (e) {}
+  if (cd) tr.d = tr.d || cd;
+  const pl = await planLyric(tr, cd);
+  if (pl.err) { failures.push(tr.t + ' (' + pl.err + ')'); $('#psList').textContent = 'son passé'; await wait(1500); return; }
   const { L, k, vis, hid } = pl;
   $('#psLvl').textContent = 'NIVEAU ' + (S.lvl || 'FACILE') + ' · ' + hid.length + ' MOTS';
-  let o;
-  try { o = await ready(tr); } catch (e) { failures.push(tr.t + ' (' + e.message + ')'); setLine($('#psL0'), 'clip indisponible'); await wait(1500); return; }
-  if (nextTr) { try { preload(other(o), nextTr); } catch (e) {} }
-  let sh = 0; try { const cd = o.p.getDuration(); if (cd && Math.abs(cd - pl.dur) > 2.5 && Math.abs(cd - pl.dur) < 40) sh = cd - pl.dur; } catch (e) {}
+  // décalage clip / version des paroles : réglé à la main (flèches ↑ ↓) sinon estimé (intro plus longue dans le clip)
+  let sh = 0; if (cd && Math.abs(cd - pl.dur) > 2.5 && Math.abs(cd - pl.dur) < 40) sh = cd - pl.dur;
   if (tr.po != null) sh = +tr.po;
-  // au moins 12 s de paroles à chanter avant le trou
-  let k0 = Math.max(0, k - 2); while (k0 > 0 && L[k].t - L[k0].t < 12) k0--;
-  const startT = Math.max(0, L[k0].t + sh - 1.2);
+  pShift = sh; pTrack = tr;
+  // au moins 3 phrases et 12 s de musique avant le trou
+  let k0 = Math.max(0, k - 3); while (k0 > 0 && L[k].t - L[k0].t < 12) k0--;
   const lineEnd = (x) => (L[x + 1] ? Math.min(L[x + 1].t, L[x].t + 9) : L[x].t + 5);
   const tCut = L[k].t + (lineEnd(k) - L[k].t) * Math.min(0.9, Math.max(0.12, (vis.length + 0.5) / (L[k].text.length + 1)));
+  const startT = Math.max(0, L[k0].t + sh - 1.5);
+  // toutes les paroles du passage sont affichées dès le début
+  const kLast = Math.min(L.length - 1, k + 4);
+  const rows = [];
+  for (let x = k0; x <= kLast; x++) {
+    const d = document.createElement('div'); d.className = 'prow';
+    d.textContent = x === k ? vis : L[x].text;
+    if (x === k) d.classList.add('tgt');
+    if (x > k) d.style.display = 'none';
+    $('#psList').appendChild(d); rowFit(d); rows[x] = d;
+  }
+  const win = 5; // lignes visibles à la fois
+  const layout = (j) => {
+    const first = Math.max(k0, Math.min(j - 1, (j > k ? kLast : k) - win + 1));
+    for (let x = k0; x <= kLast; x++) {
+      const r = rows[x]; const inWin = x >= first && x < first + win && (x <= k || j > k);
+      r.style.display = inWin ? '' : 'none';
+      r.classList.toggle('past', x < j); r.classList.toggle('cur', x === j);
+    }
+  };
+  layout(k0 - 1);
+  $('#psSlots').innerHTML = slotsHTML(hid);
   o.p.setVolume(0); o.p.unMute(); o.p.setPlaybackRate(1); o.p.seekTo(startT, true); o.state = -1; o.p.playVideo();
   await waitPlaying(o, 6000); fadeIn(o); o.key = null; o.pendKey = null; setActive(o);
-  const now = () => { try { return o.p.getCurrentTime() - sh; } catch (e) { return 0; } };
+  $('#psDisc').classList.remove('stop'); $('#psArm').classList.remove('up');
+  const now = () => { try { return o.p.getCurrentTime() - pShift; } catch (e) { return 0; } };
+  const karaoke = (j, ct) => {
+    const r = rows[j]; if (!r) return;
+    const txt = j === k ? vis : L[j].text, end = j === k ? tCut : lineEnd(j);
+    r.classList.add('pkar'); r.setAttribute('data-t', txt); r.style.setProperty('--dur', Math.max(0.6, end - Math.max(ct, L[j].t)).toFixed(2) + 's'); r.classList.remove('go'); void r.offsetWidth; r.classList.add('go');
+  };
   // 1. on chante avec les paroles
-  let shown = -1; const t0 = Date.now(), maxMs = (tCut + sh - startT + 8) * 1000;
+  let shown = -2; const t0 = Date.now(), maxMs = (tCut + sh - startT + 10) * 1000;
   for (;;) {
     guard();
     const ct = now();
     if (ct >= tCut - 0.12 || Date.now() - t0 > maxMs) break;
-    let j = -1; for (let x = k0; x <= k; x++) if (L[x].t <= ct + 0.05) j = x;
-    if (j !== shown && j >= 0) {
-      shown = j;
-      setLine($('#psL2'), j - 2 >= k0 ? L[j - 2].text : '');
-      setLine($('#psL1'), j - 1 >= k0 ? L[j - 1].text : '');
-      if (j === k) { setLine($('#psL0'), vis, true, Math.max(0.6, tCut - L[k].t)); $('#psSlots').innerHTML = slotsHTML(hid); }
-      else setLine($('#psL0'), L[j].text, true, lineEnd(j) - L[j].t);
-    }
+    let j = k0 - 1; for (let x = k0; x <= k; x++) if (L[x].t <= ct + 0.05) j = x;
+    if (j !== shown) { shown = j; layout(j); if (j >= k0) karaoke(j, ct); }
     await wait(80);
   }
   // 2. le trou : la musique se coupe, 5 bips
   try { o.p.pauseVideo(); } catch (e) {}
-  if (shown !== k) { setLine($('#psL2'), L[k - 2] ? L[k - 2].text : ''); setLine($('#psL1'), L[k - 1] ? L[k - 1].text : ''); setLine($('#psL0'), vis); $('#psSlots').innerHTML = slotsHTML(hid); }
+  $('#psDisc').classList.add('stop');
+  layout(k); rows[k].classList.remove('pkar', 'go');
   $('#psState').textContent = 'À TOI ! CHANTE LA SUITE'; $('#psDot').style.background = '#FFD23F';
   $('#psBips').classList.remove('hide');
   const bips = $$('#psBips .pbip');
   for (let b = 0; b < 5; b++) { bips[b].classList.add(b === 4 ? 'go' : 'on'); beep(b === 4 ? 1320 : 880, b === 4 ? 420 : 160); await wait(1000); }
-  // 3. la réponse, puis la phrase suivante (fort) et celle d'après (en fondu)
+  // 3. la réponse, puis au moins 12 s de musique : phrase suivante forte, celle d'après en fondu
   $('#psBips').classList.add('hide');
   $('#psState').textContent = 'LA MUSIQUE REPREND · LA RÉPONSE'; $('#psDot').style.background = '#3BD16F';
-  try { o.p.seekTo(Math.max(0, tCut + sh - 0.25), true); o.p.playVideo(); } catch (e) {}
-  setLine($('#psL0'), vis);
+  try { o.p.seekTo(Math.max(0, tCut + pShift - 0.25), true); o.p.playVideo(); } catch (e) {}
+  $('#psDisc').classList.remove('stop');
   $$('#psSlots .pslot').forEach((s, x) => setTimeout(() => s.classList.add('show'), 90 * x));
-  $('#psPts').innerHTML = hid.map((w, x) => '<span class="ppt" style="animation-delay:' + (0.4 + 0.2 * x) + 's">+1 ' + w.toUpperCase().replace(/</g, '') + '</span>').join('');
-  $$('#psPts .ppt').forEach((p) => p.classList.add('show'));
-  const k1 = k + 1, k2 = k + 2;
-  const tEnd = Math.min(lineEnd(k2), tCut + 18), tFade = L[k2] ? L[k2].t : tEnd - 3;
-  const stepAt = L[k1] ? L[k1].t : tEnd;
-  let phase = 0, fading = false; const t1 = Date.now(), max2 = (tEnd - tCut + 6) * 1000;
+  const tEnd = Math.max(tCut + 12, Math.min(lineEnd(Math.min(k + 2, kLast)), tCut + 20));
+  const tFade = tEnd - 3.5;
+  let phase = 0, fading = false, sj = k; const t1 = Date.now(), max2 = (tEnd - tCut + 8) * 1000;
   for (;;) {
     guard();
     const ct = now();
     if (ct >= tEnd || Date.now() - t1 > max2) break;
-    // les mots restent affichés au moins 3 s, puis les paroles continuent
-    if (phase === 0 && ct >= Math.max(stepAt, tCut + 3) - 0.05 && L[k1]) {
-      phase = 1;
-      $('#psSlots').innerHTML = ''; $('#psPts').innerHTML = '';
-      setLine($('#psL2'), L[k - 1] ? L[k - 1].text : ''); setLine($('#psL1'), L[k].text);
-      setLine($('#psL0'), L[k1].text, true, Math.max(0.8, lineEnd(k1) - Math.max(ct, L[k1].t)));
+    if (phase === 0 && ct >= Math.max(L[k + 1] ? L[k + 1].t : tEnd, tCut + 3.5) - 0.05) {
+      phase = 1; $('#psSlots').innerHTML = ''; $('#psPts').innerHTML = '';
+      rows[k].textContent = L[k].text; rowFit(rows[k]);
     }
-    if (phase === 1 && L[k2] && ct >= L[k2].t - 0.05) {
-      phase = 2;
-      setLine($('#psL2'), L[k].text); setLine($('#psL1'), L[k1].text); setLine($('#psL0'), L[k2].text, true, lineEnd(k2) - L[k2].t);
+    if (phase === 1) {
+      let j = k; for (let x = k + 1; x <= kLast; x++) if (L[x].t <= ct + 0.05) j = x;
+      if (j !== sj && j > k) { sj = j; layout(j); karaoke(j, ct); }
     }
-    if (!fading && ct >= tFade - 0.05) { fading = true; fadeOut(o, Math.max(1500, (tEnd - Math.max(ct, tFade)) * 1000)); }
+    if (!fading && ct >= tFade) { fading = true; fadeOut(o, 3500); }
     await wait(80);
   }
-  if (!fading) await fadeOut(o, 1200);
-  stopYT();
+  if (!fading) await fadeOut(o, 1500);
+  $('#psArm').classList.add('up'); $('#psDisc').classList.add('stop');
+  stopYT(); pTrack = null;
 }
 let pMax = 0;
 async function runParoles(preview, test) {
