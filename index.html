@@ -100,28 +100,32 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
 .dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink)}
 @media (prefers-reduced-motion:reduce){.spin,.spinfast,.spinback,.spinslow,.pulse,.thump,.ring,.eq{animation:none}}
 /* ---------- Complète les paroles ---------- */
-.pbg{background:radial-gradient(ellipse 70% 90% at 30% 35%,#1F5FA8 0%,#123E78 45%,#0A1F42 100%);color:#F6F1E6}
+#show{--pg1:#1F5FA8;--pg2:#123E78;--pg3:#0A1F42;--phi:#FFD23F;--plab:#2BB3FF}
+#show.pt-facile{--pg1:#FF7A3D;--pg2:#D8461B;--pg3:#6E1C06;--phi:#FFE14D;--plab:#FFD23F}
+#show.pt-difficile{--pg1:#F2489A;--pg2:#B81A68;--pg3:#4E0A2C;--phi:#FFE14D;--plab:#FFD23F}
+.pbg{background:radial-gradient(ellipse 70% 90% at 30% 35%,var(--pg1) 0%,var(--pg2) 45%,var(--pg3) 100%);color:#F6F1E6}
 .pdots{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.10) 1.6px,transparent 1.8px);background-size:14px 14px;pointer-events:none}
 .pglow{position:absolute;left:-160px;top:-220px;width:760px;height:520px;background:radial-gradient(ellipse at center,rgba(255,255,255,.16),transparent 65%);transform:rotate(-18deg);pointer-events:none}
-.pbar{position:absolute;left:0;right:0;top:0;height:74px;background:rgba(6,18,40,.55);display:flex;align-items:center;justify-content:space-between;padding:0 48px;border-bottom:2px solid rgba(255,255,255,.12)}
-.ptag{background:#FFD23F;color:#0A1F42;padding:6px 16px;font-size:17px;font-weight:700;letter-spacing:3px;transform:rotate(-1.5deg)}
+.pbar{position:absolute;left:0;right:0;top:0;height:74px;background:rgba(0,0,0,.28);display:flex;align-items:center;justify-content:space-between;padding:0 48px;border-bottom:2px solid rgba(255,255,255,.12)}
+.ptag{background:#FFD23F;color:#141414;padding:6px 16px;font-size:17px;font-weight:700;letter-spacing:3px;transform:rotate(-1.5deg)}
 .pline{align-self:flex-start;font-family:Anton,sans-serif;line-height:1.12;white-space:nowrap;overflow:hidden;max-width:800px;transition:opacity .25s}
 .pkar{position:relative;display:inline-block;white-space:nowrap}
-.pkar::after{content:attr(data-t);position:absolute;left:0;top:0;white-space:nowrap;overflow:hidden;color:#FFD23F;width:0}
+.pkar::after{content:attr(data-t);position:absolute;left:0;top:0;white-space:nowrap;overflow:hidden;color:var(--phi);width:0}
 .pkar.go::after{animation:pfill var(--dur,4s) linear forwards}
 @keyframes pfill{from{width:0}to{width:100%}}
 .pslot{display:inline-flex;flex-direction:column;align-items:center;width:44px}
-.pslot b{font-family:'Permanent Marker',cursive;font-weight:400;color:#FFD23F;font-size:66px;line-height:1.1;height:74px;opacity:0}
+.pslot b{font-family:'Permanent Marker',cursive;font-weight:400;color:var(--phi);text-shadow:0 3px 10px rgba(0,0,0,.35);font-size:66px;line-height:1.1;height:74px;opacity:0}
 .pslot i{width:36px;height:7px;border-radius:4px;background:#F6F1E6}
 .pslot.sm{width:36px}.pslot.sm b{font-size:52px;height:60px}.pslot.sm i{width:28px}.pslot.xs{width:30px}.pslot.xs b{font-size:42px;height:50px}.pslot.xs i{width:22px}
 .pslot.show b{animation:ppop .45s ease-out forwards}
 @keyframes ppop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:1}}
 .pbip{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.15);border:3px solid rgba(255,255,255,.35)}
 .pbip.on{background:#FF4B4B;border-color:#FF4B4B}
+#show.pt-facile .pbip.on,#show.pt-difficile .pbip.on{background:#1A1A1A;border-color:#F6F1E6}
 .pbip.go{background:#3BD16F;border-color:#3BD16F}
-.ppt{border:3px solid #FFD23F;color:#FFD23F;padding:6px 16px;font-size:20px;font-weight:700;letter-spacing:2px;opacity:0}
+.ppt{border:3px solid var(--phi);color:var(--phi);padding:6px 16px;font-size:20px;font-weight:700;letter-spacing:2px;opacity:0}
 .ppt.show{animation:ppop .45s ease-out forwards}
-.pcard{background:#F6F1E6;color:#0A1F42;padding:26px 28px;box-shadow:8px 8px 0 #FFD23F}
+.pcard{background:#F6F1E6;color:#141414;padding:26px 28px;box-shadow:8px 8px 0 #FFD23F}
 </style>
 </head>
 <body>
@@ -368,34 +372,34 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
   <!-- ===== Complète les paroles : intro ===== -->
   <section class="scr pbg" id="sPIntro">
     <div class="pdots"></div><div class="pglow"></div>
-    <div class="abs grooves spin" style="right:-170px;top:60px;width:640px;height:640px;border-radius:50%;box-shadow:0 30px 80px rgba(0,0,0,.55)"><div class="abs" style="left:220px;top:220px;width:200px;height:200px;border-radius:50%;background:#2BB3FF"></div></div>
+    <div class="abs grooves spin" style="right:-170px;top:60px;width:640px;height:640px;border-radius:50%;box-shadow:0 30px 80px rgba(0,0,0,.55)"><div class="abs" style="left:220px;top:220px;width:200px;height:200px;border-radius:50%;background:var(--plab)"></div></div>
     <div class="abs" style="left:64px;top:70px;display:flex;flex-direction:column;gap:14px">
       <span style="font-size:20px;font-weight:700;letter-spacing:6px">GAMEMUSIC PRÉSENTE · FACE B</span>
       <span class="anton" style="font-size:150px;line-height:.9">COMPLÈTE<br>LES PAROLES</span>
-      <span class="anton" id="plSub" style="align-self:flex-start;font-size:60px;line-height:1;background:#FFD23F;color:#0A1F42;padding:8px 22px;transform:rotate(-2deg);margin-top:10px">RAP FR</span>
+      <span class="anton" id="plSub" style="align-self:flex-start;font-size:60px;line-height:1;background:#FFD23F;color:var(--pg3);padding:8px 22px;transform:rotate(-2deg);margin-top:10px">RAP FR</span>
     </div>
-    <div class="abs" style="left:700px;top:470px;width:150px;height:150px;border-radius:50%;background:#F6F1E6;color:#0A1F42;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-8deg);box-shadow:6px 6px 0 #FFD23F"><span class="anton" id="plN" style="font-size:64px;line-height:1">20</span><span class="marker" style="font-size:22px">sons</span></div>
+    <div class="abs" style="left:700px;top:470px;width:150px;height:150px;border-radius:50%;background:#F6F1E6;color:var(--pg3);display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-8deg);box-shadow:6px 6px 0 #FFD23F"><span class="anton" id="plN" style="font-size:64px;line-height:1">20</span><span class="marker" style="font-size:22px">sons</span></div>
     <div class="abs" style="left:64px;right:64px;bottom:36px;border-top:3px solid rgba(246,241,230,.6);padding-top:14px;display:flex;gap:30px;font-size:18px;font-weight:700;letter-spacing:2px"><span>LE SON SE COUPE</span><span>TU CHANTES LA SUITE</span><span>1 PT PAR MOT</span></div>
   </section>
 
   <!-- ===== Complète les paroles : règles ===== -->
   <section class="scr pbg" id="sPRules" style="padding:44px 56px">
     <div class="pdots"></div>
-    <div style="position:relative;display:flex;align-items:flex-end;gap:24px"><span class="anton" style="font-size:120px;line-height:.9">LES RÈGLES</span><span class="marker" style="font-size:36px;color:#FFD23F;transform:rotate(-5deg);margin-bottom:14px">lis bien !</span></div>
+    <div style="position:relative;display:flex;align-items:flex-end;gap:24px"><span class="anton" style="font-size:120px;line-height:.9">LES RÈGLES</span><span class="marker" style="font-size:36px;color:var(--phi);transform:rotate(-5deg);margin-bottom:14px">lis bien !</span></div>
     <div style="position:relative;display:flex;gap:28px;margin-top:40px">
-      <div class="pcard" style="flex:1;transform:rotate(-1.5deg)"><span class="anton" style="font-size:64px;color:#1F5FA8">1</span><div class="anton" style="font-size:40px">ÉCOUTE</div><p style="font-size:19px;line-height:1.45;margin:8px 0 0">Les paroles défilent. Les traits montrent les mots à trouver : 1 trait = 1 lettre.</p></div>
-      <div class="pcard" style="flex:1;transform:rotate(1deg)"><span class="anton" style="font-size:64px;color:#1F5FA8">2</span><div class="anton" style="font-size:40px">ÇA SE COUPE</div><p style="font-size:19px;line-height:1.45;margin:8px 0 0">5 bips : chante les mots manquants. Au dernier bip, la musique reprend avec la réponse.</p></div>
+      <div class="pcard" style="flex:1;transform:rotate(-1.5deg)"><span class="anton" style="font-size:64px;color:var(--pg2)">1</span><div class="anton" style="font-size:40px">ÉCOUTE</div><p style="font-size:19px;line-height:1.45;margin:8px 0 0">Les paroles défilent. Les traits montrent les mots à trouver : 1 trait = 1 lettre.</p></div>
+      <div class="pcard" style="flex:1;transform:rotate(1deg)"><span class="anton" style="font-size:64px;color:var(--pg2)">2</span><div class="anton" style="font-size:40px">ÇA SE COUPE</div><p style="font-size:19px;line-height:1.45;margin:8px 0 0">5 bips : chante les mots manquants. Au dernier bip, la musique reprend avec la réponse.</p></div>
       <div class="pcard" style="flex:1;transform:rotate(-1deg);background:#FFD23F;box-shadow:8px 8px 0 #F6F1E6"><span class="anton" style="font-size:64px">3</span><div class="anton" style="font-size:40px">COMPTE</div><p style="font-size:19px;line-height:1.45;margin:8px 0 0">1 point par mot juste. L'orthographe ne compte pas.</p></div>
     </div>
-    <div style="position:relative;display:flex;align-items:center;gap:16px;margin-top:44px"><span style="font-size:20px;font-weight:700;letter-spacing:3px;opacity:.8">LE TROU</span><span class="pbip on"></span><span class="pbip on"></span><span class="pbip on"></span><span class="pbip on"></span><span class="pbip go"></span><span class="marker" style="font-size:32px;color:#FFD23F;margin-left:10px">bip · bip · bip · bip · BIIIP !</span></div>
-    <span class="abs marker" style="right:60px;bottom:40px;font-size:40px;color:#FFD23F;transform:rotate(-4deg)">max <span data-pmax>40</span> pts</span>
+    <div style="position:relative;display:flex;align-items:center;gap:16px;margin-top:44px"><span style="font-size:20px;font-weight:700;letter-spacing:3px;opacity:.8">LE TROU</span><span class="pbip on"></span><span class="pbip on"></span><span class="pbip on"></span><span class="pbip on"></span><span class="pbip go"></span><span class="marker" style="font-size:32px;color:var(--phi);margin-left:10px">bip · bip · bip · bip · BIIIP !</span></div>
+    <span class="abs marker" style="right:60px;bottom:40px;font-size:40px;color:var(--phi);transform:rotate(-4deg)">max <span data-pmax>40</span> pts</span>
   </section>
 
   <!-- ===== Complète les paroles : le son ===== -->
   <section class="scr pbg" id="sPSong">
     <div class="pdots"></div><div class="pglow"></div>
-    <div class="abs grooves spin" style="right:-150px;top:40px;width:640px;height:640px;border-radius:50%;box-shadow:0 30px 80px rgba(0,0,0,.55)"><div class="abs" style="left:220px;top:220px;width:200px;height:200px;border-radius:50%;background:#2BB3FF"></div></div>
-    <div class="pbar"><span class="anton" style="font-size:34px">SON <span id="psNum" style="color:#FFD23F">01</span> <span id="psTot" style="color:rgba(246,241,230,.45)">/ 20</span></span><span class="ptag" id="psLvl">NIVEAU FACILE · 2 MOTS</span><span class="anton" style="font-size:30px;letter-spacing:2px">COMPLÈTE <span style="color:#2BB3FF;-webkit-text-stroke:1px #F6F1E6">LES PAROLES</span></span></div>
+    <div class="abs grooves spin" style="right:-150px;top:40px;width:640px;height:640px;border-radius:50%;box-shadow:0 30px 80px rgba(0,0,0,.55)"><div class="abs" style="left:220px;top:220px;width:200px;height:200px;border-radius:50%;background:var(--plab)"></div></div>
+    <div class="pbar"><span class="anton" style="font-size:34px">SON <span id="psNum" style="color:var(--phi)">01</span> <span id="psTot" style="color:rgba(246,241,230,.45)">/ 20</span></span><span class="ptag" id="psLvl">NIVEAU FACILE · 2 MOTS</span><span class="anton" style="font-size:30px;letter-spacing:2px">COMPLÈTE <span style="color:var(--plab);-webkit-text-stroke:1px #F6F1E6">LES PAROLES</span></span></div>
     <div class="abs" style="left:56px;top:116px;width:800px;display:flex;flex-direction:column;gap:8px">
       <span style="display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:3px;font-size:18px"><span id="psDot" style="width:14px;height:14px;border-radius:50%;background:#FF4B4B"></span><span id="psState">EN ÉCOUTE · CHANTE AVEC</span></span>
       <div style="height:10px"></div>
@@ -411,18 +415,18 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
         <img id="psCover" alt="" style="width:100%;height:100%;object-fit:cover;display:block;background:#1d2230">
         <div class="abs" style="left:-26px;top:-16px;width:116px;height:34px;background:rgba(255,210,63,.85);transform:rotate(-16deg)"></div>
       </div>
-      <div style="background:#0A1F42;padding:10px 22px 12px;transform:rotate(-2deg);display:flex;flex-direction:column;align-items:center;box-shadow:0 10px 24px rgba(0,0,0,.4);max-width:330px;text-align:center"><span class="anton" id="psTitle" style="font-size:36px;line-height:1.05">TITRE</span><span class="marker" id="psArtist" style="font-size:22px;color:#FFD23F">Artiste</span></div>
+      <div style="background:var(--pg3);padding:10px 22px 12px;transform:rotate(-2deg);display:flex;flex-direction:column;align-items:center;box-shadow:0 10px 24px rgba(0,0,0,.4);max-width:330px;text-align:center"><span class="anton" id="psTitle" style="font-size:36px;line-height:1.05">TITRE</span><span class="marker" id="psArtist" style="font-size:22px;color:var(--phi)">Artiste</span></div>
     </div>
   </section>
 
   <!-- ===== Complète les paroles : résultats ===== -->
   <section class="scr pbg" id="sPEnd" style="padding:44px 56px">
     <div class="pdots"></div>
-    <div style="position:relative;display:flex;align-items:flex-end;gap:28px"><span class="anton" style="font-size:140px;line-height:.9">RÉSULTATS</span><span class="marker" style="font-size:40px;color:#FFD23F;transform:rotate(-5deg);margin-bottom:18px">t'as eu combien sur <span data-pmax>40</span> ?</span></div>
+    <div style="position:relative;display:flex;align-items:flex-end;gap:28px"><span class="anton" style="font-size:140px;line-height:.9">RÉSULTATS</span><span class="marker" style="font-size:40px;color:var(--phi);transform:rotate(-5deg);margin-bottom:18px">t'as eu combien sur <span data-pmax>40</span> ?</span></div>
     <div style="position:relative;display:flex;gap:32px;margin-top:44px" id="peCards"></div>
     <div class="abs" style="left:56px;right:56px;bottom:44px;display:flex;align-items:center;justify-content:space-between">
-      <span class="marker" style="font-size:34px;color:#FFD23F">ton score en commentaire 👇</span>
-      <div style="display:flex;align-items:center;gap:14px;background:#F6F1E6;color:#0A1F42;padding:18px 30px;border-radius:999px;font-size:22px;font-weight:700;letter-spacing:3px"><span style="width:22px;height:22px;border-radius:50%;background:#E3241B"></span>REC · S'ABONNER</div>
+      <span class="marker" style="font-size:34px;color:var(--phi)">ton score en commentaire 👇</span>
+      <div style="display:flex;align-items:center;gap:14px;background:#F6F1E6;color:var(--pg3);padding:18px 30px;border-radius:999px;font-size:22px;font-weight:700;letter-spacing:3px"><span style="width:22px;height:22px;border-radius:50%;background:#E3241B"></span>REC · S'ABONNER</div>
     </div>
   </section>
 
@@ -1430,8 +1434,8 @@ const D20V3 = {
 };
 const PL_PICK = ['Jefe', 'La Kiffance', 'Djomb', 'Notre Dame', 'Pélican', 'Pocahontas', 'Bolide allemand', 'Ninao', 'Macaroni', 'Laboratoire', 'Tout va bien', 'Pilé', 'Casanova', 'Petrouchka', 'Alpha', 'Meuda', "L'odeur de l'essence", 'Adriano', 'Air Force Blanche', 'KYKY2BONDY'];
 const PL1 = {
-  name: 'pl1', group: 'Complète les paroles', label: 'Paroles · Rap FR 2020-2026 · Facile', mode: 'paroles',
-  title: 'RAP FR 2020-2026', color: '#2BB3FF', q: 14, a: 7, next: 'COMPLÈTE LES PAROLES · RAP FR · MOYEN',
+  name: 'pl1', group: 'Complète les paroles', label: 'Paroles · Rap FR 2020-2026 · Facile', mode: 'paroles', lvl: 'FACILE',
+  title: 'RAP FR 2020-2026', color: '#FF4B1F', q: 14, a: 7, next: 'COMPLÈTE LES PAROLES · RAP FR · MOYEN',
   intro: DEFAULT.intro,
   tracks: PL_PICK.map((t) => DEFAULT.tracks.find((x) => x[1] === t)).filter(Boolean)
 };
@@ -1448,7 +1452,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function fromDefault(name) {
   const P0 = PRESETS[name] || DEFAULT;
   return {
-    preset: P0.name, title: P0.title, color: P0.color, q: P0.q, a: P0.a, next: P0.next, mode: P0.mode || '', pk: P0.pk || 2,
+    preset: P0.name, title: P0.title, color: P0.color, q: P0.q, a: P0.a, next: P0.next, mode: P0.mode || '', lvl: P0.lvl || '',
     tracks: P0.tracks.map(([type, t, a, y, v, s, x]) => Object.assign({ type, t, a, y, v, s }, x || {})), bake: P0.bake || 0
   };
 }
@@ -3202,6 +3206,9 @@ async function runParoles(preview, test) {
   running = true; abortFlag = false; skipFlag = false; failures = []; SHORT = false;
   T = preview ? { intro: 2000, rules: 2500, end: 4000 } : { intro: 6000, rules: 7000, end: 15000 };
   $('#show').classList.remove('short'); $('#show').classList.toggle('preview', !!preview); $('#ctrl').classList.toggle('hide', !preview);
+  const lvl = String(S.lvl || (PRESETS[PRESET] || {}).lvl || 'FACILE').toUpperCase();
+  $('#show').classList.remove('pt-facile', 'pt-moyen', 'pt-difficile'); $('#show').classList.add('pt-' + (lvl === 'MOYEN' ? 'moyen' : lvl === 'DIFFICILE' ? 'difficile' : 'facile'));
+  S.lvl = lvl;
   setPause(false); actx = actx || new AudioContext(); try { await actx.resume(); } catch (e) {}
   const from0 = Math.max(1, parseInt($('#cfgFrom').value) || 1);
   const list = S.tracks.filter((t) => t.type === 'normal');
