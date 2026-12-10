@@ -174,6 +174,7 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
     <label>À la réponse, montrer<select id="cfgReveal" style="background:#141414;border:1px solid #444;color:var(--cream);border-radius:8px;padding:8px 10px"><option value="clip">clip dans le cadre + pochette sur le disque</option><option value="cover">pochette seulement (si pubs)</option></select></label>
     <button class="btn ghost" id="btnCovers">Chercher les pochettes</button>
     <button class="btn ghost" id="btnSync">Caler sur les phrases</button>
+    <button class="btn" id="btnCal" style="background:#FFD23F;color:#141414;border-color:#FFD23F" title="Paroles : un appui sur Espace par son, au moment où la phrase à trouver commence">🎤 Caler les paroles</button>
     <button class="btn ghost" id="btnPrep" title="Fait tout d'un coup : liens qui marchent, année vérifiée, pochette et album (ou photo de l'artiste), et meilleur passage (connu mais sans le titre)">⚡ Tout préparer</button>
     <button class="btn ghost" id="btnNoTitle" title="Déplace le début des extraits où le titre est chanté vers un passage où il ne l’est pas (se sert des horaires des paroles)">🎯 Débuts sans le titre</button>
     <span style="flex:1"></span>
@@ -183,6 +184,16 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
     <button class="btn go" id="btnGo">▶ Lancer en plein écran</button>
   </div>
   <p id="msg" role="status"></p>
+  <div id="calBox" class="hide" style="position:fixed;inset:0;z-index:50;background:rgba(10,10,12,.92);display:flex;align-items:center;justify-content:center">
+    <div style="width:min(900px,92vw);background:#1e1e22;border-radius:16px;padding:28px 32px;color:#F1E9D8;display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center"><b id="calHead" style="font-size:20px">Calage</b><span id="calProg" style="opacity:.7"></span></div>
+      <div id="calPrev" style="font-size:22px;opacity:.55"></div>
+      <div id="calLine" style="font-family:Anton,sans-serif;font-size:44px;line-height:1.1;color:#FFD23F"></div>
+      <div id="calHelp" style="font-size:18px;line-height:1.5"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="calTap" style="background:#FFD23F;color:#141414">Espace : il commence la phrase</button><button class="btn ghost" id="calAgain">R : réécouter</button><button class="btn ghost" id="calNext">Entrée : son suivant</button><button class="btn ghost" id="calSkip">S : passer</button><button class="btn ghost" id="calQuit">Échap : terminer</button></div>
+    </div>
+  </div>
+
   <pre id="prepOut" style="display:none;white-space:pre-wrap;font-size:11px;max-height:300px;overflow:auto"></pre>
 
   <div class="tablewrap">
@@ -3303,6 +3314,63 @@ async function runParoles(preview, test) {
 })();
 
 (() => { const eq = $('#psEq'); if (!eq) return; for (let i = 0; i < 56; i++) { const d = document.createElement('div'); d.className = 'eq'; d.style.cssText = 'flex-grow:1;border-radius:3px 3px 0 0;height:' + (22 + ((i * 37) % 38)) + 'px;background:' + (i % 3 === 0 ? 'var(--phi)' : '#F6F1E6') + ';animation-delay:' + (-((i * 0.137) % 0.9)).toFixed(2) + 's'; eq.appendChild(d); } })();
+// ---- Calage des paroles : 1 appui par son, au début de la phrase à trouver ----
+let calKey = null;
+addEventListener('keydown', (e) => {
+  if ($('#calBox').classList.contains('hide')) return;
+  const k = e.key === ' ' ? 'tap' : e.key === 'Enter' ? 'next' : e.key === 'Escape' ? 'quit' : /^[rR]$/.test(e.key) ? 'again' : /^[sS]$/.test(e.key) ? 'skip' : null;
+  if (k) { e.preventDefault(); e.stopPropagation(); if (calKey) calKey(k); }
+}, true);
+['Tap', 'Again', 'Next', 'Skip', 'Quit'].forEach((n) => $('#cal' + n).addEventListener('click', () => calKey && calKey(n.toLowerCase())));
+const calWait = (ms) => new Promise((res) => { const t = ms ? setTimeout(() => { calKey = null; res('time'); }, ms) : null; calKey = (k) => { clearTimeout(t); calKey = null; res(k); }; });
+$('#btnCal').addEventListener('click', async () => {
+  if (!isParoles()) { say('Choisis d’abord une playlist « Paroles ».'); return; }
+  if (!ytReady) { say('YouTube pas encore prêt, réessaie dans quelques secondes.'); return; }
+  const list = S.tracks.filter((t) => t.type === 'normal');
+  const from = Math.max(1, parseInt($('#cfgFrom').value) || 1);
+  $('#calBox').classList.remove('hide');
+  let done = 0;
+  outer: for (let i = from - 1; i < list.length; i++) {
+    const tr = list[i];
+    $('#calHead').textContent = tr.t + ' · ' + tr.a; $('#calProg').textContent = (i + 1) + ' / ' + list.length;
+    $('#calPrev').textContent = ''; $('#calLine').textContent = 'chargement…'; $('#calHelp').textContent = '';
+    let cd = 0;
+    try { await playYT(firstId(tr), 0); cd = Math.round(P[0].p.getDuration()) || 0; P[0].p.pauseVideo(); } catch (e) { $('#calLine').textContent = 'clip indisponible'; if ((await calWait(2500)) === 'quit') break; continue; }
+    delete tr._plan;
+    const pl = await planLyric(tr, cd);
+    if (pl.err) { $('#calLine').textContent = 'paroles introuvables'; if ((await calWait(2500)) === 'quit') break; continue; }
+    const L = pl.L, k = pl.k;
+    $('#calPrev').textContent = '… ' + (L[k - 1] ? L[k - 1].text : '');
+    $('#calLine').textContent = L[k].text;
+    let sh = tr.po != null ? +tr.po : (cd && Math.abs(cd - pl.dur) > 2.5 && Math.abs(cd - pl.dur) < 40 ? cd - pl.dur : 0);
+    for (;;) {
+      // écoute : ~12 s avant la phrase (selon le calage actuel), appuie sur Espace quand la phrase en jaune commence
+      $('#calHelp').innerHTML = 'Écoute et appuie sur <b>Espace</b> pile quand il commence à chanter la phrase en jaune.' + (tr.po != null ? ' <span style="opacity:.7">(déjà calé : ' + (+tr.po).toFixed(2) + ' s)</span>' : '');
+      const p = P[0].p; p.seekTo(Math.max(0, L[k].t + sh - 12), true); p.setVolume(100); p.unMute(); p.playVideo();
+      const key = await calWait(26000);
+      if (key === 'quit') { p.pauseVideo(); break outer; }
+      if (key === 'skip' || key === 'next') { p.pauseVideo(); break; }
+      if (key === 'again' || key === 'time') { p.pauseVideo(); continue; }
+      // appui : on enregistre le décalage (on retire le temps de réaction)
+      const tap = p.getCurrentTime() - 0.18;
+      sh = Math.round((tap - L[k].t) * 100) / 100; tr.po = sh; save(); done++;
+      // vérification : on rejoue la fin d'avant et ça doit s'arrêter pile avant la phrase
+      $('#calHelp').innerHTML = 'Vérification : la musique doit s’arrêter <b>juste avant</b> la phrase. <b>Entrée</b> = c’est bon, <b>R</b> = recommencer.';
+      p.seekTo(Math.max(0, L[k].t + sh - 6), true); p.playVideo();
+      const stopAt = L[k].t + sh - 0.2;
+      for (let n = 0; n < 120; n++) { await sleep(80); if (p.getCurrentTime() >= stopAt) break; }
+      p.pauseVideo();
+      const k2 = await calWait(0);
+      if (k2 === 'quit') break outer;
+      if (k2 === 'again') continue;
+      break;
+    }
+  }
+  try { P[0].p.pauseVideo(); } catch (e) {}
+  calKey = null; $('#calBox').classList.add('hide');
+  say('Calage terminé : ' + done + ' son(s) calé(s). C’est enregistré, tu peux lancer l’aperçu ou l’enregistrement.');
+});
+
 window.GM = { rowFit, show, setLine, fit, isParoles, pickLine, planLyric, get S() { return S; } };
 loadCfg();
 renderRows();
