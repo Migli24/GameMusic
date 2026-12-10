@@ -1432,12 +1432,12 @@ const D20V3 = {
     ['normal','Savage Love (Laxed – Siren Beat)','Jason Derulo & Jawsh 685',2020,'Jvcv8trEuao',37.5],
   ]
 };
-const PL_PICK = ['Jefe', 'La Kiffance', 'Djomb', 'Notre Dame', 'Pélican', 'Pocahontas', 'Bolide allemand', 'Ninao', 'Macaroni', 'Laboratoire', 'Tout va bien', 'Pilé', 'Casanova', 'Petrouchka', 'Alpha', 'Meuda', "L'odeur de l'essence", 'Adriano', 'Air Force Blanche', 'KYKY2BONDY'];
+const PL_PICK = [[DEFAULT, 'Jefe'], [MOYEN, 'Pétunias'], [DIFFICILE, 'Toute la journée'], [DEFAULT, 'La Kiffance'], [MOYEN, 'Kassav'], [MOYEN, 'Je veux que toi'], [DEFAULT, 'Djomb'], [DIFFICILE, 'Cette fille'], [MOYEN, 'Mon poto'], [DEFAULT, 'Pélican'], [MOYEN, 'Trop parler'], [DIFFICILE, 'Special'], [DEFAULT, 'Pocahontas'], [MOYEN, 'Piano'], [MOYEN, 'Europa'], [DEFAULT, 'Bolide allemand'], [MOYEN, 'Nocif'], [DIFFICILE, 'Papillon'], [DEFAULT, 'Casanova'], [MOYEN, 'Slide']];
 const PL1 = {
-  name: 'pl1', group: 'Complète les paroles', label: 'Paroles · Rap FR 2020-2026 · Facile', mode: 'paroles', lvl: 'FACILE',
+  name: 'pl1', group: 'Complète les paroles', label: 'Paroles · Rap FR 2020-2026 · Facile', mode: 'paroles', lvl: 'FACILE', bake: 2,
   title: 'RAP FR 2020-2026', color: '#FF4B1F', q: 14, a: 7, next: 'COMPLÈTE LES PAROLES · RAP FR · MOYEN',
   intro: DEFAULT.intro,
-  tracks: PL_PICK.map((t) => DEFAULT.tracks.find((x) => x[1] === t)).filter(Boolean)
+  tracks: PL_PICK.map(([P, t]) => P.tracks.find((x) => x[1] === t)).filter(Boolean)
 };
 const PRESETS = { facile: DEFAULT, moyen: MOYEN, difficile: DIFFICILE, r1520f: R1520F, r1520m: R1520M, r1520d: R1520D, fam1: FAM1, fam2: FAM2, fam3: FAM3, d80v1: D80V1, d80v2: D80V2, d80v3: D80V3, d90v1: D90V1, d90v2: D90V2, d90v3: D90V3, d00v1: D00V1, d00v2: D00V2, d00v3: D00V3, d10v1: D10V1, d10v2: D10V2, d10v3: D10V3, d20v1: D20V1, d20v2: D20V2, d20v3: D20V3, pl1: PL1 };
 // sans préparation : accéléré x2, envers remplacé par un ralenti x0,5 (YouTube ne fait pas mieux)
