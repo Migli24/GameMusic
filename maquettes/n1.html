@@ -1,0 +1,146 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Space+Mono:wght@400;700&amp;family=Permanent+Marker&amp;display=swap">
+<style>
+body{margin:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes bounce{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes fill{from{width:0}to{width:100%}}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+.spin{animation:spin 4s linear infinite}
+.blink{animation:blink 1s steps(2) infinite}
+.eq{transform-origin:bottom;animation:bounce .9s ease-in-out infinite}
+.dots{background-image:radial-gradient(rgba(255,255,255,.10) 1.6px,transparent 1.8px);background-size:14px 14px}
+.grooves{background:repeating-radial-gradient(circle,#0d0d0f 0 2px,#1c1d22 2px 4px)}
+.kar{position:relative;display:inline-block;white-space:nowrap}
+.kar::after{content:attr(data-t);position:absolute;left:0;top:0;white-space:nowrap;overflow:hidden;color:var(--hi);animation:fill 6s linear infinite}
+.pop{animation:pop .5s ease-out both}
+</style>
+<style>html,body{margin:0;width:1280px;height:720px;overflow:hidden;background:#1b1b1b}#st{position:absolute;left:0px;top:0px;width:1280px;height:720px;transform:scale(1);transform-origin:0 0}</style></head><body><div id="st">
+
+<div style="--acc: #2BB3FF; --hi: #FFD23F; width: 1280px; height: 720px; box-sizing: border-box; background: radial-gradient(ellipse 70% 90% at 30% 35%, #1F5FA8 0%, #123E78 45%, #0A1F42 100%); color: #F6F1E6; font-family: 'Space Mono', monospace; position: relative; overflow: hidden">
+<div class="dots" style="position: absolute; inset: 0"></div>
+<div style="position: absolute; left: -160px; top: -220px; width: 760px; height: 520px; background: radial-gradient(ellipse at center, rgba(255,255,255,.16), transparent 65%); transform: rotate(-18deg)"></div>
+<div style="position: absolute; right: -150px; top: 40px; width: 640px; height: 640px; border-radius: 50%; box-shadow: 0 30px 80px rgba(0,0,0,.55)" class="grooves spin"><div style="position: absolute; left: 50%; top: 50%; width: 200px; height: 200px; margin: -100px 0 0 -100px; border-radius: 50%; background: #2BB3FF; display: flex; align-items: center; justify-content: center"><div style="width: 16px; height: 16px; border-radius: 50%; background: #0A1F42"></div></div></div>
+<div style="position: absolute; left: 0; right: 0; top: 0; height: 74px; background: rgba(6,18,40,.55); display: flex; align-items: center; justify-content: space-between; padding: 0 48px; box-sizing: border-box; border-bottom: 2px solid rgba(255,255,255,.12)">
+<span style="font-family: Anton, sans-serif; font-size: 34px; letter-spacing: 1px">SON <span style="color: #FFD23F">07</span> <span style="color: rgba(246,241,230,.45)">/ 20</span></span>
+<span style="background: #FFD23F; color: #0A1F42; padding: 6px 16px; font-size: 17px; font-weight: 700; letter-spacing: 3px; transform: rotate(-1.5deg)">NIVEAU MOYEN · 3 MOTS</span>
+<span style="font-family: Anton, sans-serif; font-size: 30px; letter-spacing: 2px">COMPLÈTE <span style="color: #2BB3FF; -webkit-text-stroke: 1px #F6F1E6">LES PAROLES</span></span>
+</div>
+<div style="position: absolute; left: 56px; top: 116px; width: 800px; display: flex; flex-direction: column; gap: 8px">
+<span style="display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: 3px; font-size: 18px; color: rgba(246,241,230,.85)"><span class="blink" style="width: 14px; height: 14px; border-radius: 50%; background: #FF4B4B"></span>EN ÉCOUTE · CHANTE AVEC</span>
+<div style="height: 10px"></div>
+<span style="font-family: Anton, sans-serif; font-size: 44px; line-height: 1.15; color: rgba(246,241,230,.38)">J'ai grandi en bas, là où le béton parle</span>
+<span style="font-family: Anton, sans-serif; font-size: 50px; line-height: 1.15; color: rgba(246,241,230,.62)">On rêvait de loin, les yeux collés au ciel</span>
+<span class="kar" data-t="Et ce soir toute la ville" style="font-family: Anton, sans-serif; font-size: 88px; line-height: 1.05; color: #F6F1E6; text-shadow: 0 6px 24px rgba(0,0,0,.35)">Et ce soir toute la ville</span>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; row-gap: 12px; margin-top: 18px"><span style="display: inline-flex; gap: 4px; margin-right: 34px"><span style="display: inline-flex; flex-direction: column; align-items: center; width: 44px"><span class="" style="font-family: 'Permanent Marker', cursive; color: #FFD23F; font-size: 66px; line-height: 1.1; height: 74px; animation-delay: 0.00s"> </span><span style="width: 36px; height: 7px; border-radius: 4px; background: #F6F1E6"></span></span><span style="display: inline-flex; flex-direction: column; align-items: center; width: 44px"><span class="" style="font-family: 'Permanent Marker', cursive; color: #FFD23F; font-size: 66px; line-height: 1.1; height: 74px; animation-delay: 0.08s"> </span><span style="width: 36px; height: 7px; border-radius: 4px; background: #F6F1E6"></span></span><span style="display: inline-flex; flex-direction: column; align-items: center; width: 44px"><span class="" style="font-family: 'Permanent Marker', cursive; color: #FFD23F; font-size: 66px; line-height: 1.1; height: 74px; animation-delay: 0.16s"> </span><span style="width: 36px; height: 7px; border-radius: 4px; background: #F6F1E6"></span></span><span style="display: inline-flex; flex-direction: column; align-items: center; width: 44px"><span class="" style="font-family: 'Permanent Marker', cursive; color: #FFD23F; font-size: 66px; line-height: 1.1; height: 74px; animation-delay: 0.24s"> </span><span style="width: 36px; height: 7px; border-radius: 4px; background: #F6F1E6"></span></span><span style="display: inline-flex; flex-direction: column; align-items: center; width: 44px"><span class="" style="font-family: 'Permanent Marker', cursive; color: #FFD23F; font-size: 66px; line-height: 1.1; height: 74px; animation-delay: 0.32s"> </span><span style="width: 36px; height: 7px; border-radius: 4px; background: #F6F1E6"></span></span><span style="display: inline-flex; flex-direction: column; align-items: center; width: 44px"><span class="" style="font-family: 'Permanent Marker', cursive; color: #FFD23F; font-size: 66px; line-height: 1.1; height: 74px; animation-delay: 0.40s"> </span><span style="width: 36px; height: 7px; border-radius: 4px; background: #F6F1E6"></span></span><span style="display: inline-flex; flex-direction: column; align-items: center; width: 44px"><span class="" style="font-family: 'Permanent Marker', cursive; color: #FFD23F; font-size: 66px; line-height: 1.1; height: 74px; animation-delay: 0.48s"> </span><span style="width: 36px; height: 7px; border-radius: 4px; background: #F6F1E6"></span></span></span><span style="display: inline-flex; gap: 4px; margin-right: 34px"><span style="display: inline-flex; flex-direction: column; align-items: center; width: 44px"><span class="" style="font-family: 'Permanent Marker', cursive; color: #FFD23F; font-size: 66px; line-height: 1.1; height: 74px; animation-delay: 0.56s"> </span><span style="width: 36px; height: 7px; border-radius: 4px; background: #F6F1E6"></span></span><span style="display: inline-flex; flex-direction: column; align-items: center; width: 44px"><span class="" style="font-family: 'Permanent Marker', cursive; color: #FFD23F; font-size: 66px; line-height: 1.1; height: 74px; animation-delay: 0.64s"> </span><span style="width: 36px; height: 7px; border-radius: 4px; background: #F6F1E6"></span></span><span style="display: inline-flex; flex-direction: column; align-items: center; width: 44px"><span class="" style="font-family: 'Permanent Marker', cursive; color: #FFD23F; font-size: 66px; line-height: 1.1; height: 74px; animation-delay: 0.72s"> </span><span style="width: 36px; height: 7px; border-radius: 4px; background: #F6F1E6"></span></span></span><span style="display: inline-flex; gap: 4px; margin-right: 34px"><span style="display: inline-flex; flex-direction: column; align-items: center; width: 44px"><span class="" style="font-family: 'Permanent Marker', cursive; color: #FFD23F; font-size: 66px; line-height: 1.1; height: 74px; animation-delay: 0.80s"> </span><span style="width: 36px; height: 7px; border-radius: 4px; background: #F6F1E6"></span></span><span style="display: inline-flex; flex-direction: column; align-items: center; width: 44px"><span class="" style="font-family: 'Permanent Marker', cursive; color: #FFD23F; font-size: 66px; line-height: 1.1; height: 74px; animation-delay: 0.88s"> </span><span style="width: 36px; height: 7px; border-radius: 4px; background: #F6F1E6"></span></span><span style="display: inline-flex; flex-direction: column; align-items: center; width: 44px"><span class="" style="font-family: 'Permanent Marker', cursive; color: #FFD23F; font-size: 66px; line-height: 1.1; height: 74px; animation-delay: 0.96s"> </span><span style="width: 36px; height: 7px; border-radius: 4px; background: #F6F1E6"></span></span></span></div>
+<span style="align-self: flex-start; margin-top: 22px; background: #F6F1E6; color: #0A1F42; font-family: Anton, sans-serif; font-size: 32px; padding: 4px 18px; transform: rotate(-2deg); box-shadow: 6px 6px 0 #FFD23F">3 MOTS · 3 PTS</span>
+</div>
+<div style="position: absolute; right: 70px; top: 150px; width: 330px; display: flex; flex-direction: column; align-items: center; gap: 16px">
+<div style="width: 300px; height: 300px; background: #F6F1E6; padding: 12px; box-sizing: border-box; transform: rotate(4deg); box-shadow: 0 26px 60px rgba(0,0,0,.5); position: relative">
+<div style="width: 100%; height: 100%; background: linear-gradient(135deg, #2A2F3A, #14161C); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: #9CA6B8"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="12" cy="12" r="4"></circle></svg><span style="font-size: 15px; font-weight: 700; letter-spacing: 2px; text-align: center">POCHETTE<br>OU PHOTO</span></div>
+<div style="position: absolute; left: -26px; top: -16px; width: 116px; height: 34px; background: rgba(255,210,63,.85); transform: rotate(-16deg)"></div>
+</div>
+<div style="background: #0A1F42; padding: 10px 22px 12px; transform: rotate(-2deg); display: flex; flex-direction: column; align-items: center; box-shadow: 0 10px 24px rgba(0,0,0,.4)"><span style="font-family: Anton, sans-serif; font-size: 40px; line-height: 1">NOM DU SON</span><span style="font-family: 'Permanent Marker', cursive; font-size: 24px; color: #FFD23F">Artiste · 2023</span></div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 56px; display: flex; align-items: flex-end; gap: 6px; padding: 0 8px; opacity: 0.55" aria-hidden="true">
+
+<div class="eq" style="flex-grow: 1; height: 24px; background: #FFD23F; border-radius: 3px 3px 0 0; animation-delay: 0.00s"></div>
+
+<div class="eq" style="flex-grow: 1; height: 27px; background: #2BB3FF; border-radius: 3px 3px 0 0; animation-delay: -0.14s"></div>
+
+<div class="eq" style="flex-grow: 1; height: 30px; background: #2BB3FF; border-radius: 3px 3px 0 0; animation-delay: -0.27s"></div>
+
+<div class="eq" style="flex-grow: 1; height: 33px; background: #FFD23F; border-radius: 3px 3px 0 0; animation-delay: -0.41s"></div>
+
+<div class="eq" style="flex-grow: 1; height: 36px; background: #2BB3FF; border-radius: 3px 3px 0 0; animation-delay: -0.55s"></div>
+
+<div class="eq" style="flex-grow: 1; height: 39px; background: #2BB3FF; border-radius: 3px 3px 0 0; animation-delay: -0.69s"></div>
+
+<div class="eq" style="flex-grow: 1; height: 42px; background: #FFD23F; border-radius: 3px 3px 0 0; animation-delay: -0.82s"></div>
+
+<div class="eq" style="flex-grow: 1; height: 45px; background: #2BB3FF; border-radius: 3px 3px 0 0; animation-delay: -0.06s"></div>
+
+<div class="eq" style="flex-grow: 1; height: 48px; background: #2BB3FF; border-radius: 3px 3px 0 0; animation-delay: -0.20s"></div>
+
+<div class="eq" style="flex-grow: 1; height: 51px; background: #FFD23F; border-radius: 3px 3px 0 0; animation-delay: -0.33s"></div>
+
+<div class="eq" style="flex-grow: 1; height: 54px; background: #2BB3FF; border-radius: 3px 3px 0 0; animation-delay: -0.47s"></div>
+
+<div class="eq" style="flex-grow: 1; height: 57px; background: #2BB3FF; border-radius: 3px 3px 0 0; animation-delay: -0.61s"></div>
+
+<div class="eq" style="flex-grow: 1; height: 26px; background: #FFD23F; border-radius: 3px 3px 0 0; animation-delay: -0.74s"></div>
+
+<div class="eq" style="flex-grow: 1; height: 29px; background: #2BB3FF; border-radius: 3px 3px 0 0; animation-delay: -0.88s"></div>
+
+<div class="eq" style="flex-grow: 1; height: 32px; background: #2BB3FF; border-radius: 3px 3px 0 0; animation-delay: -0.12s"></div>
+
+<div class="eq" style="flex-grow: 1; height: 35px; background: #FFD23F; border-radius: 3px 3px 0 0; animation-delay: -0.26s"></div>
+
+<div class="eq" style="flex-grow: 1; height: 38px; background: #2BB3FF; border-radius: 3px 3px 0 0; animation-delay: -0.39s"></div>
+
+<div class="eq" style="flex-grow: 1; height: 41px; background: #2BB3FF; border-radius: 3px 3px 0 0; animation-delay: -0.53s"></div>
+
+<div class="eq" style="flex-grow: 1; height: 44px; background: #FFD23F; border-radius: 3px 3px 0 0; animation-delay: -0.67s"></div>
+
+<div class="eq" style="flex-grow: 1; height: 47px; background: #2BB3FF; border-radius: 3px 3px 0 0; animation-delay: -0.80s"></div>
+
+<div class="eq" style="flex-grow: 1; height: 50px; background: #2BB3FF; border-radius: 3px 3px 0 0; animation-delay: -0.04s"></div>
+
+<div class="eq" style="flex-grow: 1; height: 53px; background: #FFD23F; border-radius: 3px 3px 0 0; animation-delay: -0.18s"></div>
+
+<div class="eq" style="flex-grow: 1; height: 56px; background: #2BB3FF; border-radius: 3px 3px 0 0; animation-delay: -0.31s"></div>
+
+<div class="eq" style="flex-grow: 1; height: 25px; background: #2BB3FF; border-radius: 3px 3px 0 0; animation-delay: -0.45s"></div>
+
+<div class="eq" style="flex-grow: 1; height: 28px; background: #FFD23F; border-radius: 3px 3px 0 0; animation-delay: -0.59s"></div>
+
+<div class="eq" style="flex-grow: 1; height: 31px; background: #2BB3FF; border-radius: 3px 3px 0 0; animation-delay: -0.73s"></div>
+
+<div class="eq" style="flex-grow: 1; height: 34px; background: #2BB3FF; border-radius: 3px 3px 0 0; animation-delay: -0.86s"></div>
+
+<div class="eq" style="flex-grow: 1; height: 37px; background: #FFD23F; border-radius: 3px 3px 0 0; animation-delay: -0.10s"></div>
+
+<div class="eq" style="flex-grow: 1; height: 40px; background: #2BB3FF; border-radius: 3px 3px 0 0; animation-delay: -0.24s"></div>
+
+<div class="eq" style="flex-grow: 1; height: 43px; background: #2BB3FF; border-radius: 3px 3px 0 0; animation-delay: -0.37s"></div>
+
+<div class="eq" style="flex-grow: 1; height: 46px; background: #FFD23F; border-radius: 3px 3px 0 0; animation-delay: -0.51s"></div>
+
+<div class="eq" style="flex-grow: 1; height: 49px; background: #2BB3FF; border-radius: 3px 3px 0 0; animation-delay: -0.65s"></div>
+
+<div class="eq" style="flex-grow: 1; height: 52px; background: #2BB3FF; border-radius: 3px 3px 0 0; animation-delay: -0.78s"></div>
+
+<div class="eq" style="flex-grow: 1; height: 55px; background: #FFD23F; border-radius: 3px 3px 0 0; animation-delay: -0.02s"></div>
+
+<div class="eq" style="flex-grow: 1; height: 24px; background: #2BB3FF; border-radius: 3px 3px 0 0; animation-delay: -0.16s"></div>
+
+<div class="eq" style="flex-grow: 1; height: 27px; background: #2BB3FF; border-radius: 3px 3px 0 0; animation-delay: -0.29s"></div>
+
+<div class="eq" style="flex-grow: 1; height: 30px; background: #FFD23F; border-radius: 3px 3px 0 0; animation-delay: -0.43s"></div>
+
+<div class="eq" style="flex-grow: 1; height: 33px; background: #2BB3FF; border-radius: 3px 3px 0 0; animation-delay: -0.57s"></div>
+
+<div class="eq" style="flex-grow: 1; height: 36px; background: #2BB3FF; border-radius: 3px 3px 0 0; animation-delay: -0.71s"></div>
+
+<div class="eq" style="flex-grow: 1; height: 39px; background: #FFD23F; border-radius: 3px 3px 0 0; animation-delay: -0.84s"></div>
+
+<div class="eq" style="flex-grow: 1; height: 42px; background: #2BB3FF; border-radius: 3px 3px 0 0; animation-delay: -0.08s"></div>
+
+<div class="eq" style="flex-grow: 1; height: 45px; background: #2BB3FF; border-radius: 3px 3px 0 0; animation-delay: -0.22s"></div>
+
+<div class="eq" style="flex-grow: 1; height: 48px; background: #FFD23F; border-radius: 3px 3px 0 0; animation-delay: -0.35s"></div>
+
+<div class="eq" style="flex-grow: 1; height: 51px; background: #2BB3FF; border-radius: 3px 3px 0 0; animation-delay: -0.49s"></div>
+
+<div class="eq" style="flex-grow: 1; height: 54px; background: #2BB3FF; border-radius: 3px 3px 0 0; animation-delay: -0.63s"></div>
+
+<div class="eq" style="flex-grow: 1; height: 57px; background: #FFD23F; border-radius: 3px 3px 0 0; animation-delay: -0.77s"></div>
+
+<div class="eq" style="flex-grow: 1; height: 26px; background: #2BB3FF; border-radius: 3px 3px 0 0; animation-delay: -0.00s"></div>
+
+<div class="eq" style="flex-grow: 1; height: 29px; background: #2BB3FF; border-radius: 3px 3px 0 0; animation-delay: -0.14s"></div>
+
+</div>
+</div>
+</div></body></html>
