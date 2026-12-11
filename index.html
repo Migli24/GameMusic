@@ -3224,6 +3224,9 @@ function pickLine(L, dur, tr, loose) {
       if (cnt[norm(l.text)] > (loose ? 3 : 2) || stop > (loose ? 2 : 1) || avg < (loose ? 3.2 : 3.6)) return false;
     }
     if (T.length >= 3 && norm(l.text).includes(T)) return false;               // pas le titre du son
+    // pas de gimmick au milieu (« ouais », « okay »…), pas de signature d'artiste (« N.A.P.S »)
+    if (w.slice(1, -1).some((x) => GIMMICK.has(x))) return false;
+    if (wordsOf(l.text).some((x) => /^([A-Za-z]\.){2,}/.test(bare(x)) || artistsOf(tr.a).some((a) => a.length >= 3 && norm(bare(x).replace(/\./g, '')) === a))) return false;
     for (let x = Math.max(0, k - 5); x < k; x++) if (jac(w, ws(L[x])) > 0.5) return false; // pas une phrase déjà affichée juste avant
     if (/^(yeah|ouh|oh|hey|ah|eh|na|la|ouais)\b/i.test(norm(l.text)) && u < 5) return false;
     return true;
