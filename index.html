@@ -2911,9 +2911,9 @@ function shortInfo() {
   if (!$('#cfgShort').checked) { say(''); return; }
   if (isParoles()) {
     const nm = S.tracks.filter((t) => t.type === 'normal'), pk = shortPick(nm.length).slice(0, 3);
-    const ts = pk.length ? pk.map((k) => nm[k - 1]) : nm.slice((parseInt($('#cfgFrom').value) || 1) - 1).slice(0, 2);
-    const sec = 7 + ts.length * 19;
-    say('Short paroles : ' + ts.map((t) => t.t).join(', ') + ', environ ' + sec + ' s.' + (sec > 58 ? ' ⚠ Plus d’1 minute : garde 2 sons.' : ''));
+    const ts = pk.length ? pk.map((k) => nm[k - 1]) : nm.slice((parseInt($('#cfgFrom').value) || 1) - 1).slice(0, 3);
+    const sec = 7 + ts.length * 15;
+    say('Short paroles : ' + ts.map((t) => t.t).join(', ') + ', environ ' + sec + ' s (au plus 58 s).');
     return;
   }
   const pick = shortPick(S.tracks.filter((t) => t.type === 'normal').length);
@@ -3338,10 +3338,10 @@ async function playLyric(tr, nextTr, num, total) {
   if (tr.po != null) sh = +tr.po;
   pShift = sh; pTrack = tr;
   // on affiche les phrases qui précèdent (3, jusqu'à 5 pour avoir ~8 s de musique) et la musique démarre sur la première affichée
-  let kd = Math.max(0, k - (SHORT ? 2 : 3)); while (kd > 0 && k - kd < 6 && L[k].t - L[kd].t < (SHORT ? 6 : 8)) kd--;
+  let kd = Math.max(0, k - (SHORT ? 2 : 3)); while (kd > 0 && k - kd < 6 && L[k].t - L[kd].t < (SHORT ? 5 : 8)) kd--;
   const lineEnd = (x) => (L[x + 1] ? Math.min(L[x + 1].t, L[x].t + 9) : L[x].t + 5);
   const tCut = L[k].t - 0.2; // même coupure que celle validée au calage
-  const startT = Math.max(0, L[kd].t + sh - 0.8);
+  const startT = Math.max(0, SHORT ? Math.max(L[kd].t - 0.8, L[k].t - 5.5) + sh : L[kd].t + sh - 0.8); // Short : 5,5 s de musique au plus avant le trou
   const rows = [];
   for (let x = kd; x < k; x++) {
     const d = document.createElement('div'); d.className = 'prow'; d.textContent = L[x].text;
@@ -3380,14 +3380,16 @@ async function playLyric(tr, nextTr, num, total) {
   $('#psState').textContent = 'À TOI ! CHANTE LA SUITE'; $('#psDot').style.background = '#FFD23F';
   $('#psBips').classList.remove('hide');
   const bips = $$('#psBips .pbip');
-  for (let b = 0; b < 5; b++) { bips[b].classList.add(b === 4 ? 'go' : 'on'); beep(b === 4 ? 1320 : 880, b === 4 ? 420 : 160); await wait(1000); }
+  const nb = SHORT ? 3 : 5; // Short : 3 bips
+  bips.forEach((x, i) => { x.style.display = i < nb ? '' : 'none'; });
+  for (let b = 0; b < nb; b++) { bips[b].classList.add(b === nb - 1 ? 'go' : 'on'); beep(b === nb - 1 ? 1320 : 880, b === nb - 1 ? 420 : 160); await wait(1000); }
   // 3. la réponse, puis au moins 12 s de musique : phrase suivante forte, celle d'après en fondu
   $('#psBips').classList.add('hide');
   $('#psState').textContent = 'LA MUSIQUE REPREND · LA RÉPONSE'; $('#psDot').style.background = '#3BD16F';
   try { o.p.seekTo(Math.max(0, L[k].t + pShift - 0.15), true); o.p.playVideo(); } catch (e) {}
   $('#psDisc').classList.remove('stop'); $('#psEq').classList.remove('stop');
   { const sl = $$('#psSlots .pslot'), span = Math.min(3, Math.max(1, (lineEnd(k) - L[k].t) * 0.7)) * 1000; sl.forEach((x, i) => setTimeout(() => x.classList.add('show'), 150 + span * i / Math.max(1, sl.length))); }
-  const tEnd = SHORT ? Math.max(L[k].t + 5, lineEnd(k) + 1.5) : Math.max(L[k].t + 7.5, lineEnd(k) + 3.5), tFade = tEnd - (SHORT ? 1.5 : 2.5);
+  const tEnd = SHORT ? Math.min(L[k].t + 5, Math.max(L[k].t + 4, lineEnd(k) + 0.8)) : Math.max(L[k].t + 7.5, lineEnd(k) + 3.5), tFade = tEnd - (SHORT ? 1.5 : 2.5);
   let fading = false; const t1 = Date.now();
   for (;;) {
     guard();
@@ -3406,7 +3408,7 @@ async function runParoles(preview, test) {
   if (!ytReady) { say('YouTube pas encore prêt, réessaie dans quelques secondes.'); return; }
   running = true; abortFlag = false; skipFlag = false; failures = [];
   SHORT = $('#cfgShort').checked;
-  T = SHORT ? { intro: 2500, rules: 0, end: 4500 } : preview ? { intro: 2000, rules: 2500, end: 4000 } : { intro: 6000, rules: 7000, end: 15000 };
+  T = SHORT ? { intro: 2500, rules: 0, end: 4000 } : preview ? { intro: 2000, rules: 2500, end: 4000 } : { intro: 6000, rules: 7000, end: 15000 };
   $('#show').classList.toggle('short', SHORT); $('#show').classList.add('pmode'); $('#show').classList.toggle('preview', !!preview); $('#ctrl').classList.toggle('hide', !preview);
   const lvl = String(S.lvl || (PRESETS[PRESET] || {}).lvl || 'FACILE').toUpperCase();
   $('#show').classList.remove('pt-facile', 'pt-moyen', 'pt-difficile'); $('#show').classList.add('pt-' + (lvl === 'MOYEN' ? 'moyen' : lvl === 'DIFFICILE' ? 'difficile' : 'facile'));
@@ -3414,9 +3416,9 @@ async function runParoles(preview, test) {
   setPause(false); actx = actx || new AudioContext(); try { await actx.resume(); } catch (e) {}
   const from0 = Math.max(1, parseInt($('#cfgFrom').value) || 1);
   const allP = S.tracks.filter((t) => t.type === 'normal');
-  // Short : 2 sons (ou les n° précis, 3 au maximum) pour rester sous 1 minute
+  // Short : 3 sons (ou les n° précis, 3 au maximum) pour rester sous 1 minute
   const pickP = shortPick(allP.length).slice(0, 3);
-  const list = !SHORT ? allP : pickP.length ? pickP.map((n) => allP[n - 1]) : allP.slice(from0 - 1, from0 + 1);
+  const list = !SHORT ? allP : pickP.length ? pickP.map((n) => allP[n - 1]) : allP.slice(from0 - 1, from0 + 2);
   if (SHORT && !list.length) { running = false; say('Aucun son à partir du n°' + from0 + '.'); return; }
   if (SHORT) { $('#fpTitle').textContent = S.title; $('#fFull').textContent = allP.length + ' SONS SUR LA CHAÎNE'; }
   list.forEach((t) => { delete t._plan; });
