@@ -133,6 +133,7 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
 .pkar{position:relative;display:inline-block;white-space:nowrap}
 .pkar::after{content:attr(data-t);position:absolute;left:0;top:0;white-space:nowrap;overflow:hidden;color:var(--phi);width:0}
 .pkar.go::after{animation:pfill var(--dur,4s) linear forwards}
+.pkar.done::after{animation:none;width:100%}
 @keyframes pfill{from{width:0}to{width:100%}}
 .pslot{display:inline-flex;flex-direction:column;align-items:center;width:44px}
 .pslot b{font-family:'Permanent Marker',cursive;font-weight:400;color:var(--phi);text-shadow:0 3px 10px rgba(0,0,0,.35);font-size:66px;line-height:1.1;height:74px;opacity:0}
@@ -3268,7 +3269,7 @@ async function planLyric(tr, cd) {
   return (tr._plan = { cd, L, k, dur: ly.dur, vis: '', hid: wordsOf(L[k].text).map(bare).filter(Boolean) });
 }
 function beep(f, ms) {
-  try { actx = actx || new AudioContext(); const o = actx.createOscillator(), g = actx.createGain(); o.type = 'square'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.18, actx.currentTime + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + ms / 1000); o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + ms / 1000 + 0.05); } catch (e) {}
+  try { actx = actx || new AudioContext(); const o = actx.createOscillator(), g = actx.createGain(); o.type = 'square'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.05, actx.currentTime + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + ms / 1000); o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + ms / 1000 + 0.05); } catch (e) {}
 }
 function setLine(el, txt, kar, dur) {
   el.classList.remove('pkar', 'go'); el.style.removeProperty('--dur'); el.removeAttribute('data-t');
@@ -3334,7 +3335,9 @@ async function playLyric(tr, nextTr, num, total) {
   const now = () => { try { return o.p.getCurrentTime() - pShift; } catch (e) { return 0; } };
   const karaoke = (j, ct) => {
     const r = rows[j]; if (!r) return;
-    r.classList.add('pkar'); r.setAttribute('data-t', L[j].text); r.style.setProperty('--dur', Math.max(0.5, lineEnd(j) - Math.max(ct, L[j].t)).toFixed(2) + 's'); r.classList.remove('go'); void r.offsetWidth; r.classList.add('go');
+    const sung = Math.min(lineEnd(j), L[j].t + Math.max(0.8, L[j].text.length * 0.068 + 0.25));
+    const endT = Math.min(sung, tCut - 0.05);
+    r.classList.add('pkar'); r.setAttribute('data-t', L[j].text); r.style.setProperty('--dur', Math.max(0.3, endT - Math.max(ct, L[j].t)).toFixed(2) + 's'); r.classList.remove('go'); void r.offsetWidth; r.classList.add('go');
   };
   // 1. on chante avec les paroles
   let shown = -2; const t0 = Date.now(), maxMs = (tCut + sh - startT + 10) * 1000;
@@ -3350,6 +3353,7 @@ async function playLyric(tr, nextTr, num, total) {
   }
   // 2. le trou : la musique se coupe, 5 bips
   try { o.p.pauseVideo(); } catch (e) {}
+  for (let x = kd; x < k; x++) if (rows[x]) { if (!rows[x].classList.contains('pkar')) { rows[x].classList.add('pkar'); rows[x].setAttribute('data-t', L[x].text); } rows[x].classList.add('done'); }
   $('#psDisc').classList.add('stop');
   layout(k); $('#psEq').classList.add('stop');
   $('#psState').textContent = 'À TOI ! CHANTE LA SUITE'; $('#psDot').style.background = '#FFD23F';
