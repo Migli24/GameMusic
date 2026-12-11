@@ -1485,10 +1485,10 @@ const PL_EXTRA = [
 ];
 // Facile : les sons de rap FR 2020-2026 les plus streamés, artistes variés
 const PL_FIND = (t) => { const r = [DEFAULT, MOYEN, DIFFICILE].map((P) => P.tracks.find((x) => x[1] === t)).find(Boolean) || PL_EXTRA.find((x) => x[1] === t); return r ? ['normal'].concat(r.slice(1)) : r; };
-const PL_V1 = ['Jefe', 'Ciel', 'La Kiffance', 'Bolide allemand', 'Djomb', 'Petrouchka', 'Casanova', 'Ninao', 'Se Grita', 'Notre Dame', 'Tout va bien', 'Laboratoire', 'Petit génie', 'Mona Lisa', 'Pilé', "L'odeur de l'essence", 'Sois pas timide', 'Meuda', 'Cartier Santos', 'Pétunias'];
+const PL_V1 = ['Jefe', 'Ciel', 'La Kiffance', 'Bolide allemand', 'Djomb', 'Petrouchka', 'Casanova', 'Ninao', 'Se Grita', 'Notre Dame', 'Tout va bien', 'Laboratoire', 'Petit génie', 'Mona Lisa', 'Pilé', "L'odeur de l'essence", 'Cœur de ice', 'Meuda', 'Cartier Santos', 'Pétunias'];
 const PL_V2 = ['Lettre à une femme', 'Spider', 'Macaroni', 'DIE', 'Air Force Blanche', 'Mon poto', 'Saiyan', 'Nocif', 'Je veux que toi', 'Slide', 'Toute la journée', 'KYKY2BONDY', 'Location', 'Adriano', 'Position', 'Mélanine', 'Demain', '4MOTION', 'Maladie', 'Trop parler'];
 const PL1 = {
-  name: 'pl1', group: 'Complète les paroles', label: 'Paroles · Rap FR 2020-2026 · Facile · Vol. 1', mode: 'paroles', lvl: 'FACILE', bake: 7,
+  name: 'pl1', group: 'Complète les paroles', label: 'Paroles · Rap FR 2020-2026 · Facile · Vol. 1', mode: 'paroles', lvl: 'FACILE', bake: 8,
   title: 'RAP FR 2020-2026 · VOL.1', color: '#FF4B1F', q: 14, a: 7, next: 'COMPLÈTE LES PAROLES · RAP FR · VOL.2',
   intro: DEFAULT.intro,
   tracks: PL_V1.map(PL_FIND).filter(Boolean)
