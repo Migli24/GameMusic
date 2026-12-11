@@ -3318,7 +3318,7 @@ async function playLyric(tr, nextTr, num, total) {
   // on affiche les phrases qui précèdent (3, jusqu'à 5 pour avoir ~8 s de musique) et la musique démarre sur la première affichée
   let kd = Math.max(0, k - 3); while (kd > 0 && k - kd < 6 && L[k].t - L[kd].t < 8) kd--;
   const lineEnd = (x) => (L[x + 1] ? Math.min(L[x + 1].t, L[x].t + 9) : L[x].t + 5);
-  const tCut = L[k].t - 0.02; // même coupure que celle validée au calage
+  const tCut = L[k].t - 0.2; // même coupure que celle validée au calage
   const startT = Math.max(0, L[kd].t + sh - 0.8);
   const rows = [];
   for (let x = kd; x < k; x++) {
@@ -3359,7 +3359,7 @@ async function playLyric(tr, nextTr, num, total) {
   // 3. la réponse, puis au moins 12 s de musique : phrase suivante forte, celle d'après en fondu
   $('#psBips').classList.add('hide');
   $('#psState').textContent = 'LA MUSIQUE REPREND · LA RÉPONSE'; $('#psDot').style.background = '#3BD16F';
-  try { o.p.seekTo(Math.max(0, L[k].t + pShift - 0.05), true); o.p.playVideo(); } catch (e) {}
+  try { o.p.seekTo(Math.max(0, L[k].t + pShift - 0.15), true); o.p.playVideo(); } catch (e) {}
   $('#psDisc').classList.remove('stop'); $('#psEq').classList.remove('stop');
   { const sl = $$('#psSlots .pslot'), span = Math.min(3, Math.max(1, (lineEnd(k) - L[k].t) * 0.7)) * 1000; sl.forEach((x, i) => setTimeout(() => x.classList.add('show'), 150 + span * i / Math.max(1, sl.length))); }
   const tEnd = Math.max(L[k].t + 7.5, lineEnd(k) + 3.5), tFade = tEnd - 2.5;
@@ -3473,7 +3473,7 @@ $('#btnCal').addEventListener('click', async () => {
     const p = P[0].p; p.setVolume(100); p.unMute();
     let key = null;
     for (;;) {
-      const cut = L[k].t + sh;
+      const cut = L[k].t + sh - 0.2; // exactement la coupure de la vidéo
       $('#calHelp').innerHTML = 'Coupure : <b>' + fmt(sh) + '</b>' + (tr.po != null ? ' <span style="opacity:.7">(déjà calé)</span>' : '') +
         '<br>Ça doit couper <b>juste avant</b> le 1er mot jaune, puis repartir net dessus.' +
         '<br><b>←</b> couper plus tôt · <b>→</b> plus tard : 0,05 s (avec <b>Alt</b> 0,02 s, avec <b>Maj</b> 0,25 s) · <b>↓ ↑</b> 2 s si tu n’entends pas du tout la phrase · <b>R</b> réécouter · <b>Entrée</b> c’est bon';
@@ -3487,7 +3487,7 @@ $('#btnCal').addEventListener('click', async () => {
       // 2) un petit silence (le « trou »)
       if (!key) key = await pollKey(500);
       // 3) le début de la réponse
-      if (!key) { key = await seekPlay(cut - 0.05); if (!key) key = await pollKey(2200); p.pauseVideo(); }
+      if (!key) { key = await seekPlay(cut + 0.05); if (!key) key = await pollKey(2200); p.pauseVideo(); }
       if (!key) key = await pollKey(900);
       if (!key || key === 'again') continue;
       if (key === 'quit') break outer;
