@@ -1475,14 +1475,27 @@ const D20V3 = {
     ['normal','Savage Love (Laxed – Siren Beat)','Jason Derulo & Jawsh 685',2020,'Jvcv8trEuao',37.5],
   ]
 };
-const PL_PICK = [[DEFAULT, 'Jefe'], [MOYEN, 'Mon poto'], [DEFAULT, 'Bolide allemand'], [DEFAULT, 'La Kiffance'], [MOYEN, 'Kassav'], [DEFAULT, 'Djomb'], [DEFAULT, 'Petrouchka'], [MOYEN, 'Je veux que toi'], [DEFAULT, 'Casanova'], [DIFFICILE, 'Toute la journée'], [DEFAULT, 'Tout va bien'], [MOYEN, 'Europa'], [DEFAULT, 'Macaroni'], [DEFAULT, 'Ninao'], [MOYEN, 'Pétunias'], [DEFAULT, 'Notre Dame'], [DEFAULT, 'Air Force Blanche'], [MOYEN, 'Slide'], [DEFAULT, 'Meuda'], [MOYEN, 'Mami Wata']];
+// sons en plus (pas dans les blindtests)
+const PL_EXTRA = [
+  ['normal', 'Bande organisée', '13 Organisé', 2020, '-CVn3-3g_BI', 0],
+  ['normal', 'Se Grita', 'Morad ft. Jul', 2023, 'xUdwbCaJM_c', 0],
+  ['normal', 'Lettre à une femme', 'Ninho', 2020, 'ifNfpzkoY9s', 0],
+  ['normal', 'Spider', 'GIMS & Dystinct', 2024, 'NLXiGXbxl6Q', 0],
+  ['normal', 'Sois pas timide', 'GIMS', 2024, 'Sq5EDI7JktA', 0],
+  ['normal', 'Mona Lisa', 'Booba ft. JSX', 2021, 'Cp9pk-FkE6E', 0]
+];
+// Facile : les sons de rap FR 2020-2026 les plus streamés, artistes variés
+const PL_FIND = (t) => [DEFAULT, MOYEN, DIFFICILE].map((P) => P.tracks.find((x) => x[1] === t)).find(Boolean) || PL_EXTRA.find((x) => x[1] === t);
+const PL_V1 = ['Jefe', 'Bande organisée', 'La Kiffance', 'Bolide allemand', 'Djomb', 'Petrouchka', 'Casanova', 'Ninao', 'Se Grita', 'Notre Dame', 'Tout va bien', 'Laboratoire', 'Petit génie', 'Mona Lisa', 'Pilé', "L'odeur de l'essence", 'Sois pas timide', 'Meuda', 'Cartier Santos', 'Pétunias'];
+const PL_V2 = ['Lettre à une femme', 'Spider', 'Macaroni', 'DIE', 'Air Force Blanche', 'Mon poto', 'Saiyan', 'Nocif', 'Je veux que toi', 'Slide', 'Toute la journée', 'KYKY2BONDY', 'Location', 'Adriano', 'Position', 'Mélanine', 'Demain', '4MOTION', 'Maladie', 'Trop parler'];
 const PL1 = {
-  name: 'pl1', group: 'Complète les paroles', label: 'Paroles · Rap FR 2020-2026 · Facile', mode: 'paroles', lvl: 'FACILE', bake: 4,
-  title: 'RAP FR 2020-2026', color: '#FF4B1F', q: 14, a: 7, next: 'COMPLÈTE LES PAROLES · RAP FR · MOYEN',
+  name: 'pl1', group: 'Complète les paroles', label: 'Paroles · Rap FR 2020-2026 · Facile · Vol. 1', mode: 'paroles', lvl: 'FACILE', bake: 5,
+  title: 'RAP FR 2020-2026 · VOL.1', color: '#FF4B1F', q: 14, a: 7, next: 'COMPLÈTE LES PAROLES · RAP FR · VOL.2',
   intro: DEFAULT.intro,
-  tracks: PL_PICK.map(([P, t]) => P.tracks.find((x) => x[1] === t)).filter(Boolean)
+  tracks: PL_V1.map(PL_FIND).filter(Boolean)
 };
-const PRESETS = { facile: DEFAULT, moyen: MOYEN, difficile: DIFFICILE, r1520f: R1520F, r1520m: R1520M, r1520d: R1520D, fam1: FAM1, fam2: FAM2, fam3: FAM3, d80v1: D80V1, d80v2: D80V2, d80v3: D80V3, d90v1: D90V1, d90v2: D90V2, d90v3: D90V3, d00v1: D00V1, d00v2: D00V2, d00v3: D00V3, d10v1: D10V1, d10v2: D10V2, d10v3: D10V3, d20v1: D20V1, d20v2: D20V2, d20v3: D20V3, pl1: PL1 };
+const PL2 = Object.assign({}, PL1, { name: 'pl2', label: 'Paroles · Rap FR 2020-2026 · Facile · Vol. 2', title: 'RAP FR 2020-2026 · VOL.2', next: 'COMPLÈTE LES PAROLES · RAP FR · MOYEN', tracks: PL_V2.map(PL_FIND).filter(Boolean) });
+const PRESETS = { facile: DEFAULT, moyen: MOYEN, difficile: DIFFICILE, r1520f: R1520F, r1520m: R1520M, r1520d: R1520D, fam1: FAM1, fam2: FAM2, fam3: FAM3, d80v1: D80V1, d80v2: D80V2, d80v3: D80V3, d90v1: D90V1, d90v2: D90V2, d90v3: D90V3, d00v1: D00V1, d00v2: D00V2, d00v3: D00V3, d10v1: D10V1, d10v2: D10V2, d10v3: D10V3, d20v1: D20V1, d20v2: D20V2, d20v3: D20V3, pl1: PL1, pl2: PL2 };
 // sans préparation : accéléré x2, envers remplacé par un ralenti x0,5 (YouTube ne fait pas mieux)
 const rateOf = (tr) => tr.type === 'accelere' ? 2 : (tr.type === 'ralenti' || tr.type === 'envers') ? 0.5 : 1;
 const TYPES = { normal:'Titre', accelere:'Bonus accéléré', envers:"Bonus à l'envers", ralenti:'Bonus ralenti', puzzle:'Bonus 10 × 1 s' };
@@ -3402,7 +3415,7 @@ async function runParoles(preview, test) {
     if (p.err) { out.textContent += tr.t + ' ¦ ERR ' + p.err + '\n'; continue; }
     const L = p.L, k = p.k, nx = L[k + 1] ? L[k + 1].t : 0;
     let k0 = Math.max(0, k - 2); while (k0 > 0 && L[k].t - L[k0].t < 12) k0--;
-    out.textContent += tr.t + ' ¦ t=' + L[k].t.toFixed(1) + ' ¦ mots=' + p.hid.length + ' ¦ lettres=' + p.hid.join('').length + ' ¦ visibles=' + p.vis.split(' ').length + ' ¦ ligne=' + (nx - L[k].t).toFixed(1) + 's ¦ contexte=' + (L[k].t - L[k0].t).toFixed(1) + 's ¦ après=' + ((L[k + 3] ? L[k + 3].t : nx + 4) - L[k].t).toFixed(1) + 's ¦ dur=' + p.dur + '\n';
+    out.textContent += tr.t + ' ¦ t=' + L[k].t.toFixed(1) + ' ¦ mots=' + p.hid.length + ' ¦ lettres=' + p.hid.join('').length + ' ¦ visibles=' + p.vis.split(' ').length + ' ¦ ligne=' + (nx - L[k].t).toFixed(1) + 's ¦ contexte=' + (L[k].t - L[k0].t).toFixed(1) + 's ¦ après=' + ((L[k + 3] ? L[k + 3].t : nx + 4) - L[k].t).toFixed(1) + 's ¦ dur=' + p.dur + (L[k].seg ? ' | morceau' + (L[k].ap ? ' estimé' : ' exact') : '') + (/[?&]txt=1/.test(location.search) ? ' | « ' + L[k].text + ' »' : '') + '\n';
   }
   out.textContent += 'FIN\n';
 })();
@@ -3465,7 +3478,7 @@ $('#btnCal').addEventListener('click', async () => {
   say('Calage terminé : ' + done + ' son(s) calé(s). C’est enregistré, tu peux lancer l’aperçu ou l’enregistrement.');
 });
 
-window.GM = { rowFit, show, setLine, fit, isParoles, pickLine, planLyric, get S() { return S; } };
+window.GM = { rowFit, show, setLine, fit, isParoles, pickLine, planLyric, splitLines, PRESETS, get S() { return S; } };
 loadCfg();
 renderRows();
 }
