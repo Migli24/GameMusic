@@ -3318,7 +3318,7 @@ async function playLyric(tr, nextTr, num, total) {
   // on affiche les phrases qui précèdent (3, jusqu'à 5 pour avoir ~8 s de musique) et la musique démarre sur la première affichée
   let kd = Math.max(0, k - 3); while (kd > 0 && k - kd < 6 && L[k].t - L[kd].t < 8) kd--;
   const lineEnd = (x) => (L[x + 1] ? Math.min(L[x + 1].t, L[x].t + 9) : L[x].t + 5);
-  const tCut = L[k].t - 0.2;
+  const tCut = L[k].t - 0.02; // même coupure que celle validée au calage
   const startT = Math.max(0, L[kd].t + sh - 0.8);
   const rows = [];
   for (let x = kd; x < k; x++) {
@@ -3341,7 +3341,9 @@ async function playLyric(tr, nextTr, num, total) {
   for (;;) {
     guard();
     const ct = now();
-    if (ct >= tCut - 0.08 || Date.now() - t0 > maxMs) break;
+    if (Date.now() - t0 > maxMs) break;
+    // dernière ligne droite : on attend pile le temps qu'il reste (plus précis que de surveiller)
+    if (tCut - ct < 0.4) { await wait(Math.max(0, (tCut - ct) * 1000 - 20)); break; }
     let j = -1; for (let x = kd; x < k; x++) if (L[x].t <= ct + 0.05) j = x;
     if (j !== shown) { shown = j; layout(j); if (j >= kd) karaoke(j, ct); }
     await wait(80);
@@ -3357,7 +3359,7 @@ async function playLyric(tr, nextTr, num, total) {
   // 3. la réponse, puis au moins 12 s de musique : phrase suivante forte, celle d'après en fondu
   $('#psBips').classList.add('hide');
   $('#psState').textContent = 'LA MUSIQUE REPREND · LA RÉPONSE'; $('#psDot').style.background = '#3BD16F';
-  try { o.p.seekTo(Math.max(0, L[k].t + pShift - 0.15), true); o.p.playVideo(); } catch (e) {}
+  try { o.p.seekTo(Math.max(0, L[k].t + pShift - 0.05), true); o.p.playVideo(); } catch (e) {}
   $('#psDisc').classList.remove('stop'); $('#psEq').classList.remove('stop');
   { const sl = $$('#psSlots .pslot'), span = Math.min(3, Math.max(1, (lineEnd(k) - L[k].t) * 0.7)) * 1000; sl.forEach((x, i) => setTimeout(() => x.classList.add('show'), 150 + span * i / Math.max(1, sl.length))); }
   const tEnd = Math.max(L[k].t + 7.5, lineEnd(k) + 3.5), tFade = tEnd - 2.5;
@@ -3439,7 +3441,7 @@ async function runParoles(preview, test) {
 let calPend = null;
 addEventListener('keydown', (e) => {
   if ($('#calBox').classList.contains('hide')) return;
-  const k = e.key === ' ' ? 'tap' : e.key === 'Enter' ? 'next' : e.key === 'Escape' ? 'quit' : e.key === 'ArrowLeft' ? (e.shiftKey ? 'l5' : 'l1') : e.key === 'ArrowRight' ? (e.shiftKey ? 'r5' : 'r1') : e.key === 'ArrowUp' ? 'u5' : e.key === 'ArrowDown' ? 'd5' : /^[rR]$/.test(e.key) ? 'again' : /^[sS]$/.test(e.key) ? 'skip' : null;
+  const k = e.key === ' ' ? 'tap' : e.key === 'Enter' ? 'next' : e.key === 'Escape' ? 'quit' : e.key === 'ArrowLeft' ? (e.shiftKey ? 'l5' : e.altKey ? 'l0' : 'l1') : e.key === 'ArrowRight' ? (e.shiftKey ? 'r5' : e.altKey ? 'r0' : 'r1') : e.key === 'ArrowUp' ? 'u5' : e.key === 'ArrowDown' ? 'd5' : /^[rR]$/.test(e.key) ? 'again' : /^[sS]$/.test(e.key) ? 'skip' : null;
   if (k) { e.preventDefault(); e.stopPropagation(); calPend = k; }
 }, true);
 [['Left', 'l1'], ['Right', 'r1'], ['Next', 'next'], ['Tap', 'tap'], ['Skip', 'skip'], ['Quit', 'quit']].forEach(([n, k]) => $('#cal' + n).addEventListener('click', () => { calPend = k; }));
@@ -3474,24 +3476,25 @@ $('#btnCal').addEventListener('click', async () => {
       const cut = L[k].t + sh;
       $('#calHelp').innerHTML = 'Coupure : <b>' + fmt(sh) + '</b>' + (tr.po != null ? ' <span style="opacity:.7">(déjà calé)</span>' : '') +
         '<br>Ça doit couper <b>juste avant</b> le 1er mot jaune, puis repartir net dessus.' +
-        '<br><b>←</b> couper plus tôt · <b>→</b> plus tard (0,1 s, avec <b>Maj</b> 0,5 s) · <b>↓ ↑</b> sauter de 5 s si tu n’entends pas du tout la phrase · <b>R</b> réécouter · <b>Entrée</b> c’est bon';
+        '<br><b>←</b> couper plus tôt · <b>→</b> plus tard : 0,05 s (avec <b>Alt</b> 0,02 s, avec <b>Maj</b> 0,25 s) · <b>↓ ↑</b> 2 s si tu n’entends pas du tout la phrase · <b>R</b> réécouter · <b>Entrée</b> c’est bon';
       // 1) les 4 s avant la coupure (on attend que YouTube soit vraiment reparti au bon endroit)
       const ct = () => { try { return p.getCurrentTime(); } catch (e) { return 0; } };
       const seekPlay = async (t) => { p.seekTo(Math.max(0, t), true); p.playVideo(); return pollKey(3000, () => { try { return p.getPlayerState() === 1 && Math.abs(ct() - Math.max(0, t)) < 1; } catch (e) { return false; } }); };
-      key = await seekPlay(cut - 4);
-      if (!key) key = await pollKey(7000, () => ct() >= cut - 0.03);
+      key = await seekPlay(cut - 3);
+      if (!key) key = await pollKey(7000, () => cut - ct() < 0.4);
+      if (!key) key = await pollKey(Math.max(0, (cut - ct()) * 1000 - 20));
       p.pauseVideo();
       // 2) un petit silence (le « trou »)
       if (!key) key = await pollKey(500);
       // 3) le début de la réponse
-      if (!key) { key = await seekPlay(cut); if (!key) key = await pollKey(2200); p.pauseVideo(); }
+      if (!key) { key = await seekPlay(cut - 0.05); if (!key) key = await pollKey(2200); p.pauseVideo(); }
       if (!key) key = await pollKey(900);
       if (!key || key === 'again') continue;
       if (key === 'quit') break outer;
       if (key === 'skip') break;
       if (key === 'next') { tr.po = Math.round(sh * 100) / 100; save(); done++; break; }
       if (key === 'tap') { try { sh = Math.round((p.getCurrentTime() - 0.18 - L[k].t) * 100) / 100; } catch (e) {} continue; }
-      sh = Math.round((sh + ({ l1: -0.1, r1: 0.1, l5: -0.5, r5: 0.5, d5: -5, u5: 5 }[key] || 0)) * 100) / 100;
+      sh = Math.round((sh + ({ l0: -0.02, r0: 0.02, l1: -0.05, r1: 0.05, l5: -0.25, r5: 0.25, d5: -2, u5: 2 }[key] || 0)) * 100) / 100;
     }
   }
   try { P[0].p.pauseVideo(); } catch (e) {}
