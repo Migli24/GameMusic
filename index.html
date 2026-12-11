@@ -3122,7 +3122,8 @@ const bare = (w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
 // On cache la fin de la phrase : 3 à 6 mots (5 le plus souvent).
 const STOPW = new Set('le la les l de des du d un une et a en je j tu il elle on y ca ce c qu que qui pas ne n me m te t se s mon ma mes ton ta tes son sa ses est dans sur pour avec moi toi lui nous vous ils au aux'.split(' '));
 // phrases choisies à la main (temps de la phrase dans les paroles)
-const PL_FIX = { 'jefe|ninho': 63.5 };
+const PL_FIX = {};
+const PL_AVOID = { 'jefe|ninho': [96.9] };
 const hideCount = (n) => Math.max(3, Math.min(6, n >= 8 ? 5 + (n >= 11 ? 1 : 0) : n - 2));
 function pickLine(L, dur, tr, loose) {
   const cnt = {}; L.forEach((l) => { const n = norm(l.text); cnt[n] = (cnt[n] || 0) + 1; });
@@ -3131,12 +3132,12 @@ function pickLine(L, dur, tr, loose) {
   const jac = (a, b) => { const A = new Set(a), B = new Set(b); let i = 0; A.forEach((x) => { if (B.has(x)) i++; }); return i / Math.max(1, new Set([...A, ...B]).size); };
   const ok = (l, k) => {
     const w = ws(l), n = w.length, u = new Set(w).size, D = L[k + 1] ? L[k + 1].t - l.t : 0;
-    if (n < 3 || n > (loose ? 12 : 10) || l.text.length > 70 || l.t < (loose ? 12 : 20) || l.t > dur - 15 || D < (loose ? 1.5 : 2) || D > 9 || k < 3) return false;
+    if (n < 3 || n > 7 || l.text.length > 70 || l.t < (loose ? 12 : 20) || l.t > dur - 15 || D < (loose ? 1.5 : 2) || D > 9 || k < 3) return false;
     if (L[k].t - L[k - 1].t < 1.2 || wordsOf(l.text).some((x) => bare(x).length > 14)) return false;
     if (u < 3 || u / n < 0.75) return false;                                  // pas de « billets mauves billets mauves »
     if (u <= 4) { // phrase courte : seulement si elle n'est pas évidente (pas répétée, de vrais mots)
       const stop = w.filter((x) => STOPW.has(x)).length, avg = w.join('').length / n;
-      if (cnt[norm(l.text)] > 2 || stop > 1 || avg < 3.8) return false;
+      if (cnt[norm(l.text)] > (loose ? 3 : 2) || stop > (loose ? 2 : 1) || avg < (loose ? 3.2 : 3.6)) return false;
     }
     if (T.length >= 3 && norm(l.text).includes(T)) return false;               // pas le titre du son
     for (let x = Math.max(0, k - 5); x < k; x++) if (jac(w, ws(L[x])) > 0.5) return false; // pas une phrase déjà affichée juste avant
@@ -3147,10 +3148,11 @@ function pickLine(L, dur, tr, loose) {
   if (fix != null) { const k = L.findIndex((l) => Math.abs(l.t - fix) < 0.6); if (k >= 0) return k; }
   // longueur visée qui varie d'un son à l'autre : courtes (3-4, pas évidentes), moyennes (5-6), longues (7-9)
   let h = 0; for (const ch of coverKey(tr)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  const band = [[3, 4], [5, 6], [5, 6], [7, 9]][h % 4];
+  const band = [[3, 4], [4, 5], [5, 6], [6, 7]][h % 4];
   let best = -1, bs = -1e9;
   L.forEach((l, k) => {
     if (!ok(l, k)) return;
+    if ((PL_AVOID[coverKey(tr)] || []).some((t) => Math.abs(l.t - t) < 0.6)) return;
     const c = cnt[norm(l.text)], u = new Set(ws(l)).size;
     // une phrase connue (refrain ou début de couplet marquant), avec du vrai texte à retrouver
     const sc = (c === 2 ? 1.2 : c >= 3 ? 0.6 : 0) + (u >= band[0] && u <= band[1] ? 3 : -0.6 * Math.min(Math.abs(u - band[0]), Math.abs(u - band[1])))
