@@ -1475,9 +1475,9 @@ const D20V3 = {
     ['normal','Savage Love (Laxed – Siren Beat)','Jason Derulo & Jawsh 685',2020,'Jvcv8trEuao',37.5],
   ]
 };
-const PL_PICK = [[DEFAULT, 'Jefe'], [MOYEN, 'Pétunias'], [DIFFICILE, 'Toute la journée'], [DEFAULT, 'La Kiffance'], [MOYEN, 'Kassav'], [MOYEN, 'Je veux que toi'], [DEFAULT, 'Djomb'], [DIFFICILE, 'Cette fille'], [MOYEN, 'Mon poto'], [DEFAULT, 'Pélican'], [MOYEN, 'Trop parler'], [DIFFICILE, 'Special'], [DEFAULT, 'Pocahontas'], [MOYEN, 'Fade Up'], [MOYEN, 'Europa'], [DEFAULT, 'Bolide allemand'], [MOYEN, 'Nocif'], [DIFFICILE, 'Papillon'], [DEFAULT, 'Casanova'], [MOYEN, 'Slide']];
+const PL_PICK = [[DEFAULT, 'Jefe'], [MOYEN, 'Mon poto'], [DEFAULT, 'Bolide allemand'], [DEFAULT, 'La Kiffance'], [MOYEN, 'Kassav'], [DEFAULT, 'Djomb'], [DEFAULT, 'Petrouchka'], [MOYEN, 'Je veux que toi'], [DEFAULT, 'Casanova'], [DIFFICILE, 'Toute la journée'], [DEFAULT, 'Tout va bien'], [MOYEN, 'Europa'], [DEFAULT, 'Macaroni'], [DEFAULT, 'Ninao'], [MOYEN, 'Pétunias'], [DEFAULT, 'Notre Dame'], [DEFAULT, 'Air Force Blanche'], [MOYEN, 'Slide'], [DEFAULT, 'Meuda'], [MOYEN, 'Mami Wata']];
 const PL1 = {
-  name: 'pl1', group: 'Complète les paroles', label: 'Paroles · Rap FR 2020-2026 · Facile', mode: 'paroles', lvl: 'FACILE', bake: 3,
+  name: 'pl1', group: 'Complète les paroles', label: 'Paroles · Rap FR 2020-2026 · Facile', mode: 'paroles', lvl: 'FACILE', bake: 4,
   title: 'RAP FR 2020-2026', color: '#FF4B1F', q: 14, a: 7, next: 'COMPLÈTE LES PAROLES · RAP FR · MOYEN',
   intro: DEFAULT.intro,
   tracks: PL_PICK.map(([P, t]) => P.tracks.find((x) => x[1] === t)).filter(Boolean)
@@ -3116,11 +3116,74 @@ async function lyricsOf(tr, cd) {
   }
   const c = LYR[k].slice(); const ref = cd || tr.d || 0;
   if (ref) c.sort((x, y) => Math.abs(x.duration - ref) - Math.abs(y.duration - ref));
-  const best = c[0], lines = [];
-  best.syncedLyrics.split('\n').forEach((l) => { const m = l.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/); if (m && m[3].trim()) lines.push({ t: +m[1] * 60 + +m[2], text: m[3].trim() }); });
-  lines.sort((a, b) => a.t - b.t);
+  const best = c[0], raw = [];
+  best.syncedLyrics.split('\n').forEach((l) => { const m = l.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/); if (m && m[3].trim()) raw.push({ t: +m[1] * 60 + +m[2], text: m[3].trim() }); });
+  raw.sort((a, b) => a.t - b.t);
+  if (raw.length < 6) return { err: 'paroles introuvables' };
+  // temps de chaque mot (si le site les a) pour couper au milieu d'une ligne
+  if (best.lyricsfile == null && !best._lfTried) {
+    best._lfTried = true;
+    try { const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 6000); const r = await fetch('https://lrclib.net/api/get/' + best.id, { signal: ac.signal }); const j = await r.json(); clearTimeout(tm); best.lyricsfile = j.lyricsfile || ''; } catch (e) {}
+  }
+  const lines = splitLines(raw, lfWords(best.lyricsfile || ''), best.duration);
   if (lines.length < 6) return { err: 'paroles introuvables' };
   return { lines, dur: best.duration, id: best.id };
+}
+// mots du fichier détaillé : [{ w, t }]
+function lfWords(lf) {
+  const out = []; if (!lf) return out;
+  const unq = (x) => { x = x.trim(); if (/^'.*'$/.test(x)) x = x.slice(1, -1).replace(/''/g, "'"); else if (/^".*"$/.test(x)) x = x.slice(1, -1); return x; };
+  const re = /\n\s+- text: (.*)\n\s+start_ms: (\d+)/g; let m;
+  const ws = lf.indexOf('words:') >= 0 ? lf : '';
+  while ((m = re.exec(ws))) { const w = norm(bare(unq(m[1]))); if (w) out.push({ w, t: +m[2] / 1000 }); }
+  return out;
+}
+// gimmicks / ad-libs : jamais affichés ni à trouver
+const GIMMICK = new Set('okay ok oké ouais ouai yeah yeh yea hey eh ah oh ouh han hein wow woah skrt skrrt brr binks gang yah ya yo wesh hmm mmh huh uh aha'.split(' '));
+// une ligne de paroles -> morceaux propres (coupés aux virgules si la ligne est longue)
+function splitLines(raw, LW, dur) {
+  const out = [];
+  raw.forEach((l, i) => {
+    const D = (raw[i + 1] ? raw[i + 1].t : Math.min(dur, l.t + 6)) - l.t;
+    // jetons sans les parenthèses (ad-libs)
+    const toks = []; let depth = 0, pos = 0;
+    l.text.split(/\s+/).filter(Boolean).forEach((w) => {
+      const open = (w.match(/\(/g) || []).length, close = (w.match(/\)/g) || []).length;
+      const inP = depth > 0 || open > 0; depth = Math.max(0, depth + open - close);
+      if (!inP) toks.push({ w, n: norm(bare(w)), pos }); pos += w.length + 1;
+    });
+    const tot = Math.max(1, pos);
+    // temps des mots : alignement sur le fichier détaillé, sinon estimation
+    let exact = false;
+    if (LW.length && toks.length) {
+      const a = toks.slice(0, 3).map((x) => x.n).join(' ');
+      let best = -1, bd = 4;
+      for (let j = 0; j < LW.length; j++) { if (Math.abs(LW[j].t - l.t) > bd) continue; if (LW.slice(j, j + 3).map((x) => x.w).join(' ') === a) { bd = Math.abs(LW[j].t - l.t); best = j; } }
+      if (best >= 0) {
+        const delta = l.t - LW[best].t; let j = best, okc = 0;
+        toks.forEach((tk) => { let f = -1; for (let q = j; q < Math.min(LW.length, j + 4); q++) if (LW[q].w === tk.n) { f = q; break; } if (f >= 0) { tk.t = LW[f].t + delta; j = f + 1; okc++; } });
+        exact = okc >= toks.length - 1;
+      }
+    }
+    const span = Math.min(D, l.text.length * 0.065 + 0.3);
+    toks.forEach((tk) => { if (tk.t == null || !exact) tk.t = l.t + span * tk.pos / tot; });
+    if (toks.length) toks[0].t = Math.min(toks[0].t, l.t);
+    // morceaux
+    let segs = [toks];
+    const real = toks.filter((x) => x.n && !GIMMICK.has(x.n)).length;
+    if (real > 7) {
+      segs = []; let cur = [];
+      toks.forEach((tk) => { cur.push(tk); if (/[,;:!?]$/.test(tk.w)) { segs.push(cur); cur = []; } });
+      if (cur.length) segs.push(cur);
+    }
+    const clean = (sg) => { sg = sg.slice(); while (sg.length && (!sg[0].n || GIMMICK.has(sg[0].n))) sg.shift(); while (sg.length && (!sg[sg.length - 1].n || GIMMICK.has(sg[sg.length - 1].n))) sg.pop(); return sg; };
+    segs = segs.map(clean).filter((sg) => sg.length);
+    // les petits bouts (1-2 mots) se collent au morceau d'à côté
+    const merged = [];
+    segs.forEach((sg) => { if (merged.length && (sg.length < 3 || merged[merged.length - 1].length < 3)) merged[merged.length - 1] = merged[merged.length - 1].concat(sg); else merged.push(sg); });
+    merged.forEach((sg, x) => out.push({ t: x === 0 ? l.t : sg[0].t, text: sg.map((tk) => tk.w).join(' ').replace(/[,;:]$/, ''), seg: merged.length > 1, ap: merged.length > 1 && x > 0 && !exact }));
+  });
+  return out.sort((a, b) => a.t - b.t);
 }
 const wordsOf = (txt) => String(txt).split(/\s+/).filter(Boolean);
 const bare = (w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
@@ -3129,9 +3192,9 @@ const bare = (w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
 const STOPW = new Set('le la les l de des du d un une et a en je j tu il elle on y ca ce c qu que qui pas ne n me m te t se s mon ma mes ton ta tes son sa ses est dans sur pour avec moi toi lui nous vous ils au aux'.split(' '));
 // phrases choisies à la main (temps de la phrase dans les paroles)
 const PL_FIX = {};
-const PL_AVOID = { 'jefe|ninho': [92.3, 96.9] };
+const PL_AVOID = {};
 // fenêtre où chante l'artiste (Jefe : le couplet de Ninho, pas l'extrait d'Aznavour)
-const PL_WIN = { 'jefe|ninho': [30, 80] };
+const PL_WIN = { 'jefe|ninho': [29, 77] };
 const hideCount = (n) => Math.max(3, Math.min(6, n >= 8 ? 5 + (n >= 11 ? 1 : 0) : n - 2));
 function pickLine(L, dur, tr, loose) {
   const cnt = {}; L.forEach((l) => { const n = norm(l.text); cnt[n] = (cnt[n] || 0) + 1; });
@@ -3140,8 +3203,8 @@ function pickLine(L, dur, tr, loose) {
   const jac = (a, b) => { const A = new Set(a), B = new Set(b); let i = 0; A.forEach((x) => { if (B.has(x)) i++; }); return i / Math.max(1, new Set([...A, ...B]).size); };
   const ok = (l, k) => {
     const w = ws(l), n = w.length, u = new Set(w).size, D = L[k + 1] ? L[k + 1].t - l.t : 0;
-    if (n < 3 || n > 7 || l.text.length > 70 || l.t < (loose ? 12 : 20) || l.t > dur - 15 || D < (loose ? 1.5 : 2) || D > 9 || k < 3) return false;
-    if (L[k].t - L[k - 1].t < 1.2 || wordsOf(l.text).some((x) => bare(x).length > 14)) return false;
+    if (n < 3 || n > 7 || l.text.length > 70 || l.t < (loose ? 12 : 20) || l.t > dur - 15 || D < (l.seg ? 1 : loose ? 1.5 : 2) || D > 9 || k < 3) return false;
+    if (L[k].t - L[k - 1].t < (l.seg ? 0.5 : 1.2) || wordsOf(l.text).some((x) => bare(x).length > 14)) return false;
     if (u < 3 || u / n < 0.75) return false;                                  // pas de « billets mauves billets mauves »
     if (u <= 4) { // phrase courte : seulement si elle n'est pas évidente (pas répétée, de vrais mots)
       const stop = w.filter((x) => STOPW.has(x)).length, avg = w.join('').length / n;
@@ -3156,7 +3219,7 @@ function pickLine(L, dur, tr, loose) {
   if (fix != null) { const k = L.findIndex((l) => Math.abs(l.t - fix) < 0.6); if (k >= 0) return k; }
   // longueur visée qui varie d'un son à l'autre : courtes (3-4, pas évidentes), moyennes (5-6), longues (7-9)
   let h = 0; for (const ch of coverKey(tr)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  const band = [[3, 4], [4, 5], [5, 6], [6, 7]][h % 4];
+  const band = [[3, 4], [3, 4], [4, 5], [3, 5], [5, 6], [6, 7]][h % 6];
   let best = -1, bs = -1e9;
   L.forEach((l, k) => {
     if (!ok(l, k)) return;
@@ -3165,7 +3228,7 @@ function pickLine(L, dur, tr, loose) {
     const c = cnt[norm(l.text)], u = new Set(ws(l)).size;
     // une phrase connue (refrain ou début de couplet marquant), avec du vrai texte à retrouver
     const sc = (c === 2 ? 1.2 : c >= 3 ? 0.6 : 0) + (u >= band[0] && u <= band[1] ? 3 : -0.6 * Math.min(Math.abs(u - band[0]), Math.abs(u - band[1])))
-      - Math.abs(l.t / dur - 0.35) * 3 - (L.slice(0, k).some((x) => norm(x.text) === norm(l.text)) ? 1 : 0);
+      - Math.abs(l.t / dur - 0.35) * 3 - (l.ap ? 1.5 : 0) - (L.slice(0, k).some((x) => norm(x.text) === norm(l.text)) ? 1 : 0);
     if (sc > bs) { bs = sc; best = k; }
   });
   return best < 0 && !loose ? pickLine(L, dur, tr, true) : best;
@@ -3227,7 +3290,7 @@ async function playLyric(tr, nextTr, num, total) {
   if (tr.po != null) sh = +tr.po;
   pShift = sh; pTrack = tr;
   // on affiche les phrases qui précèdent (3, jusqu'à 5 pour avoir ~8 s de musique) et la musique démarre sur la première affichée
-  let kd = Math.max(0, k - 3); while (kd > 0 && k - kd < 5 && L[k].t - L[kd].t < 8) kd--;
+  let kd = Math.max(0, k - 3); while (kd > 0 && k - kd < 6 && L[k].t - L[kd].t < 8) kd--;
   const lineEnd = (x) => (L[x + 1] ? Math.min(L[x + 1].t, L[x].t + 9) : L[x].t + 5);
   const tCut = L[k].t - 0.2;
   const startT = Math.max(0, L[kd].t + sh - 0.8);
