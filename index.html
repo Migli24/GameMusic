@@ -1508,8 +1508,8 @@ function loadPreset(name) {
   try { st = JSON.parse(localStorage.getItem(keyFor(name))); } catch (e) {}
   // paroles : on garde les calages (po) quand la liste change
   if (st && PRESETS[name] && PRESETS[name].mode === 'paroles' && st.bake !== PRESETS[name].bake) {
-    const fresh = fromDefault(name), old = {}; (st.tracks || []).forEach((t) => { if (t.po != null) old[coverKey(t)] = t.po; });
-    fresh.tracks.forEach((t) => { if (old[coverKey(t)] != null) t.po = old[coverKey(t)]; });
+    const fresh = fromDefault(name), old = {}; (st.tracks || []).forEach((t) => { if (t.po != null) old[(t.t + '|' + t.a).toLowerCase()] = t.po; });
+    fresh.tracks.forEach((t) => { const k = (t.t + '|' + t.a).toLowerCase(); if (old[k] != null) t.po = old[k]; });
     st = Object.assign({}, st, { tracks: fresh.tracks, bake: fresh.bake });
   }
   if (st && PRESETS[name] && PRESETS[name].bake && st.bake !== PRESETS[name].bake) st = null;
