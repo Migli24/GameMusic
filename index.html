@@ -3306,7 +3306,7 @@ function slotsHTML(hid) {
 }
 // une ligne du bloc de paroles (réduite si trop longue)
 function rowFit(el) { const W = 820; el.style.fontSize = ''; el.style.whiteSpace = ''; el.style.maxWidth = W + 'px'; let f = 46; for (; f > 36 && el.scrollWidth > W; f -= 2) el.style.fontSize = f + 'px'; if (el.scrollWidth > W) { el.style.whiteSpace = 'normal'; el.style.fontSize = '40px'; } } // ne passe jamais sous la pochette
-let pShift = 0, pTrack = null;
+let pShift = 0, pTrack = null, pDeadline = 0; // Short : heure limite de fin des sons (pour rester sous 59 s)
 addEventListener('keydown', (e) => {
   if (!running || !pTrack || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
   e.preventDefault();
@@ -3345,7 +3345,14 @@ async function playLyric(tr, nextTr, num, total) {
   // musique avant + réponse ≈ 13 s par son, pour un Short de 55 à 60 s
   const lineEnd = (x) => (L[x + 1] ? Math.min(L[x + 1].t, L[x].t + 9) : L[x].t + 5);
   const tCut = L[k].t - 0.2; // même coupure que celle validée au calage
-  const startT = Math.max(0, L[kd].t + sh - (SHORT ? 0.5 : 0.8));
+  let t0L = L[kd].t - (SHORT ? 0.5 : 0.8);
+  // Short : si la phrase d'avant commence très tôt (pause instrumentale), on démarre dans la pause, jamais au milieu d'une phrase
+  if (SHORT && L[k].t - L[kd].t > 9.5 && k > 0) {
+    const pe = L[k - 1].t + Math.max(0.8, L[k - 1].text.length * 0.068 + 0.25);
+    if (kd === k - 1 && L[k].t - pe >= 2.5) t0L = Math.max(pe + 0.3, L[k].t - 7.5);
+    else if (kd < k - 1) { kd = k - 1; t0L = L[kd].t - 0.5; }
+  }
+  const startT = Math.max(0, t0L + sh);
   const rows = [];
   for (let x = kd; x < k; x++) {
     const d = document.createElement('div'); d.className = 'prow'; d.textContent = L[x].text;
@@ -3393,7 +3400,9 @@ async function playLyric(tr, nextTr, num, total) {
   try { o.p.seekTo(Math.max(0, L[k].t + pShift - 0.15), true); o.p.playVideo(); } catch (e) {}
   $('#psDisc').classList.remove('stop'); $('#psEq').classList.remove('stop');
   { const sl = $$('#psSlots .pslot'), span = Math.min(3, Math.max(1, (lineEnd(k) - L[k].t) * 0.7)) * 1000; sl.forEach((x, i) => setTimeout(() => x.classList.add('show'), 150 + span * i / Math.max(1, sl.length))); }
-  const tEnd = SHORT ? L[k].t + Math.min(7, Math.max(4, 13.7 - (L[k].t - L[kd].t + 0.5))) : Math.max(L[k].t + 7.5, lineEnd(k) + 3.5), tFade = tEnd - (SHORT ? 1.5 : 2.5);
+  let tEnd = SHORT ? L[k].t + Math.min(7, Math.max(4, 13.7 - (L[k].t - t0L))) : Math.max(L[k].t + 7.5, lineEnd(k) + 3.5);
+  if (SHORT && pDeadline) tEnd = Math.min(tEnd, now() + Math.max(2.5, (pDeadline - Date.now()) / 1000));
+  const tFade = tEnd - (SHORT ? 1.5 : 2.5);
   let fading = false; const t1 = Date.now();
   for (;;) {
     guard();
@@ -3444,6 +3453,7 @@ async function runParoles(preview, test) {
   try {
     const i0 = SHORT ? 0 : from0 - 1;
     if (list[i0]) preload(other(cur), list[i0]);
+    pDeadline = SHORT ? Date.now() + (58.6 - T.end / 1000) * 1000 : 0;
     if (wantIntro) { try { show('sPIntro'); song.start(); await wait(T.intro); if (!SHORT) { show('sPRules'); await wait(T.rules); } } catch (e) { if (e.message !== '__skip') throw e; } await song.stop(); }
     const step = async (fn) => { try { await fn(); } catch (e) { if (e.message !== '__skip') throw e; stopYT(); } };
     for (let i = i0; i < list.length; i++) {
