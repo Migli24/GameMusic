@@ -1477,7 +1477,6 @@ const D20V3 = {
 };
 // sons en plus (pas dans les blindtests)
 const PL_EXTRA = [
-  ['normal', 'Bande organisée', '13 Organisé', 2020, '-CVn3-3g_BI', 0],
   ['normal', 'Se Grita', 'Morad ft. Jul', 2023, 'xUdwbCaJM_c', 0],
   ['normal', 'Lettre à une femme', 'Ninho', 2020, 'ifNfpzkoY9s', 0],
   ['normal', 'Spider', 'GIMS & Dystinct', 2024, 'NLXiGXbxl6Q', 0],
@@ -1486,10 +1485,10 @@ const PL_EXTRA = [
 ];
 // Facile : les sons de rap FR 2020-2026 les plus streamés, artistes variés
 const PL_FIND = (t) => [DEFAULT, MOYEN, DIFFICILE].map((P) => P.tracks.find((x) => x[1] === t)).find(Boolean) || PL_EXTRA.find((x) => x[1] === t);
-const PL_V1 = ['Jefe', 'Bande organisée', 'La Kiffance', 'Bolide allemand', 'Djomb', 'Petrouchka', 'Casanova', 'Ninao', 'Se Grita', 'Notre Dame', 'Tout va bien', 'Laboratoire', 'Petit génie', 'Mona Lisa', 'Pilé', "L'odeur de l'essence", 'Sois pas timide', 'Meuda', 'Cartier Santos', 'Pétunias'];
+const PL_V1 = ['Jefe', 'Europa', 'La Kiffance', 'Bolide allemand', 'Djomb', 'Petrouchka', 'Casanova', 'Ninao', 'Se Grita', 'Notre Dame', 'Tout va bien', 'Laboratoire', 'Petit génie', 'Mona Lisa', 'Pilé', "L'odeur de l'essence", 'Sois pas timide', 'Meuda', 'Cartier Santos', 'Pétunias'];
 const PL_V2 = ['Lettre à une femme', 'Spider', 'Macaroni', 'DIE', 'Air Force Blanche', 'Mon poto', 'Saiyan', 'Nocif', 'Je veux que toi', 'Slide', 'Toute la journée', 'KYKY2BONDY', 'Location', 'Adriano', 'Position', 'Mélanine', 'Demain', '4MOTION', 'Maladie', 'Trop parler'];
 const PL1 = {
-  name: 'pl1', group: 'Complète les paroles', label: 'Paroles · Rap FR 2020-2026 · Facile · Vol. 1', mode: 'paroles', lvl: 'FACILE', bake: 5,
+  name: 'pl1', group: 'Complète les paroles', label: 'Paroles · Rap FR 2020-2026 · Facile · Vol. 1', mode: 'paroles', lvl: 'FACILE', bake: 6,
   title: 'RAP FR 2020-2026 · VOL.1', color: '#FF4B1F', q: 14, a: 7, next: 'COMPLÈTE LES PAROLES · RAP FR · VOL.2',
   intro: DEFAULT.intro,
   tracks: PL_V1.map(PL_FIND).filter(Boolean)
