@@ -3340,8 +3340,9 @@ async function playLyric(tr, nextTr, num, total) {
   if (tr.po != null) sh = +tr.po;
   pShift = sh; pTrack = tr;
   // on affiche les phrases qui précèdent (3, jusqu'à 5 pour avoir ~8 s de musique) et la musique démarre sur la première affichée
-  let kd = Math.max(0, k - (SHORT ? 1 : 3)); while (kd > 0 && k - kd < 6 && L[k].t - L[kd].t < (SHORT ? 4.5 : 8)) kd--;
-  // Short : on démarre toujours au début d'une phrase, environ 5 à 8 s avant le trou
+  let kd = Math.max(0, k - (SHORT ? 1 : 3)); while (kd > 0 && k - kd < 6 && L[k].t - L[kd].t < (SHORT ? 6.5 : 8)) kd--;
+  // Short : on démarre toujours au début d'une phrase, environ 7 à 9 s avant le trou ;
+  // musique avant + réponse ≈ 13 s par son, pour un Short de 55 à 60 s
   const lineEnd = (x) => (L[x + 1] ? Math.min(L[x + 1].t, L[x].t + 9) : L[x].t + 5);
   const tCut = L[k].t - 0.2; // même coupure que celle validée au calage
   const startT = Math.max(0, L[kd].t + sh - (SHORT ? 0.5 : 0.8));
@@ -3392,7 +3393,7 @@ async function playLyric(tr, nextTr, num, total) {
   try { o.p.seekTo(Math.max(0, L[k].t + pShift - 0.15), true); o.p.playVideo(); } catch (e) {}
   $('#psDisc').classList.remove('stop'); $('#psEq').classList.remove('stop');
   { const sl = $$('#psSlots .pslot'), span = Math.min(3, Math.max(1, (lineEnd(k) - L[k].t) * 0.7)) * 1000; sl.forEach((x, i) => setTimeout(() => x.classList.add('show'), 150 + span * i / Math.max(1, sl.length))); }
-  const tEnd = SHORT ? L[k].t + 4 : Math.max(L[k].t + 7.5, lineEnd(k) + 3.5), tFade = tEnd - (SHORT ? 1.5 : 2.5);
+  const tEnd = SHORT ? L[k].t + Math.min(6.5, Math.max(4, 13 - (L[k].t - L[kd].t + 0.5))) : Math.max(L[k].t + 7.5, lineEnd(k) + 3.5), tFade = tEnd - (SHORT ? 1.5 : 2.5);
   let fading = false; const t1 = Date.now();
   for (;;) {
     guard();
