@@ -3424,7 +3424,7 @@ async function runParoles(preview, test) {
   const pickP = shortPick(allP.length).slice(0, 3);
   const list = !SHORT ? allP : pickP.length ? pickP.map((n) => allP[n - 1]) : allP.slice(from0 - 1, from0 + 2);
   if (SHORT && !list.length) { running = false; say('Aucun son à partir du n°' + from0 + '.'); return; }
-  if (SHORT) { $('#fpTitle').textContent = S.title; $('#fFull').textContent = allP.length + ' SONS SUR LA CHAÎNE'; }
+  if (SHORT) { $('#fpTitle').textContent = S.title; $('#fFull').textContent = allP.length + ' SONS SUR LA CHAÎNE'; $('#fpNum').textContent = list.length + ' sons'; $('#fpWords').textContent = 'TU CONNAIS LA SUITE ?'; }
   list.forEach((t) => { delete t._plan; });
   const plansP = Promise.all(list.map((t) => planLyric(t).catch(() => ({ err: 'erreur' }))));
   $('#plSub').textContent = S.title; $('#plN').textContent = list.length;
@@ -3449,6 +3449,7 @@ async function runParoles(preview, test) {
     for (let i = i0; i < list.length; i++) {
       await step(() => playLyric(list[i], list[i + 1], i + 1, list.length));
     }
+    if (SHORT) { $('#fpNum').textContent = 'fini !'; $('#fpWords').textContent = 'T\'AS EU COMBIEN ?'; }
     show('sPEnd'); playJingle(SHORT); await step(() => wait(T.end));
   } catch (e) { if (e.message !== '__stop') console.error(e); }
   stopYT();
