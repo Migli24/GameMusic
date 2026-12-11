@@ -190,7 +190,7 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
       <div id="calPrev" style="font-size:22px;opacity:.55"></div>
       <div id="calLine" style="font-family:Anton,sans-serif;font-size:44px;line-height:1.1;color:#FFD23F"></div>
       <div id="calHelp" style="font-size:18px;line-height:1.5"></div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="calTap" style="background:#FFD23F;color:#141414">Espace : il commence la phrase</button><button class="btn ghost" id="calAgain">R : réécouter</button><button class="btn ghost" id="calNext">Entrée : son suivant</button><button class="btn ghost" id="calSkip">S : passer</button><button class="btn ghost" id="calQuit">Échap : terminer</button></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" id="calLeft">← plus tôt</button><button class="btn ghost" id="calRight">plus tard →</button><button class="btn" id="calNext" style="background:#FFD23F;color:#141414">Entrée : c’est bon</button><button class="btn ghost" id="calTap">Espace : taper le début</button><button class="btn ghost" id="calSkip">S : passer</button><button class="btn ghost" id="calQuit">Échap : terminer</button></div>
     </div>
   </div>
 
@@ -1994,7 +1994,7 @@ function albumOf(tr) {
   return (kind === 'EP' ? 'EP · ' : 'ALBUM · ') + name;
 }
 // Comparaison souple : sans accents, sans ponctuation, sans « feat. … »
-const norm = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+const norm = (x) => String(x || '').toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae').normalize('NFD').replace(/[̀-ͯ]/g, '')
   .replace(/\(.*?\)|\[.*?\]/g, ' ').replace(/\b(feat|ft)\b.*$/, ' ').replace(/[^a-z0-9]+/g, '');
 const mainArtist = (a) => String(a || '').split(/\s(?:ft\.?|feat\.?|&|x)\s|,|\(/i)[0].trim();
 function jsonp(url) {
@@ -3210,7 +3210,7 @@ const PL_WIN = { 'jefe|ninho': [29, 77] };
 // au moins N secondes après la 1re phrase chantée (pas le tout début du son)
 const PL_AFTER = { "l'odeur de l'essence|orelsan": 40 };
 // phrase imposée (un bout du texte), ex. Cœur de ice : le refrain de Gazo
-const PL_PHRASE = { 'cœur de ice|naps ft. gazo': 'paname a quattro' };
+const PL_PHRASE = { 'cœur de ice|naps ft. gazo': 'quattro' };
 const hideCount = (n) => Math.max(3, Math.min(6, n >= 8 ? 5 + (n >= 11 ? 1 : 0) : n - 2));
 function pickLine(L, dur, tr, loose) {
   const cnt = {}; L.forEach((l) => { const n = norm(l.text); cnt[n] = (cnt[n] || 0) + 1; });
@@ -3432,63 +3432,68 @@ async function runParoles(preview, test) {
 
 (() => { const eq = $('#psEq'); if (!eq) return; for (let i = 0; i < 56; i++) { const d = document.createElement('div'); d.className = 'eq'; d.style.cssText = 'flex-grow:1;border-radius:3px 3px 0 0;height:' + (22 + ((i * 37) % 38)) + 'px;background:' + (i % 3 === 0 ? 'var(--phi)' : '#F6F1E6') + ';animation-delay:' + (-((i * 0.137) % 0.9)).toFixed(2) + 's'; eq.appendChild(d); } })();
 // ---- Calage des paroles : 1 appui par son, au début de la phrase à trouver ----
-let calKey = null;
+let calPend = null;
 addEventListener('keydown', (e) => {
   if ($('#calBox').classList.contains('hide')) return;
-  const k = e.key === ' ' ? 'tap' : e.key === 'Enter' ? 'next' : e.key === 'Escape' ? 'quit' : /^[rR]$/.test(e.key) ? 'again' : /^[sS]$/.test(e.key) ? 'skip' : null;
-  if (k) { e.preventDefault(); e.stopPropagation(); if (calKey) calKey(k); }
+  const k = e.key === ' ' ? 'tap' : e.key === 'Enter' ? 'next' : e.key === 'Escape' ? 'quit' : e.key === 'ArrowLeft' ? (e.shiftKey ? 'l5' : 'l1') : e.key === 'ArrowRight' ? (e.shiftKey ? 'r5' : 'r1') : /^[sS]$/.test(e.key) ? 'skip' : null;
+  if (k) { e.preventDefault(); e.stopPropagation(); calPend = k; }
 }, true);
-['Tap', 'Again', 'Next', 'Skip', 'Quit'].forEach((n) => $('#cal' + n).addEventListener('click', () => calKey && calKey(n.toLowerCase())));
-const calWait = (ms) => new Promise((res) => { const t = ms ? setTimeout(() => { calKey = null; res('time'); }, ms) : null; calKey = (k) => { clearTimeout(t); calKey = null; res(k); }; });
+[['Left', 'l1'], ['Right', 'r1'], ['Next', 'next'], ['Tap', 'tap'], ['Skip', 'skip'], ['Quit', 'quit']].forEach(([n, k]) => $('#cal' + n).addEventListener('click', () => { calPend = k; }));
+// Calage façon montage : la musique tourne en boucle jusqu'à la coupure, puis le début de la réponse.
+// ← → déplacent la coupure, Entrée valide (souvent il suffit d'écouter une fois et de valider).
 $('#btnCal').addEventListener('click', async () => {
   if (!isParoles()) { say('Choisis d’abord une playlist « Paroles ».'); return; }
   if (!ytReady) { say('YouTube pas encore prêt, réessaie dans quelques secondes.'); return; }
   const list = S.tracks.filter((t) => t.type === 'normal');
   const from = Math.max(1, parseInt($('#cfgFrom').value) || 1);
   $('#calBox').classList.remove('hide');
-  let done = 0;
+  let done = 0; calPend = null;
+  const fmt = (x) => (x >= 0 ? '+' : '') + x.toFixed(2) + ' s';
+  // attend ms en surveillant les touches ; rend la touche ou null
+  const pollKey = async (ms, until) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (calPend) { const k = calPend; calPend = null; return k; } if (until && until()) return null; await sleep(30); } return null; };
   outer: for (let i = from - 1; i < list.length; i++) {
     const tr = list[i];
     $('#calHead').textContent = tr.t + ' · ' + tr.a; $('#calProg').textContent = (i + 1) + ' / ' + list.length;
     $('#calPrev').textContent = ''; $('#calLine').textContent = 'chargement…'; $('#calHelp').textContent = '';
     let cd = 0;
-    try { await playYT(firstId(tr), 0); cd = Math.round(P[0].p.getDuration()) || 0; P[0].p.pauseVideo(); } catch (e) { $('#calLine').textContent = 'clip indisponible'; if ((await calWait(2500)) === 'quit') break; continue; }
+    try { await playYT(firstId(tr), 0); cd = Math.round(P[0].p.getDuration()) || 0; P[0].p.pauseVideo(); } catch (e) { $('#calLine').textContent = 'clip indisponible'; if ((await pollKey(2000)) === 'quit') break; continue; }
     delete tr._plan;
     const pl = await planLyric(tr, cd);
-    if (pl.err) { $('#calLine').textContent = 'paroles introuvables'; if ((await calWait(2500)) === 'quit') break; continue; }
+    if (pl.err) { $('#calLine').textContent = 'paroles introuvables'; if ((await pollKey(2000)) === 'quit') break; continue; }
     const L = pl.L, k = pl.k;
     $('#calPrev').textContent = '… ' + (L[k - 1] ? L[k - 1].text : '');
-    $('#calLine').textContent = L[k].text;
+    $('#calLine').innerHTML = '✂ ' + L[k].text.replace(/</g, '&lt;');
     let sh = tr.po != null ? +tr.po : (cd && Math.abs(cd - pl.dur) > 2.5 && Math.abs(cd - pl.dur) < 40 ? cd - pl.dur : 0);
+    const p = P[0].p; p.setVolume(100); p.unMute();
+    let key = null;
     for (;;) {
-      // écoute : ~12 s avant la phrase (selon le calage actuel), appuie sur Espace quand la phrase en jaune commence
-      $('#calHelp').innerHTML = 'Écoute et appuie sur <b>Espace</b> pile quand il commence à chanter la phrase en jaune.' + (tr.po != null ? ' <span style="opacity:.7">(déjà calé : ' + (+tr.po).toFixed(2) + ' s)</span>' : '');
-      const p = P[0].p; p.seekTo(Math.max(0, L[k].t + sh - 12), true); p.setVolume(100); p.unMute(); p.playVideo();
-      const key = await calWait(26000);
-      if (key === 'quit') { p.pauseVideo(); break outer; }
-      if (key === 'skip' || key === 'next') { p.pauseVideo(); break; }
-      if (key === 'again' || key === 'time') { p.pauseVideo(); continue; }
-      // appui : on enregistre le décalage (on retire le temps de réaction)
-      const tap = p.getCurrentTime() - 0.18;
-      sh = Math.round((tap - L[k].t) * 100) / 100; tr.po = sh; save(); done++;
-      // vérification : on rejoue la fin d'avant et ça doit s'arrêter pile avant la phrase
-      $('#calHelp').innerHTML = 'Vérification : la musique doit s’arrêter <b>juste avant</b> la phrase. <b>Entrée</b> = c’est bon, <b>R</b> = recommencer.';
-      p.seekTo(Math.max(0, L[k].t + sh - 6), true); p.playVideo();
-      const stopAt = L[k].t + sh - 0.2;
-      for (let n = 0; n < 120; n++) { await sleep(80); if (p.getCurrentTime() >= stopAt) break; }
+      const cut = L[k].t + sh;
+      $('#calHelp').innerHTML = 'Coupure : <b>' + fmt(sh) + '</b>' + (tr.po != null ? ' <span style="opacity:.7">(déjà calé)</span>' : '') +
+        '<br>Ça doit couper <b>juste avant</b> le 1er mot jaune, puis repartir net dessus.' +
+        '<br><b>←</b> couper plus tôt · <b>→</b> plus tard (0,1 s, avec <b>Maj</b> 0,5 s) · <b>Entrée</b> c’est bon';
+      // 1) les 4 s avant la coupure
+      p.seekTo(Math.max(0, cut - 4), true); p.playVideo();
+      key = await pollKey(7000, () => { try { return p.getCurrentTime() >= cut - 0.03; } catch (e) { return false; } });
       p.pauseVideo();
-      const k2 = await calWait(0);
-      if (k2 === 'quit') break outer;
-      if (k2 === 'again') continue;
-      break;
+      // 2) un petit silence (le « trou »)
+      if (!key) key = await pollKey(450);
+      // 3) le début de la réponse
+      if (!key) { p.seekTo(Math.max(0, cut), true); p.playVideo(); key = await pollKey(2200); p.pauseVideo(); }
+      if (!key) key = await pollKey(700);
+      if (!key) continue;
+      if (key === 'quit') break outer;
+      if (key === 'skip') break;
+      if (key === 'next') { tr.po = Math.round(sh * 100) / 100; save(); done++; break; }
+      if (key === 'tap') { try { sh = Math.round((p.getCurrentTime() - 0.18 - L[k].t) * 100) / 100; } catch (e) {} continue; }
+      sh = Math.round((sh + ({ l1: -0.1, r1: 0.1, l5: -0.5, r5: 0.5 }[key] || 0)) * 100) / 100;
     }
   }
   try { P[0].p.pauseVideo(); } catch (e) {}
-  calKey = null; $('#calBox').classList.add('hide');
+  calPend = null; $('#calBox').classList.add('hide');
   say('Calage terminé : ' + done + ' son(s) calé(s). C’est enregistré, tu peux lancer l’aperçu ou l’enregistrement.');
 });
 
-window.GM = { rowFit, show, setLine, fit, isParoles, pickLine, planLyric, splitLines, PRESETS, get S() { return S; } };
+window.GM = { rowFit, show, setLine, fit, isParoles, pickLine, planLyric, splitLines, lfWords, PRESETS, get S() { return S; } };
 loadCfg();
 renderRows();
 }
