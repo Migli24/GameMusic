@@ -3305,7 +3305,7 @@ function slotsHTML(hid) {
   return hid.map((w) => '<span style="display:inline-flex;gap:4px;margin-right:' + (sm ? 22 : 34) + 'px">' + Array.from(w).map((c) => '<span class="pslot ' + sm + '"><b>' + c.replace(/</g, '&lt;') + '</b><i></i></span>').join('') + '</span>').join('');
 }
 // une ligne du bloc de paroles (réduite si trop longue)
-function rowFit(el) { el.style.fontSize = ''; el.style.whiteSpace = ''; let f = 46; for (; f > 36 && el.scrollWidth > 880; f -= 2) el.style.fontSize = f + 'px'; if (el.scrollWidth > 880) { el.style.whiteSpace = 'normal'; el.style.fontSize = '40px'; } }
+function rowFit(el) { const W = 820; el.style.fontSize = ''; el.style.whiteSpace = ''; el.style.maxWidth = W + 'px'; let f = 46; for (; f > 36 && el.scrollWidth > W; f -= 2) el.style.fontSize = f + 'px'; if (el.scrollWidth > W) { el.style.whiteSpace = 'normal'; el.style.fontSize = '40px'; } } // ne passe jamais sous la pochette
 let pShift = 0, pTrack = null;
 addEventListener('keydown', (e) => {
   if (!running || !pTrack || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
@@ -3393,7 +3393,7 @@ async function playLyric(tr, nextTr, num, total) {
   try { o.p.seekTo(Math.max(0, L[k].t + pShift - 0.15), true); o.p.playVideo(); } catch (e) {}
   $('#psDisc').classList.remove('stop'); $('#psEq').classList.remove('stop');
   { const sl = $$('#psSlots .pslot'), span = Math.min(3, Math.max(1, (lineEnd(k) - L[k].t) * 0.7)) * 1000; sl.forEach((x, i) => setTimeout(() => x.classList.add('show'), 150 + span * i / Math.max(1, sl.length))); }
-  const tEnd = SHORT ? L[k].t + Math.min(6.5, Math.max(4, 13 - (L[k].t - L[kd].t + 0.5))) : Math.max(L[k].t + 7.5, lineEnd(k) + 3.5), tFade = tEnd - (SHORT ? 1.5 : 2.5);
+  const tEnd = SHORT ? L[k].t + Math.min(7, Math.max(4, 13.7 - (L[k].t - L[kd].t + 0.5))) : Math.max(L[k].t + 7.5, lineEnd(k) + 3.5), tFade = tEnd - (SHORT ? 1.5 : 2.5);
   let fading = false; const t1 = Date.now();
   for (;;) {
     guard();
