@@ -3122,7 +3122,7 @@ async function lyricsOf(tr, cd) {
     const T = norm(tr.t).replace(/\(.*?\)/g, '').trim(), A = artistsOf(tr.a);
     const okA = (x) => { const ra = norm(x.artistName || ''); return A.some((a) => ra.includes(a) || a.includes(ra)); };
     const okT = (x) => { const rt = norm(x.trackName || ''); return rt.includes(T.slice(0, 10)) || T.includes(rt); };
-    const c = (arr || []).filter((x) => x.syncedLyrics && x.duration && okA(x) && okT(x) && !/instrumental|remix|live/i.test(x.trackName || ''));
+    const c = (arr || []).filter((x) => x.syncedLyrics && x.duration >= 60 && okA(x) && okT(x) && !/instrumental|remix|live/i.test(x.trackName || ''));
     if (!c.length) return { err: 'paroles introuvables' };
     LYR[k] = c;
   }
@@ -3411,7 +3411,8 @@ async function runParoles(preview, test) {
   const m = location.search.match(/[?&]plcheck=(\w+)/); if (!m || !PRESETS[m[1]]) return;
   const out = $('#prepOut'); out.style.display = 'block'; out.textContent = 'plcheck\n';
   document.querySelectorAll('table, main > p').forEach((e) => { e.style.display = 'none'; });
-  const list = fromDefault(m[1]).tracks;
+  const only = (location.search.match(/[?&]only=([^&]+)/) || [])[1];
+  const list = fromDefault(m[1]).tracks.filter((t) => !only || norm(t.t).includes(norm(decodeURIComponent(only))));
   for (const tr of list) {
     const p = await planLyric(tr);
     if (p.err) { out.textContent += tr.t + ' ¦ ERR ' + p.err + '\n'; continue; }
