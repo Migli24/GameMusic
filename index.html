@@ -52,6 +52,9 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
 #show.short #slot{width:720px;height:405px}
 #show.short #stage{transform:scale(.5625)}
 #show.short .fband{display:flex;flex-direction:column;position:relative;overflow:hidden}
+#show.pmode .fb-bt,#show:not(.pmode) .fb-pl{display:none!important}
+#show.pmode #fTop{background:radial-gradient(ellipse 90% 120% at 30% 20%,var(--pg1),var(--pg2) 55%,var(--pg3));color:#FFF4E2}
+#show.pmode #fBot{background:linear-gradient(180deg,var(--pg3),#120804)}
 #fTop{height:430px;background:var(--cream);color:var(--ink);padding:56px 44px 0;gap:6px}
 #fBot{flex:1;background:var(--dark);color:var(--cream);padding:40px 44px;gap:22px;align-items:flex-start}
 .scr{position:absolute;inset:0;opacity:0;transition:opacity .35s;pointer-events:none}
@@ -248,10 +251,16 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
  <div id="ctrl" class="hide"><button id="cPause">Pause</button><button id="cNext">Suivant</button><button id="cQuit">Quitter</button></div>
  <div id="frame">
  <div class="fband" id="fTop">
-   <span style="font-size:22px;font-weight:700;letter-spacing:6px">GAMEMUSIC · BLINDTEST</span>
-   <span class="anton" style="font-size:118px;line-height:.92">TROUVE CES <span style="color:var(--accent)" id="fN">4</span> SONS</span>
-   <span class="anton" style="font-size:50px;line-height:1;background:var(--ink);color:var(--cream);padding:6px 18px;align-self:flex-start;transform:rotate(-2deg)" id="fTitle">RAP FR 2020-2026</span>
-   <span class="marker" style="position:absolute;right:40px;bottom:26px;font-size:34px;color:var(--accent);transform:rotate(-6deg)">en moins d'1 minute !</span>
+   <span class="fb-bt" style="font-size:22px;font-weight:700;letter-spacing:6px">GAMEMUSIC · BLINDTEST</span>
+   <span class="anton fb-bt" style="font-size:118px;line-height:.92">TROUVE CES <span style="color:var(--accent)" id="fN">4</span> SONS</span>
+   <span class="anton fb-bt" style="font-size:50px;line-height:1;background:var(--ink);color:var(--cream);padding:6px 18px;align-self:flex-start;transform:rotate(-2deg)" id="fTitle">RAP FR 2020-2026</span>
+   <span class="marker fb-bt" style="position:absolute;right:40px;bottom:26px;font-size:34px;color:var(--accent);transform:rotate(-6deg)">en moins d'1 minute !</span>
+   <span class="fb-pl" style="display:contents">
+     <span style="font-size:22px;font-weight:700;letter-spacing:6px">GAMEMUSIC · PAROLES</span>
+     <span class="anton" style="font-size:124px;line-height:.9;margin-top:22px;text-shadow:6px 6px 0 #141414">COMPLÈTE<br><span style="color:var(--phi)">LA SUITE</span></span>
+     <span class="anton" style="font-size:40px;line-height:1;background:#141414;color:var(--phi);padding:6px 18px;align-self:flex-start;transform:rotate(-2deg);margin-top:6px" id="fpTitle">RAP FR 2020-2026</span>
+     <span class="marker" style="position:absolute;right:40px;bottom:30px;font-size:40px;color:var(--phi);transform:rotate(-6deg)" id="fpNum">son 1 / 2</span>
+   </span>
  </div>
  <div id="slot">
  <div id="stage">
@@ -477,8 +486,12 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
  </div>
  </div>
  <div class="fband" id="fBot">
-   <span class="anton" style="font-size:62px;line-height:1">1 PT LE TITRE<br>+ 1 PT L'ARTISTE</span>
-   <span class="marker" style="font-size:40px;color:var(--accent);transform:rotate(-3deg)">ton score en commentaire 👇</span>
+   <span class="anton fb-bt" style="font-size:62px;line-height:1">1 PT LE TITRE<br>+ 1 PT L'ARTISTE</span>
+   <span class="marker fb-bt" style="font-size:40px;color:var(--accent);transform:rotate(-3deg)">ton score en commentaire 👇</span>
+   <span class="fb-pl" style="display:contents">
+     <span class="anton" style="font-size:58px;line-height:1;background:var(--phi);color:#141414;padding:8px 20px 12px;transform:rotate(-2deg);box-shadow:6px 6px 0 #000" id="fpWords">? MOTS À TROUVER</span>
+     <span class="marker" style="font-size:40px;color:#FFF4E2;transform:rotate(-2deg)">écris la suite en commentaire 👇</span>
+   </span>
    <div style="margin-top:auto;display:flex;flex-direction:column;gap:14px;width:100%">
      <div style="background:var(--yellow);color:var(--ink);padding:14px 22px;transform:rotate(-2deg);align-self:flex-start;box-shadow:0 6px 0 #000"><span style="font-size:16px;font-weight:700;letter-spacing:3px;display:block">LA VIDÉO COMPLÈTE</span><span class="anton" style="font-size:46px;line-height:1" id="fFull">30 TITRES SUR LA CHAÎNE</span></div>
      <div style="display:flex;align-items:center;gap:14px;background:var(--cream);color:var(--ink);padding:16px 28px;border-radius:999px;font-size:24px;font-weight:700;letter-spacing:2px;align-self:flex-start"><span style="width:22px;height:22px;border-radius:50%;background:#E3241B" class="pulse"></span>REC · S'ABONNER</div>
@@ -2641,7 +2654,7 @@ async function run(preview, test) {
       : preview ? { intro: 2000, rules: 1500, bonus: 2000, end: 4000, q: 3, a: 2, count: 1, fixed: true }
       : SHORT ? { intro: 2500, rules: 0, bonus: 0, end: 6000, q: 8, a: 4, count: 0, fixed: true }
               : { intro: 6000, rules: 4000, bonus: 5000, end: 15000, q: S.q, a: S.a, count: 0 };
-  $('#show').classList.toggle('short', SHORT);
+  $('#show').classList.toggle('short', SHORT); $('#show').classList.remove('pmode');
   $('#show').classList.toggle('preview', !!preview);
   $('#ctrl').classList.toggle('hide', !preview);
   setPause(false);
@@ -2896,6 +2909,13 @@ function shortPick(max) {
 }
 function shortInfo() {
   if (!$('#cfgShort').checked) { say(''); return; }
+  if (isParoles()) {
+    const nm = S.tracks.filter((t) => t.type === 'normal'), pk = shortPick(nm.length).slice(0, 3);
+    const ts = pk.length ? pk.map((k) => nm[k - 1]) : nm.slice((parseInt($('#cfgFrom').value) || 1) - 1).slice(0, 2);
+    const sec = 7 + ts.length * 19;
+    say('Short paroles : ' + ts.map((t) => t.t).join(', ') + ', environ ' + sec + ' s.' + (sec > 58 ? ' ⚠ Plus d’1 minute : garde 2 sons.' : ''));
+    return;
+  }
   const pick = shortPick(S.tracks.filter((t) => t.type === 'normal').length);
   const n = pick.length || Math.min(6, Math.max(2, parseInt($('#cfgShortN').value) || 4));
   if (pick.length) {
@@ -3311,13 +3331,14 @@ async function playLyric(tr, nextTr, num, total) {
   if (pl.err) { failures.push(tr.t + ' (' + pl.err + ')'); $('#psList').textContent = 'son passé'; await wait(1500); return; }
   const { L, k, vis, hid } = pl;
   $('#psLvl').textContent = 'NIVEAU ' + (S.lvl || 'FACILE') + ' · ' + hid.length + ' MOTS';
+  if (SHORT) { $('#fpNum').textContent = 'son ' + num + ' / ' + total; $('#fpWords').textContent = hid.length + ' MOTS À TROUVER'; }
   // décalage clip / version des paroles : réglé à la main (flèches ↑ ↓) sinon estimé (intro plus longue dans le clip)
   let sh = 0; if (cd && Math.abs(cd - pl.dur) > 2.5 && Math.abs(cd - pl.dur) < 40) sh = cd - pl.dur;
   if (PL_SHIFT[coverKey(tr)] != null) sh = PL_SHIFT[coverKey(tr)];
   if (tr.po != null) sh = +tr.po;
   pShift = sh; pTrack = tr;
   // on affiche les phrases qui précèdent (3, jusqu'à 5 pour avoir ~8 s de musique) et la musique démarre sur la première affichée
-  let kd = Math.max(0, k - 3); while (kd > 0 && k - kd < 6 && L[k].t - L[kd].t < 8) kd--;
+  let kd = Math.max(0, k - (SHORT ? 2 : 3)); while (kd > 0 && k - kd < 6 && L[k].t - L[kd].t < (SHORT ? 6 : 8)) kd--;
   const lineEnd = (x) => (L[x + 1] ? Math.min(L[x + 1].t, L[x].t + 9) : L[x].t + 5);
   const tCut = L[k].t - 0.2; // même coupure que celle validée au calage
   const startT = Math.max(0, L[kd].t + sh - 0.8);
@@ -3366,7 +3387,7 @@ async function playLyric(tr, nextTr, num, total) {
   try { o.p.seekTo(Math.max(0, L[k].t + pShift - 0.15), true); o.p.playVideo(); } catch (e) {}
   $('#psDisc').classList.remove('stop'); $('#psEq').classList.remove('stop');
   { const sl = $$('#psSlots .pslot'), span = Math.min(3, Math.max(1, (lineEnd(k) - L[k].t) * 0.7)) * 1000; sl.forEach((x, i) => setTimeout(() => x.classList.add('show'), 150 + span * i / Math.max(1, sl.length))); }
-  const tEnd = Math.max(L[k].t + 7.5, lineEnd(k) + 3.5), tFade = tEnd - 2.5;
+  const tEnd = SHORT ? Math.max(L[k].t + 5, lineEnd(k) + 1.5) : Math.max(L[k].t + 7.5, lineEnd(k) + 3.5), tFade = tEnd - (SHORT ? 1.5 : 2.5);
   let fading = false; const t1 = Date.now();
   for (;;) {
     guard();
@@ -3383,23 +3404,29 @@ let pMax = 0;
 async function runParoles(preview, test) {
   if (running) return;
   if (!ytReady) { say('YouTube pas encore prêt, réessaie dans quelques secondes.'); return; }
-  running = true; abortFlag = false; skipFlag = false; failures = []; SHORT = false;
-  T = preview ? { intro: 2000, rules: 2500, end: 4000 } : { intro: 6000, rules: 7000, end: 15000 };
-  $('#show').classList.remove('short'); $('#show').classList.toggle('preview', !!preview); $('#ctrl').classList.toggle('hide', !preview);
+  running = true; abortFlag = false; skipFlag = false; failures = [];
+  SHORT = $('#cfgShort').checked;
+  T = SHORT ? { intro: 2500, rules: 0, end: 4500 } : preview ? { intro: 2000, rules: 2500, end: 4000 } : { intro: 6000, rules: 7000, end: 15000 };
+  $('#show').classList.toggle('short', SHORT); $('#show').classList.add('pmode'); $('#show').classList.toggle('preview', !!preview); $('#ctrl').classList.toggle('hide', !preview);
   const lvl = String(S.lvl || (PRESETS[PRESET] || {}).lvl || 'FACILE').toUpperCase();
   $('#show').classList.remove('pt-facile', 'pt-moyen', 'pt-difficile'); $('#show').classList.add('pt-' + (lvl === 'MOYEN' ? 'moyen' : lvl === 'DIFFICILE' ? 'difficile' : 'facile'));
   S.lvl = lvl;
   setPause(false); actx = actx || new AudioContext(); try { await actx.resume(); } catch (e) {}
   const from0 = Math.max(1, parseInt($('#cfgFrom').value) || 1);
-  const list = S.tracks.filter((t) => t.type === 'normal');
+  const allP = S.tracks.filter((t) => t.type === 'normal');
+  // Short : 2 sons (ou les n° précis, 3 au maximum) pour rester sous 1 minute
+  const pickP = shortPick(allP.length).slice(0, 3);
+  const list = !SHORT ? allP : pickP.length ? pickP.map((n) => allP[n - 1]) : allP.slice(from0 - 1, from0 + 1);
+  if (SHORT && !list.length) { running = false; say('Aucun son à partir du n°' + from0 + '.'); return; }
+  if (SHORT) { $('#fpTitle').textContent = S.title; $('#fFull').textContent = allP.length + ' SONS SUR LA CHAÎNE'; }
   list.forEach((t) => { delete t._plan; });
   const plansP = Promise.all(list.map((t) => planLyric(t).catch(() => ({ err: 'erreur' }))));
   $('#plSub').textContent = S.title; $('#plN').textContent = list.length;
   $('#setup').classList.add('hide'); $('#show').classList.remove('hide'); fit();
   (async () => { for (const t of list) { const u = await findCover(t); if (u) { const im = new Image(); im.src = u; } } })();
   P.forEach((x) => { try { x.p.stopVideo(); x.p.mute(); } catch (e) {} x.key = null; x.pendKey = null; });
-  const wantIntro = $('#cfgIntro').checked && from0 === 1;
-  const song = wantIntro ? introSong({ rate: 1 }) : { start() {}, async stop() {} };
+  const wantIntro = SHORT || ($('#cfgIntro').checked && from0 === 1);
+  const song = !wantIntro ? { start() {}, async stop() {} } : SHORT ? introSong({ def: shortIntroDef() || ['rDrIRNUaE6s', 0, ''], rate: 1, vol: 45 }) : introSong({ rate: 1 });
   if (!preview) { try { await document.documentElement.requestFullscreen(); } catch (e) {} fit(); }
   if (!preview && !test) { const blk = document.createElement('div'); blk.style.cssText = 'position:fixed;inset:0;background:#000;z-index:99999'; document.body.appendChild(blk); await new Promise((r) => setTimeout(r, 4000)); blk.remove(); }
   const plans = await plansP;
@@ -3409,17 +3436,18 @@ async function runParoles(preview, test) {
   $('#peCards').innerHTML = [['0 – ' + a + ' PTS', 'YAOURT', 'tu chantes en yaourt', '#F6F1E6', -2], [(a + 1) + ' – ' + b + ' PTS', 'KARAOKÉ', 'pas mal du tout !', '#F6F1E6', 1.5], [(b + 1) + ' – ' + pMax + ' PTS', 'PAROLIER', 'tu connais tout par cœur', '#FFD23F', -1]]
     .map(([p, t, d, bg, r]) => '<div style="flex:1;background:' + bg + ';color:#0A1F42;padding:26px 30px;transform:rotate(' + r + 'deg);box-shadow:8px 8px 0 rgba(0,0,0,.35)"><div style="font-size:18px;font-weight:700;letter-spacing:3px">' + p + '</div><div class="anton" style="font-size:64px;line-height:1">' + t + '</div><div class="marker" style="font-size:22px">' + d + '</div></div>').join('');
   try {
-    if (list[from0 - 1]) preload(other(cur), list[from0 - 1]);
-    if (wantIntro) { try { show('sPIntro'); song.start(); await wait(T.intro); show('sPRules'); await wait(T.rules); } catch (e) { if (e.message !== '__skip') throw e; } await song.stop(); }
+    const i0 = SHORT ? 0 : from0 - 1;
+    if (list[i0]) preload(other(cur), list[i0]);
+    if (wantIntro) { try { show('sPIntro'); song.start(); await wait(T.intro); if (!SHORT) { show('sPRules'); await wait(T.rules); } } catch (e) { if (e.message !== '__skip') throw e; } await song.stop(); }
     const step = async (fn) => { try { await fn(); } catch (e) { if (e.message !== '__skip') throw e; stopYT(); } };
-    for (let i = from0 - 1; i < list.length; i++) {
+    for (let i = i0; i < list.length; i++) {
       await step(() => playLyric(list[i], list[i + 1], i + 1, list.length));
     }
     show('sPEnd'); playJingle(); await step(() => wait(T.end));
   } catch (e) { if (e.message !== '__stop') console.error(e); }
   stopYT();
   try { if (document.fullscreenElement) await document.exitFullscreen(); } catch (e) {}
-  $('#show').classList.add('hide'); $('#setup').classList.remove('hide'); running = false;
+  $('#show').classList.add('hide'); $('#show').classList.remove('pmode', 'short'); SHORT = false; $('#setup').classList.remove('hide'); running = false;
   say((abortFlag ? 'Arrêté.' : preview ? 'Aperçu terminé.' : 'Terminé ! Tu peux arrêter l’enregistrement OBS.') + (failures.length ? ' Sons passés : ' + failures.join(', ') + '.' : ''));
 }
 
