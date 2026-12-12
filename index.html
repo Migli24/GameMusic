@@ -875,7 +875,7 @@ const FAM2 = {
   ]
 };
 const FAM1 = {
-  name: 'fam1', group: 'Familial', label: 'Familial 1970-2026 · Vol. 1', bake: 8,
+  name: 'fam1', group: 'Familial', label: 'Familial 1970-2026 · Vol. 1', bake: 9,
   title: '1970-2026 · VOL.1', color: '#FF5A36', q: 12, a: 6, next: '1970-2026 · VOL.2',
   intro: ['YQHsXMglC9A', 229.6, 'Hello · Adele'], // ~2,5 s avant « So hello from the other side » (clip décalé de 74,3 s)
   tracks: [
@@ -885,7 +885,7 @@ const FAM1 = {
     ['normal','Savoir aimer','Florent Pagny',1997,'g-gh2hIRhkc',113.7],
     ['normal','Alexandrie Alexandra','Claude François',1978,'ZRaOzXS1slI NTY3LevaQQ0',116.1,{wy:1977,c:'https://cdn-images.dzcdn.net/images/cover/8334a13ea3fb67d978bc0ad49918c8f9/1000x1000-000000-80-0-0.jpg',yok:1}],
     ['normal','As It Was','Harry Styles',2022,'H5v3kku4y6Q',29.9],
-    ['normal','Papaoutai','Stromae',2013,'oiKj0Z_Xnjc',35],
+    ['normal','Papaoutai','Stromae',2013,'oiKj0Z_Xnjc',35,{tk:'papa'}],
     ['normal','Imagine','John Lennon',1971,'YkgkThdzX-8 rAn-AWXtHv0',55,{c:'https://cdn-images.dzcdn.net/images/cover/2675a9277dfabb74c32b7a3b2c9b0170/1000x1000-000000-80-0-0.jpg'}],
     ['normal','Casser la voix','Patrick Bruel',1989,'r-951A8fuoU C0V8plVIKRE',111,{sfix:1,c:'https://cdn-images.dzcdn.net/images/cover/f4b4e3c7fc96ffeda628a3ace2c86f84/1000x1000-000000-80-0-0.jpg'}],
     ['normal','Golden','HUNTR/X',2025,'yebNIHKAC4A',98.8,{c:'https://cdn-images.dzcdn.net/images/cover/e54bda0628749119f7a9a05b71b40283/1000x1000-000000-80-0-0.jpg'}],
@@ -2142,7 +2142,7 @@ async function lineTimes(tr, loose) {
   const times = [], lines = [];
   best.syncedLyrics.split('\n').forEach((l) => { const m = l.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/); if (m && m[3].trim()) { const t = +m[1] * 60 + +m[2]; times.push(t); lines.push({ t, n: norm(m[3]) }); } });
   lines.sort((a, b) => a.t - b.t);
-  return times.length ? { times: times.sort((a, b) => a - b), lines, shift: Math.abs(shift) > 2.5 ? shift : 0 } : { err: 'paroles introuvables' };
+  return times.length ? { times: times.sort((a, b) => a - b), lines, shift: Math.abs(shift) > 2.5 ? shift : 0, name: best.trackName || best.name || '' } : { err: 'paroles introuvables' };
 }
 // Déplace le début d'un extrait si le titre est chanté dedans (horaires LRCLIB, texte non affiché)
 $('#btnNoTitle').addEventListener('click', async () => {
@@ -3016,6 +3016,17 @@ async function deezerInfo(tr) {
   return out;
 }
 // Meilleur passage : le plus « connu » (phrases qui reviennent = refrain) sans que le titre soit chanté
+const TK_STOP = new Set(['this', 'that', 'with', 'your', 'pour', 'dans', 'avec', 'from', 'what', 'when', 'have', 'just', 'like', 'tout', 'sans', 'plus', 'elle', 'nous', 'vous', 'they', 'dont', 'etre', 'faire', 'mais', 'comme', 'there', 'their', 'want', 'feat', 'time', 'will', 'know', 'come', 'baby', 'yeah', 'gonna', 'gotta', 'quand', 'avoir']);
+function titleKeys(tr, lrcName) {
+  const out = new Set();
+  [tr.t, lrcName || ''].forEach((t) => {
+    if (!t) return;
+    [t, t.replace(/\(.*?\)/g, ''), t.replace(/\(.*?\)/g, '').split(/[,:!?]/)[0]].concat((t.match(/\((.*?)\)/g) || []).map((x) => x.slice(1, -1))).forEach((x) => { const n = norm(x); if (n.length >= 3) out.add(n); });
+    t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().split(/[^a-z0-9]+/).forEach((w) => { if (w.length >= 4 && !TK_STOP.has(w)) out.add(w); });
+  });
+  String(tr.tk || '').split(',').map((x) => norm(x)).filter((x) => x.length >= 3).forEach((x) => out.add(x));
+  return [...out];
+}
 async function bestStart(tr) {
   let r; try { r = await lineTimes(tr, true); } catch (e) { r = { err: 'erreur' }; }
   if (r.err) return { err: r.err };
@@ -3024,16 +3035,18 @@ async function bestStart(tr) {
   const offs = []; for (let o = Math.min(0, sh); o <= Math.max(0, sh) + 0.01; o += 1) offs.push(o); if (sh && offs[offs.length - 1] !== sh) offs.push(sh);
   const endOf = (k) => (L[k + 1] ? L[k + 1].t : L[k].t + 5);
   // le titre (ou sa partie principale) est-il chanté entre a et b ?
-  const keys = [T]; const T2 = norm(tr.t.replace(/\(.*?\)/g, '').split(/[,:!?]/)[0]); if (T2 && T2 !== T && T2.length >= 4) keys.push(T2);
-  const hit = (a, b) => L.some((l, k) => endOf(k) + 0.5 > a && l.t - 0.5 < b && keys.some((x) => x.length >= 2 && l.n.includes(x)));
-  const hasTitle = (a, b) => offs.some((o) => hit(a - o, b - o));
+  // mots du titre à ne pas entendre : titre entier, sans parenthèses, titre LRCLIB (« Waka Waka (This Time for Africa) »), parties entre parenthèses, mots importants, alias (tk)
+  const keys = titleKeys(tr, r.name);
+  const hits = (a, b) => L.filter((l, k) => endOf(k) + 0.5 > a && l.t - 0.5 < b && keys.some((x) => l.n.includes(x))).length;
+  const hasTitle = (a, b) => offs.some((o) => hits(a - o, b - o) > 0);
+  const nHits = (a, b) => Math.max(...offs.map((o) => hits(a - o, b - o)));
   const cnt = {}; L.forEach((l) => { if (l.n.length > 3) cnt[l.n] = (cnt[l.n] || 0) + 1; });
   const dur = tr.d || tr.dz || (L[L.length - 1].t + 15);
   let best = null;
   L.forEach((l) => offs.forEach((o) => {
     const s = l.t + o;
     if (s < 10 || s + W > dur - 6) return;
-    if (hasTitle(s - 1, s + W)) return;
+    if (hasTitle(s - 1.5, s + W + 2)) return;
     const inW = L.filter((x) => x.t >= l.t - 0.01 && x.t < l.t + W - 1);
     if (inW.length < 2) return;
     let sc = 0; inW.forEach((x) => { const c = cnt[x.n] || 1; sc += c >= 3 ? 3 : c === 2 ? 2 : 0.4; });
@@ -3041,7 +3054,13 @@ async function bestStart(tr) {
     sc -= Math.abs(pos - 0.38) * 5;
     if (!best || sc > best.sc + 0.01) best = { s, sc };
   }));
-  if (!best) return { err: 'titre chanté partout' };
+  if (!best) {
+    // titre chanté partout : on prend le passage où on l'entend le moins (hors intro et fin)
+    let low = null;
+    L.forEach((l) => offs.forEach((o) => { const s = l.t + o; if (s < 10 || s + W > dur - 6) return; const n = nHits(s - 1.5, s + W + 2); const sc = n * 10 + Math.abs(s / dur - 0.38) * 5; if (!low || sc < low.sc) low = { s, sc, n }; }));
+    if (!low) return { err: 'titre chanté partout' };
+    return { s: Math.round(low.s * 10) / 10, few: low.n };
+  }
   const res = { s: Math.round(best.s * 10) / 10 };
   if (!sh) {
     const qe = near(r.times, best.s + S.q, best.s + S.q - 2.5, best.s + S.q + 1.5);
@@ -3089,6 +3108,7 @@ async function prepTrack(i) {
     if (!tr.sok) notes.push('passage à vérifier (' + b.err + ')');
   } else {
     tr.s = b.s;
+    if (b.few && !tr.sok) notes.push('titre chanté partout : passage où on l’entend le moins');
     if (b.qe) { tr.qe = b.qe; tr.ae = b.ae; tr.sync = 'auto'; } else { delete tr.qe; delete tr.ae; delete tr.sync; }
   }
   tr.prep = 1;
