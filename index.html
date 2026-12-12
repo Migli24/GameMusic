@@ -3470,6 +3470,28 @@ async function runParoles(preview, test) {
   say((abortFlag ? 'Arrêté.' : preview ? 'Aperçu terminé.' : 'Terminé ! Tu peux arrêter l’enregistrement OBS.') + (failures.length ? ' Sons passés : ' + failures.join(', ') + '.' : ''));
 }
 
+// ?btcheck=fam1 : pour chaque son, durée du clip, décalage et paroles entendues dans l'extrait (contrôle)
+(async () => {
+  const m = location.search.match(/[?&]btcheck=(\w+)/); if (!m || !PRESETS[m[1]]) return;
+  const out = $('#prepOut'); out.style.display = 'block'; out.textContent = 'btcheck\n';
+  document.querySelectorAll('table, main > p').forEach((e) => { e.style.display = 'none'; });
+  for (let n = 0; n < 60 && !ytReady; n++) await sleep(500);
+  try { P[0].p.mute(); } catch (e) {}
+  const from = +((location.search.match(/[?&]from=(\d+)/) || [])[1] || 1), to = +((location.search.match(/[?&]to=(\d+)/) || [])[1] || 99);
+  const list = fromDefault(m[1]).tracks;
+  for (let i = from - 1; i < Math.min(list.length, to); i++) {
+    const tr = list[i]; let d = 0;
+    for (const a of alts(tr)) { try { await playYT(a.id, 30); d = Math.round(P[0].p.getDuration()); break; } catch (e) {} }
+    stopYT(); try { P[0].p.mute(); } catch (e) {}
+    const r = await lineTimes(Object.assign({}, tr, { d }), true);
+    let line = (i + 1) + '. ' + tr.t + ' ¦ s=' + tr.s + ' ¦ clip=' + d;
+    if (r.err) { out.textContent += line + ' ¦ ERR ' + r.err + '\n'; continue; }
+    const sh = r.shift || 0, a0 = tr.s - Math.max(0, sh) - 1, b0 = tr.s + 13 - Math.min(0, sh);
+    line += ' ¦ décalage=' + sh.toFixed(1) + '\n   ' + r.lines.filter((l, k) => { const e = r.lines[k + 1] ? r.lines[k + 1].t : l.t + 5; return e > a0 && l.t < b0; }).map((l) => l.t.toFixed(1) + ' ' + l.n).join(' / ');
+    out.textContent += line + '\n';
+  }
+  out.textContent += 'FIN\n';
+})();
 // ?plcheck=pl1 : vérifie le choix des phrases (sans afficher les paroles)
 (async () => {
   const m = location.search.match(/[?&]plcheck=(\w+)/); if (!m || !PRESETS[m[1]]) return;
