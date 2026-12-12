@@ -875,7 +875,7 @@ const FAM2 = {
   ]
 };
 const FAM1 = {
-  name: 'fam1', group: 'Familial', label: 'Familial 1970-2026 · Vol. 1', bake: 7,
+  name: 'fam1', group: 'Familial', label: 'Familial 1970-2026 · Vol. 1', bake: 8,
   title: '1970-2026 · VOL.1', color: '#FF5A36', q: 12, a: 6, next: '1970-2026 · VOL.2',
   intro: ['YQHsXMglC9A', 229.6, 'Hello · Adele'], // ~2,5 s avant « So hello from the other side » (clip décalé de 74,3 s)
   tracks: [
@@ -887,7 +887,7 @@ const FAM1 = {
     ['normal','As It Was','Harry Styles',2022,'H5v3kku4y6Q',29.9],
     ['normal','Papaoutai','Stromae',2013,'oiKj0Z_Xnjc',35],
     ['normal','Imagine','John Lennon',1971,'YkgkThdzX-8 rAn-AWXtHv0',55,{c:'https://cdn-images.dzcdn.net/images/cover/2675a9277dfabb74c32b7a3b2c9b0170/1000x1000-000000-80-0-0.jpg'}],
-    ['normal','Casser la voix','Patrick Bruel',1989,'r-951A8fuoU C0V8plVIKRE',21.8,{c:'https://cdn-images.dzcdn.net/images/cover/f4b4e3c7fc96ffeda628a3ace2c86f84/1000x1000-000000-80-0-0.jpg'}],
+    ['normal','Casser la voix','Patrick Bruel',1989,'r-951A8fuoU C0V8plVIKRE',111,{sfix:1,c:'https://cdn-images.dzcdn.net/images/cover/f4b4e3c7fc96ffeda628a3ace2c86f84/1000x1000-000000-80-0-0.jpg'}],
     ['normal','Golden','HUNTR/X',2025,'yebNIHKAC4A',98.8,{c:'https://cdn-images.dzcdn.net/images/cover/e54bda0628749119f7a9a05b71b40283/1000x1000-000000-80-0-0.jpg'}],
     ['normal','Pour le plaisir','Herbert Léonard',1981,'2fy-h6QcfkE',69,{nc:1}],
     ['normal','Pas là','Vianney',2015,'nBI0bDH8W28',150.9,{wy:2014,yok:1}],
@@ -3081,8 +3081,8 @@ async function prepTrack(i) {
   if (!tr.d && dz && dz.dz) tr.dz = dz.dz;
   if (!covers[key] && firstId(tr)) covers[key] = ytThumb(tr);
   saveCovers();
-  // 4. passage
-  const b = await bestStart(tr);
+  // 4. passage (sfix : début choisi à la main, on n'y touche pas)
+  const b = tr.sfix ? { s: tr.s } : await bestStart(tr);
   if (b.err) {
     const dd = tr.d || tr.dz; if (dd && (!tr.s || tr.s === 40)) tr.s = Math.round(dd * 0.3);
     delete tr.qe; delete tr.ae; delete tr.sync;
