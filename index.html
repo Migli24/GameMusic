@@ -1531,7 +1531,7 @@ const PL1 = {
   intro: DEFAULT.intro,
   tracks: PL_V1.map(PL_FIND).filter(Boolean)
 };
-const PL2 = Object.assign({}, PL1, { name: 'pl2', label: 'Paroles · Rap FR 2020-2026 · Facile · Vol. 2', title: 'RAP FR 2020-2026 · VOL.2', next: 'COMPLÈTE LES PAROLES · RAP FR · MOYEN', tracks: PL_V2.map(PL_FIND).filter(Boolean) });
+const PL2 = Object.assign({}, PL1, { name: 'pl2', label: 'Paroles · Rap FR 2020-2026 · Facile · Vol. 2', title: 'RAP FR 2020-2026 · VOL.2', next: 'COMPLÈTE LES PAROLES · RAP FR · MOYEN', bake: 10, tracks: PL_V2.map(PL_FIND).filter(Boolean).map((r) => { if (r[1] === 'Je veux que toi') r[4] = 'qHmE3Ijvq_8 w3VOe5uP2EE'; return r; }) });
 // Complète les paroles · Rap 21e siècle FR/US (12 FR + 8 US, en alternance) — vidéos audio/lyrics quand le clip a une longue intro
 const PLR21 = {
   name: 'plr21', group: 'Complète les paroles', label: 'Paroles · Rap 21e siècle FR/US · Vol. 1', mode: 'paroles', lvl: 'FACILE', bake: 3,
@@ -1549,7 +1549,7 @@ const PLR21 = {
     ['normal','Without Me','Eminem',2002,'YVkUvmDQ3HY',0],
     ['normal','Marly-Gomont','Kamini',2006,'GGPXjiwlWZc',0],
     ['normal','Gravé dans la roche','Sniper',2003,'Iy1gH00vkMw',0],
-    ['normal','Love the Way You Lie','Eminem ft. Rihanna',2010,'uelHwf8o7_U YXTuV8iCTxg',0],
+    ['normal','Love the Way You Lie','Eminem ft. Rihanna',2010,'acMtKzTbAAU uelHwf8o7_U',0],
     ['normal','Réseaux','Niska',2017,'tul6zYBp9tA uG8n5mkPLTE',0],
     ['normal','Bella','Maître Gims',2013,'rMltoD1jCGI',0],
     ['normal','Lucid Dreams','Juice WRLD',2018,'mzB1VGEGcSU',0],
