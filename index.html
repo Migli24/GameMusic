@@ -200,7 +200,10 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
       <button class="btn ghost" id="mTest">🔌 Tester OBS</button>
     </div>
     <p style="font-size:13px;opacity:.8;margin:10px 0 6px">Coche ce qu'il faut enregistrer. Chaque vidéo et chaque Short donne un fichier OBS séparé. Échap arrête tout.</p>
-    <div id="mList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:4px 16px;font-size:14px;max-height:260px;overflow:auto"></div>
+    <div style="font-weight:700;font-size:13px;margin:4px 0">🎬 À enregistrer</div>
+    <div id="mList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:4px 16px;font-size:14px;max-height:300px;overflow:auto"></div>
+    <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700;font-size:13px">✅ Déjà enregistré (<span id="mDoneN">0</span>) : clique un ✅ pour l'annuler</summary>
+    <div id="mDone" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:4px 16px;font-size:14px;max-height:260px;overflow:auto;opacity:.75;margin-top:6px"></div></details>
     <div style="display:flex;gap:10px;margin-top:12px;align-items:center;flex-wrap:wrap">
       <button class="btn go" id="mGo">🎬 Lancer le marathon</button>
       <span id="mEta" style="font-size:13px;opacity:.85"></span>
@@ -4032,20 +4035,40 @@ function obsConnect(port, pass) {
 const M_KEYS = ['mPort', 'mProfL', 'mProfS', 'mSceneL', 'mSceneS'];
 function mLoad() { try { const o = JSON.parse(localStorage.getItem('gm-marathon') || '{}'); M_KEYS.forEach((k) => { if (o[k] != null) $('#' + k).value = o[k]; }); return o; } catch (e) { return {}; } }
 function mSave() { try { const o = {}; M_KEYS.forEach((k) => o[k] = $('#' + k).value); o.sel = [...$$('#mList input:checked')].map((c) => c.dataset.k); localStorage.setItem('gm-marathon', JSON.stringify(o)); } catch (e) {} }
+// ce qui est déjà enregistré : « k:v » = la vidéo, « k:s3 » = le Short 3 (rempli par le marathon, modifiable à la main)
+const M_DONE_SEED = ['facile:v', 'pl1:v', 'fam1:v', 'r21:v'].concat(...['facile', 'pl1', 'fam1', 'r21'].map((k) => [1, 2, 3, 4, 5, 6].map((i) => k + ':s' + i)));
+function mDone() {
+  let d = null; try { d = JSON.parse(localStorage.getItem('gm-done') || 'null'); } catch (e) {}
+  if (!Array.isArray(d)) { d = M_DONE_SEED.slice(); try { localStorage.setItem('gm-done', JSON.stringify(d)); } catch (e) {} }
+  return new Set(d);
+}
+function mDoneSet(keys, on) { const d = mDone(); keys.forEach((k) => on ? d.add(k) : d.delete(k)); try { localStorage.setItem('gm-done', JSON.stringify([...d])); } catch (e) {} }
 function mRender() {
-  const o = mLoad(), sel = new Set(o.sel || []);
-  $('#mList').innerHTML = Object.keys(PRESETS).map((k) => { const P0 = PRESETS[k], ns = (P0.shorts || []).length;
-    return '<div style="display:flex;gap:8px;align-items:center;border-bottom:1px dashed #333;padding:3px 0"><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + P0.label + '">' + P0.label + '</span>'
-      + '<label style="flex-direction:row;gap:4px;white-space:nowrap"><input type="checkbox" data-k="' + k + ':v"' + (sel.has(k + ':v') ? ' checked' : '') + '> vidéo</label>'
-      + (ns ? '<label style="flex-direction:row;gap:4px;white-space:nowrap"><input type="checkbox" data-k="' + k + ':s"' + (sel.has(k + ':s') ? ' checked' : '') + '> ' + ns + ' Shorts</label>' : '<span style="opacity:.4;font-size:12px">pas de Shorts prêts</span>') + '</div>'; }).join('');
+  const o = mLoad(), sel = new Set(o.sel || []), done = mDone();
+  const todo = [], fini = [];
+  Object.keys(PRESETS).forEach((k) => { const P0 = PRESETS[k], ns = (P0.shorts || []).length;
+    const vd = done.has(k + ':v'), sd = (P0.shorts || []).filter((_, i) => done.has(k + ':s' + (i + 1))).length;
+    const all = vd && sd === ns;
+    const lbl = '<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + P0.label + '">' + P0.label + '</span>';
+    const ok = (key, txt) => '<span class="mUndo" data-u="' + key + '" title="Clique pour remettre « à enregistrer »" style="cursor:pointer;white-space:nowrap;color:#4ade80">✅ ' + txt + '</span>';
+    const vCell = vd ? ok(k + ':v', 'vidéo') : '<label style="flex-direction:row;gap:4px;white-space:nowrap"><input type="checkbox" data-k="' + k + ':v"' + (sel.has(k + ':v') ? ' checked' : '') + '> vidéo</label>';
+    const sCell = !ns ? '<span style="opacity:.4;font-size:12px">pas de Shorts</span>'
+      : sd === ns ? ok(k + ':s*', ns + ' Shorts')
+      : '<label style="flex-direction:row;gap:4px;white-space:nowrap"><input type="checkbox" data-k="' + k + ':s"' + (sel.has(k + ':s') ? ' checked' : '') + '> ' + (sd ? (ns - sd) + ' Shorts restants' + '</label> ' + ok(k + ':s*', sd + '/' + ns) : ns + ' Shorts</label>');
+    const mark = all ? '' : '<button class="mMark" data-m="' + k + '" title="Marquer la vidéo et tous ses Shorts comme déjà enregistrés" style="background:none;border:1px solid #555;color:inherit;border-radius:6px;font-size:11px;padding:1px 6px;cursor:pointer">✓ fait</button>';
+    (all ? fini : todo).push('<div style="display:flex;gap:8px;align-items:center;border-bottom:1px dashed #333;padding:3px 0">' + lbl + vCell + sCell + mark + '</div>'); });
+  $('#mList').innerHTML = todo.join(''); $('#mDone').innerHTML = fini.join('') || '<span style="opacity:.5">rien pour l’instant</span>'; $('#mDoneN').textContent = fini.length;
   $$('#mList input').forEach((c) => c.addEventListener('change', () => { mSave(); mEta(); }));
+  const keysOf = (u) => { const [k, t] = u.split(':'); return t === 's*' ? (PRESETS[k].shorts || []).map((_, i) => k + ':s' + (i + 1)) : [u]; };
+  $$('.mUndo').forEach((e) => e.addEventListener('click', () => { if (!confirm('Remettre « ' + e.textContent.replace('✅ ', '') + ' » dans « à enregistrer » ?')) return; mDoneSet(keysOf(e.dataset.u), false); mRender(); }));
+  $$('.mMark').forEach((e) => e.addEventListener('click', () => { const k = e.dataset.m; mDoneSet([k + ':v'].concat(keysOf(k + ':s*')), true); mSave(); mRender(); }));
   mEta();
 }
 function mJobs() {
-  const jobs = [];
+  const jobs = [], done = mDone();
   $$('#mList input:checked').forEach((c) => { const [k, t] = c.dataset.k.split(':'); const P0 = PRESETS[k]; if (!P0) return;
-    if (t === 'v') jobs.push({ k, short: false, label: P0.label });
-    else (P0.shorts || []).forEach((l, i) => jobs.push({ k, short: true, list: l, label: P0.label + ' · Short ' + (i + 1) })); });
+    if (t === 'v') { if (!done.has(k + ':v')) jobs.push({ k, short: false, label: P0.label, key: k + ':v' }); }
+    else (P0.shorts || []).forEach((l, i) => { if (!done.has(k + ':s' + (i + 1))) jobs.push({ k, short: true, list: l, label: P0.label + ' · Short ' + (i + 1), key: k + ':s' + (i + 1) }); }); });
   // d'abord toutes les vidéos longues, puis tous les Shorts (un seul changement de profil OBS)
   return jobs.filter((j) => !j.short).concat(jobs.filter((j) => j.short));
 }
@@ -4099,7 +4122,8 @@ $('#mGo').addEventListener('click', async () => {
       mHook = null;
       let path = '';
       if (started) { await wait(800); try { path = (await obs.req('StopRecord')).outputPath || ''; } catch (e) { path = '(arrêt : ' + e.message + ')'; } }
-      report.push((started ? '✅ ' : '❌ ') + j.label + (path ? ' → ' + path.split(/[\\/]/).pop() : '') + (failures.length ? '  ⚠️ ' + failures.join(', ') : ''));
+      if (started && !abortFlag) mDoneSet([j.key], true);
+      report.push((started && !abortFlag ? '✅ ' : '❌ ') + j.label + (path ? ' → ' + path.split(/[\\/]/).pop() : '') + (failures.length ? '  ⚠️ ' + failures.join(', ') : ''));
       await wait(2500);
     }
   } finally {
@@ -4107,7 +4131,7 @@ $('#mGo').addEventListener('click', async () => {
     obs.close(); MARATHON = false; mHook = null; blk.remove();
     try { if (document.fullscreenElement) await document.exitFullscreen(); } catch (e) {}
     const out = $('#prepOut'); out.style.display = 'block';
-    out.textContent = 'MARATHON ' + (mAbort ? '(arrêté)' : 'terminé') + ' en ' + Math.round((Date.now() - t0) / 60000) + ' min\n' + report.join('\n');
+    out.textContent = 'MARATHON ' + (mAbort ? '(arrêté)' : 'terminé') + ' en ' + Math.round((Date.now() - t0) / 60000) + ' min\n' + report.join('\n'); mRender();
     say('Marathon ' + (mAbort ? 'arrêté' : 'terminé') + ' : ' + report.filter((x) => x.startsWith('✅')).length + ' fichier(s) enregistré(s). Détail ci-dessous.');
   }
 });
