@@ -357,8 +357,8 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
 <div style="display:flex;flex-direction:column;align-items:center;width:560px;margin-top:0px">
 <div style="position:relative;width:560px;height:340px"><div class="abs" style="left:0;top:10px;width:320px;height:320px;background:var(--accent);box-shadow:0 22px 44px rgba(20,20,20,.35);display:flex;flex-direction:column;justify-content:space-between;padding:22px;transform:rotate(-3deg);z-index:1">
 <div style="display:flex;justify-content:space-between;font-weight:700;font-size:13px;letter-spacing:3px"><span>GAMEMUSIC</span><span>LP</span></div>
-<span class="anton" style="font-size:210px;line-height:.8">?</span>
-<span style="font-weight:700;font-size:14px;letter-spacing:3px">TITRE MYSTÈRE</span></div><div class="abs" style="left:200px;top:-10px;z-index:2"><div style="position:relative;width:350px;height:350px;flex:none"><svg class="abs" style="left:-32px;top:-32px;width:414px;height:414px;transform:rotate(-90deg)" viewBox="0 0 414 414"><circle cx="207.0" cy="207.0" r="197.0" fill="none" stroke="rgba(20,20,20,.15)" stroke-width="8"/><circle id="qRing" cx="207.0" cy="207.0" r="197.0" fill="none" stroke="var(--accent)" stroke-width="8" stroke-linecap="round" stroke-dasharray="1237.8" stroke-dashoffset="433.2"/></svg>
+<span class="anton" style="font-size:210px;line-height:.8" id="qMark">?</span>
+<span style="font-weight:700;font-size:14px;letter-spacing:3px" id="qMarkLbl">TITRE MYSTÈRE</span></div><div class="abs" style="left:200px;top:-10px;z-index:2"><div style="position:relative;width:350px;height:350px;flex:none"><svg class="abs" style="left:-32px;top:-32px;width:414px;height:414px;transform:rotate(-90deg)" viewBox="0 0 414 414"><circle cx="207.0" cy="207.0" r="197.0" fill="none" stroke="rgba(20,20,20,.15)" stroke-width="8"/><circle id="qRing" cx="207.0" cy="207.0" r="197.0" fill="none" stroke="var(--accent)" stroke-width="8" stroke-linecap="round" stroke-dasharray="1237.8" stroke-dashoffset="433.2"/></svg>
 <div class="vinyl grooves spin abs" style="inset:0;box-shadow:0 22px 44px rgba(20,20,20,.35)"><div class="abs" style="inset:0;border-radius:50%;background:conic-gradient(transparent 0 40deg,rgba(255,255,255,.14) 60deg,transparent 85deg,transparent 220deg,rgba(255,255,255,.10) 240deg,transparent 265deg)"></div><div style="width:203px;height:203px;border-radius:50%;background:var(--accent)"></div></div>
 <div class="abs" style="inset:0;display:flex;align-items:center;justify-content:center"><span class="anton pulse" style="font-size:129px;line-height:1;color:var(--ink)" id="qCount">10</span></div></div></div></div>
 <div style="height:24px"></div><span class="marker" style="font-size:62px;color:var(--ink);transform:rotate(-3deg);line-height:1;position:relative" id="qAsk">C'est qui ?!</span>
@@ -1571,6 +1571,122 @@ const PLGEN = {
     ['normal','Flowers','Miley Cyrus',2023,'G7KNmW9a75Y',0]
   ]
 };
+const EMO1 = {
+  name: 'emo1', group: 'Émoji blind test', label: 'Émoji blind test · Tubes · Vol. 1', bake: 1,
+  title: 'ÉMOJI BLIND TEST · TUBES', color: '#FFD23F', q: 14, a: 7, next: 'ÉMOJI BLIND TEST · RAP',
+  intro: ['YQHsXMglC9A', 229.6, 'Hello · Adele'],
+  shortIntro: 'YQHsXMglC9A@231.6',
+  shorts: [[1,3,2,5],[4,7,6,9],[8,11,10,13],[12,15,14,17],[16,18,19,20]],
+  tracks: [
+    ['normal','Old Town Road','Lil Nas X ft. Billy Ray Cyrus',2019,'7ysFgElQtjI r7qovpFAGrQ',100,{sfix:1,sok:1,emo:'🐎🛣️🤠'}],
+    ['normal','Dancing Queen','ABBA',1976,'xFrGuyw1V8s',20.4,{emo:'👑💃🪩'}],
+    ['normal','Les lacs du Connemara','Michel Sardou',1981,'bpEmjxobvbY',155.7,{emo:'🌊🏞️☘️'}],
+    ['normal','Umbrella','Rihanna',2007,'CvBfHwUxHIk xXD5tltX9Pg',120.8,{emo:'☂️🌧️💃'}],
+    ['normal','Envole-moi','Jean-Jacques Goldman',1984,'oltptNDHocw',62.7,{emo:'🦅🏔️✈️'}],
+    ['normal','Billie Jean','Michael Jackson',1983,'Zi_XLOBDo_Y A9pd3M1Sxe8',111.9,{wy:1982,yok:1,emo:'👩🚫👶'}],
+    ['normal','Joe le taxi','Vanessa Paradis',1987,'Ulay2FvUEd8',118.1,{emo:'🚕👧🎷'}],
+    ['normal','Wannabe','Spice Girls',1996,'gJLIiF15wjQ',24.2,{emo:'👧👧👧👧👧'}],
+    ['normal','Alors on danse','Stromae',2009,'7pKrVB5f2W0',102.6,{emo:'🕺💃🔁'}],
+    ['normal','Rolling in the Deep','Adele',2011,'rYEDA3JcQqw',88.7,{wy:2010,emo:'💔🌊🎢'}],
+    ['normal','Les démons de minuit','Images',1986,'Uv39CPj-oA0',140,{emo:'😈🕛🌙'}],
+    ['normal','I Will Survive','Gloria Gaynor',1978,'FHhZPp08s74 eEof53s5lmo',121.3,{emo:'💔💪🕺'}],
+    ['normal','Papaoutai','Stromae',2013,'oiKj0Z_Xnjc',35,{tk:'papa',emo:'👦🔎👨'}],
+    ['normal','Waka Waka','Shakira',2010,'pRpeEdMmmQ0',182.4,{emo:'🌍⚽🏆'}],
+    ['normal','Belle','Garou, Daniel Lavoie & Patrick Fiori',1998,'LlHxrI2O2aY',56.8,{emo:'🔔⛪💃'}],
+    ['normal','Flowers','Miley Cyrus',2023,'G7KNmW9a75Y',75.4,{emo:'🌸🌼💐'}],
+    ['normal','Voyage, voyage','Desireless',1986,'NlgmH5q9uNk fhC4WHSay6c 0Ob7XXMTDF0 dB_c7oZWo1g',80,{nc:1,sok:1,emo:'🚂🏜️🌍'}],
+    ['normal','Je veux','Zaz',2010,'Tm88QAI8I5A',202.7,{emo:'🙅‍♀️💎🏨'}],
+    ['normal','Tomber la chemise','Zebda',1999,'TJR8BdJvNYg',83.1,{emo:'👕🔥🕺'}],
+    ['normal','Andalouse','Kendji Girac',2014,'FndmvPkI1Ms',102.5,{emo:'💃🌹🎸'}]
+  ]
+};
+const EMO2 = {
+  name: 'emo2', group: 'Émoji blind test', label: 'Émoji blind test · Rap FR/US · Vol. 1', bake: 1,
+  title: 'ÉMOJI BLIND TEST · RAP', color: '#7CFF6B', q: 14, a: 7, next: 'ÉMOJI BLIND TEST · VOL.2',
+  intro: ['-68Y711xMGY hGsnX_t1yKw', 10.5, 'Mask Off · Future'],
+  shortIntro: '-68Y711xMGY@12.5',
+  shorts: [[1,2,3,4],[6,5,8,7],[9,10,11,12],[14,13,16,15],[17,18,19,20]],
+  tracks: [
+    ['normal','In Da Club','50 Cent',2003,'5qm8PH4xAss',50,{emo:'🎂🍾🎉'}],
+    ['normal','Marly-Gomont','Kamini',2006,'GGPXjiwlWZc',134.4,{emo:'🐄🚜👨🏿'}],
+    ['normal','Empire State of Mind','JAY-Z ft. Alicia Keys',2009,'vk6014HuxcE',70,{emo:'🗽🌃🍎'}],
+    ['normal','Sapés comme jamais','GIMS ft. Niska',2015,'4bPGxLxogvw LySMyOVcoRk',60,{emo:'👔✨🕺'}],
+    ['normal','Lose Yourself','Eminem',2002,'xFYQQPAOz7Y 7YuAzR2XVAM',60,{emo:'🎤🍝😰'}],
+    ['normal','Zoo','Kaaris',2013,'xX4Pxiwti4E r5okkCtWw50',60,{emo:'🦁🐒🐘'}],
+    ['normal','Hotline Bling','Drake',2015,'uxpDa-c-4Mc',75,{emo:'📞🔥💃'}],
+    ['normal','Maman ne le sait pas','Ninho ft. Niska',2019,'yGJLE1UXBjo 0fTDoxWdqT8',75,{emo:'👩‍👦🤫❌'}],
+    ['normal','rockstar','Post Malone ft. 21 Savage',2017,'4GFAZBKZVJY F9ryLRmaBEM',40,{sfix:1,sok:1,emo:'🎸⭐🤘'}],
+    ['normal','Réseaux','Niska',2017,'tul6zYBp9tA uG8n5mkPLTE',60,{emo:'📱🌐💬'}],
+    ['normal','HUMBLE.','Kendrick Lamar',2017,'tvTRZJ-4EyI',60,{emo:'🪑🙇🤫'}],
+    ['normal','Gravé dans la roche','Sniper',2003,'Iy1gH00vkMw',70,{emo:'🪨✍️💪'}],
+    ['normal','Lucid Dreams','Juice WRLD',2018,'mzB1VGEGcSU',65,{emo:'💭🌀😵'}],
+    ['normal','Tchikita','Jul',2016,'qmtWgkxMlRw 4fhP8eFsdWo',65,{emo:'💃🏽🌴😍'}],
+    ['normal','Drop It Like It\'s Hot','Snoop Dogg ft. Pharrell',2004,'y3Lvh3wvYIA GtUVQei3nX4',111,{sfix:1,sok:1,emo:'🔥📉🐶'}],
+    ['normal','Mwaka Moon','Kalash ft. Damso',2017,'UPnMFUsKm8w CU3SvsMLjdE',120,{emo:'🌙🔥🎤'}],
+    ['normal','Macarena','Damso',2017,'GGhKPm18E48 W_2X6cVo7Gw',75,{emo:'💃💔🌹'}],
+    ['normal','DJ','Diam\'s',2003,'oRVivXC83hA',50,{emo:'🎧🔊💃'}],
+    ['normal','Bella','Maître Gims',2013,'rMltoD1jCGI',162.2,{emo:'👩🏽‍🦱🗣️❤️‍🔥'}],
+    ['normal','Sur ma route','Black M',2014,'U-Z_bZS8t3M',60,{emo:'🛣️🎒🚶'}]
+  ]
+};
+const AN1 = {
+  name: 'an1', group: "L'année exacte", label: "L'année exacte · 1970-1999 · Vol. 1", bake: 1, yearQ: 1,
+  title: "L'ANNÉE EXACTE · 1970-1999", color: '#39E8FF', q: 14, a: 7, next: "L'ANNÉE EXACTE · 2000-2026",
+  intro: ['YQHsXMglC9A', 229.6, 'Hello · Adele'],
+  shortIntro: 'YQHsXMglC9A@231.5',
+  shorts: [[1,2,3,4],[5,6,7,8],[9,10,11,12],[13,14,15,16],[17,18,19,20]],
+  tracks: [
+    ['normal','Les démons de minuit','Images',1986,'Uv39CPj-oA0',140],
+    ['normal','Dancing Queen','ABBA',1976,'xFrGuyw1V8s',20.4],
+    ['normal','Envole-moi','Jean-Jacques Goldman',1984,'oltptNDHocw',62.7],
+    ['normal','Billie Jean','Michael Jackson',1983,'Zi_XLOBDo_Y A9pd3M1Sxe8',111.9,{wy:1982,yok:1}],
+    ['normal','Joe le taxi','Vanessa Paradis',1987,'Ulay2FvUEd8',118.1],
+    ['normal','I Will Survive','Gloria Gaynor',1978,'FHhZPp08s74 eEof53s5lmo',121.3],
+    ['normal','Désenchantée','Mylène Farmer',1991,'vkiyW0vqat8 6S8XiESLnLc',252.4,{sok:1}],
+    ['normal','Alexandrie Alexandra','Claude François',1978,'ZRaOzXS1slI NTY3LevaQQ0',116.1,{wy:1977,c:'https://cdn-images.dzcdn.net/images/cover/8334a13ea3fb67d978bc0ad49918c8f9/1000x1000-000000-80-0-0.jpg',yok:1}],
+    ['normal','Wannabe','Spice Girls',1996,'gJLIiF15wjQ',24.2],
+    ['normal','Voyage, voyage','Desireless',1986,'NlgmH5q9uNk fhC4WHSay6c 0Ob7XXMTDF0 dB_c7oZWo1g',80,{nc:1,sok:1}],
+    ['normal','Belle','Garou, Daniel Lavoie & Patrick Fiori',1998,'LlHxrI2O2aY',56.8],
+    ['normal','Les lacs du Connemara','Michel Sardou',1981,'bpEmjxobvbY',155.7],
+    ['normal','Tomber la chemise','Zebda',1999,'TJR8BdJvNYg',83.1],
+    ['normal','Bohemian Rhapsody','Queen',1975,'fJ9rUzIMcZQ',217.6],
+    ['normal','Pour un flirt','Michel Delpech',1971,'ODti1POj86A 6YYyVOn5d1Q',68.1],
+    ['normal','Quand la musique est bonne','Jean-Jacques Goldman',1982,'-boDeijWuOY 03X9u3v9DAM',90.4],
+    ['normal','Le lundi au soleil','Claude François',1972,'e1Fm-7FLu4Q u2gYndiOTkg',19.6],
+    ['normal','Où sont les femmes ?','Patrick Juvet',1977,'s2LYd02skrY i96JJxep5Po',79.2],
+    ['normal','Daddy Cool','Boney M.',1976,'MjspoVRHF2k',62,{wy:1991,c:'https://cdn-images.dzcdn.net/images/cover/c2ecc5f062629f42115e28f9a2b6ccd0/1000x1000-000000-80-0-0.jpg',yok:1}],
+    ['normal','U Can\'t Touch This','MC Hammer',1990,'otCpCn0l4Wo',209.8]
+  ]
+};
+const AN2 = {
+  name: 'an2', group: "L'année exacte", label: "L'année exacte · 2000-2026 · Vol. 1", bake: 1, yearQ: 1,
+  title: "L'ANNÉE EXACTE · 2000-2026", color: '#39E8FF', q: 14, a: 7, next: "L'ANNÉE EXACTE · VOL.2",
+  intro: ['YQHsXMglC9A', 229.6, 'Hello · Adele'],
+  shortIntro: 'YQHsXMglC9A@231.5',
+  shorts: [[1,2,3,4],[5,6,7,8],[9,10,11,12],[13,14,15,16],[17,18,19,20]],
+  tracks: [
+    ['normal','Andalouse','Kendji Girac',2014,'FndmvPkI1Ms',102.5],
+    ['normal','Moi… Lolita','Alizée',2000,'QpbHdIrtpNo',104.4,{c:'https://cdn-images.dzcdn.net/images/cover/4e7ac0be67df8ee745ff4a0aedf23d4d/1000x1000-000000-80-0-0.jpg'}],
+    ['normal','Shape of You','Ed Sheeran',2017,'JGwWNGJdvx8',74.7],
+    ['normal','Umbrella','Rihanna',2007,'CvBfHwUxHIk xXD5tltX9Pg',120.8],
+    ['normal','Alors on danse','Stromae',2009,'7pKrVB5f2W0',102.6],
+    ['normal','Djadja','Aya Nakamura',2018,'iPGgnzc34tY',73.8],
+    ['normal','Femme Like U','K.Maro',2004,'8qfM7offtiA',17],
+    ['normal','Je veux','Zaz',2010,'Tm88QAI8I5A',202.7],
+    ['normal','Waka Waka','Shakira',2010,'pRpeEdMmmQ0',182.4],
+    ['normal','Rolling in the Deep','Adele',2011,'rYEDA3JcQqw',88.7,{wy:2010}],
+    ['normal','Papaoutai','Stromae',2013,'oiKj0Z_Xnjc',35,{tk:'papa'}],
+    ['normal','Caravane','Raphaël',2005,'BavRUkWfLrQ xHJoY0oSD_Y',81.8],
+    ['normal','Tout oublier','Angèle ft. Roméo Elvis',2018,'Fy1xQSiLx8U',99],
+    ['normal','Dernière danse','Indila',2013,'K5KAc5CoCuk',80.6],
+    ['normal','Flowers','Miley Cyrus',2023,'G7KNmW9a75Y',75.4],
+    ['normal','Sous le vent','Garou & Céline Dion',2001,'a2_ss9y-VjE',31.7],
+    ['normal','Sapés comme jamais','GIMS ft. Niska',2015,'4bPGxLxogvw LySMyOVcoRk',0],
+    ['normal','Désolé','Sexion d\'Assaut',2010,'NLAbYWKwrfk',61],
+    ['normal','Bella','Maître Gims',2013,'rMltoD1jCGI',162.2],
+    ['normal','La boulette','Diam\'s',2006,'OC2R5fvJsxo',185.1]
+  ]
+};
 const R21 = {
   name: 'r21', group: 'Rap 21e siècle', label: 'Rap 21e siècle · FR/US · Vol. 1', bake: 8,
   title: 'RAP 21e SIÈCLE', color: '#FF3B6B', q: 14, a: 7, next: 'ANNÉES 80 · VOL.1',
@@ -1613,7 +1729,7 @@ const R21 = {
     ['puzzle','Sur ma route','Black M',2014,'U-Z_bZS8t3M',0]
   ]
 };
-const PRESETS = { facile: DEFAULT, moyen: MOYEN, difficile: DIFFICILE, r1520f: R1520F, r1520m: R1520M, r1520d: R1520D, fam1: FAM1, fam2: FAM2, fam3: FAM3, d80v1: D80V1, d80v2: D80V2, d80v3: D80V3, d90v1: D90V1, d90v2: D90V2, d90v3: D90V3, d00v1: D00V1, d00v2: D00V2, d00v3: D00V3, d10v1: D10V1, d10v2: D10V2, d10v3: D10V3, d20v1: D20V1, d20v2: D20V2, d20v3: D20V3, pl1: PL1, pl2: PL2, plr21: PLR21, plgen: PLGEN, r21: R21 };
+const PRESETS = { facile: DEFAULT, moyen: MOYEN, difficile: DIFFICILE, r1520f: R1520F, r1520m: R1520M, r1520d: R1520D, fam1: FAM1, fam2: FAM2, fam3: FAM3, d80v1: D80V1, d80v2: D80V2, d80v3: D80V3, d90v1: D90V1, d90v2: D90V2, d90v3: D90V3, d00v1: D00V1, d00v2: D00V2, d00v3: D00V3, d10v1: D10V1, d10v2: D10V2, d10v3: D10V3, d20v1: D20V1, d20v2: D20V2, d20v3: D20V3, pl1: PL1, pl2: PL2, plr21: PLR21, plgen: PLGEN, r21: R21, emo1: EMO1, emo2: EMO2, an1: AN1, an2: AN2 };
 // sans préparation : accéléré x2, envers remplacé par un ralenti x0,5 (YouTube ne fait pas mieux)
 const rateOf = (tr) => tr.type === 'accelere' ? 2 : (tr.type === 'ralenti' || tr.type === 'envers') ? 0.5 : 1;
 const TYPES = { normal:'Titre', accelere:'Bonus accéléré', envers:"Bonus à l'envers", ralenti:'Bonus ralenti', puzzle:'Bonus 10 × 1 s' };
@@ -2654,6 +2770,18 @@ async function playTrack(tr, nextTr, number, total, bonusIdx, bonusTotal) {
   $('#qAsk').textContent = isB ? { accelere: 'ça va vite !', envers: fxOf(tr) ? "c'est à l'envers !" : 'tout doux…', ralenti: 'tout doux…', puzzle: 'reconstitue !' }[tr.type] : "C'est qui ?!";
   $('#qPts').textContent = isB ? '2 PTS LE TITRE · 2 PTS L’ARTISTE' : '1 PT LE TITRE · 1 PT L’ARTISTE';
   $('#qSide').textContent = isB ? 'BONUS' : 'SIDE A';
+  // jeu « Émoji » : 3 émojis en indice à la place du « ? »
+  const emo = !isB && tr.emo;
+  $('#qMark').textContent = emo || '?'; $('#qMark').style.fontSize = emo ? '92px' : '210px'; $('#qMark').style.lineHeight = emo ? '1.1' : '.8'; $('#qMark').style.textAlign = 'center';
+  $('#qMarkLbl').textContent = emo ? "L'INDICE" : 'TITRE MYSTÈRE';
+  if (emo) $('#qAsk').textContent = 'Devine avec les émojis !';
+  // jeu « L'année exacte » : titre et artiste donnés, il faut trouver l'année
+  const yq = !isB && (PRESETS[PRESET] || {}).yearQ;
+  if (yq) {
+    $('#qMark').textContent = String(tr.t).toUpperCase(); $('#qMark').style.fontSize = tr.t.length > 16 ? '38px' : '52px'; $('#qMark').style.lineHeight = '1';
+    $('#qMarkLbl').textContent = String(tr.a).toUpperCase().slice(0, 34);
+    $('#qAsk').textContent = 'En quelle année ?'; $('#qPts').textContent = "2 PTS L'ANNÉE PILE · 1 PT À ± 1 AN";
+  }
   const puzzle = tr.type === 'puzzle';
   $('#qCassette').classList.toggle('hide', puzzle);
   $('#qTiles').classList.toggle('hide', !puzzle);
@@ -2722,14 +2850,15 @@ async function playTrack(tr, nextTr, number, total, bonusIdx, bonusTotal) {
   $('#aTitle').style.fontSize = tr.t.length > 22 ? '72px' : tr.t.length > 14 ? '92px' : '112px';
   $('#aArtist').textContent = tr.a;
   $('#aYear').textContent = tr.y || '—';
+  { const yq = !isB && (PRESETS[PRESET] || {}).yearQ;
+    $('#aP1').textContent = yq ? '+2 ANNÉE PILE' : (isB ? '+2 TITRE' : '+1 TITRE'); $('#aP2').textContent = yq ? '+1 À ± 1 AN' : (isB ? '+2 ARTISTE' : '+1 ARTISTE');
+    $('#aYear').parentElement.style.transform = yq ? 'rotate(14deg) scale(1.7)' : 'rotate(14deg)'; $('#aYear').parentElement.style.marginLeft = yq ? '60px' : '18px'; }
   const alb = albumOf(tr)
     .replace(/\s*[\(\[][^\)\]]*(deluxe|edition|édition|version|remaster|bonus|expanded|réédition)[^\)\]]*[\)\]]/gi, '')
     .replace(/\s*-\s*(deluxe|edition|édition).*$/i, '');
   $('#aAlbumTxt').textContent = alb; $('#aAlbum').classList.toggle('hide', !alb);
   $('#aAlbum').style.fontSize = alb.length > 44 ? '17px' : alb.length > 30 ? '19px' : '22px';
   $('#aAlbum').style.letterSpacing = alb.length > 30 ? '1px' : '2px';
-  $('#aP1').textContent = isB ? '+2 TITRE' : '+1 TITRE';
-  $('#aP2').textContent = isB ? '+2 ARTISTE' : '+1 ARTISTE';
   $('#aSleeve').textContent = ok ? '' : 'extrait indisponible';
   const cov = coverOf(tr) || ytThumb(tr) || '';
   const wantClip = $('#cfgReveal').value !== 'cover';
