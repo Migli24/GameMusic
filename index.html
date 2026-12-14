@@ -304,9 +304,9 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
       <span class="marker" style="font-size:34px;color:var(--accent);transform:rotate(-4deg);margin-bottom:14px">prends un papier et un stylo</span>
     </div>
     <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:34px">
-      <div style="border:3px solid var(--ink);padding:20px 22px;display:flex;flex-direction:column;gap:8px"><span class="anton" style="font-size:52px;line-height:1;color:var(--accent)">01</span><span class="anton" style="font-size:34px;line-height:1">ÉCOUTE</span><span style="font-size:17px;line-height:1.4"><span data-q>10</span> secondes d'extrait, puis la réponse s'affiche.</span></div>
-      <div style="border:3px solid var(--ink);padding:20px 22px;display:flex;flex-direction:column;gap:8px"><span class="anton" style="font-size:52px;line-height:1;color:var(--accent)">02</span><span class="anton" style="font-size:34px;line-height:1">NOTE</span><span style="font-size:17px;line-height:1.4">Le titre et l'artiste avant la fin du compte à rebours. Pas de pause !</span></div>
-      <div style="border:3px solid var(--ink);padding:20px 22px;display:flex;flex-direction:column;gap:8px"><span class="anton" style="font-size:52px;line-height:1;color:var(--accent)">03</span><span class="anton" style="font-size:34px;line-height:1">COMPTE</span><span style="font-size:17px;line-height:1.4">1 pt le titre + 1 pt l'artiste. <span data-count>30</span> titres = <span data-base>60</span> pts.</span></div>
+      <div style="border:3px solid var(--ink);padding:20px 22px;display:flex;flex-direction:column;gap:8px"><span class="anton" style="font-size:52px;line-height:1;color:var(--accent)">01</span><span class="anton" style="font-size:34px;line-height:1">ÉCOUTE</span><span style="font-size:17px;line-height:1.4" id="rule1"><span data-q>10</span> secondes d'extrait, puis la réponse s'affiche.</span></div>
+      <div style="border:3px solid var(--ink);padding:20px 22px;display:flex;flex-direction:column;gap:8px"><span class="anton" style="font-size:52px;line-height:1;color:var(--accent)">02</span><span class="anton" style="font-size:34px;line-height:1">NOTE</span><span style="font-size:17px;line-height:1.4" id="rule2">Le titre et l'artiste avant la fin du compte à rebours. Pas de pause !</span></div>
+      <div style="border:3px solid var(--ink);padding:20px 22px;display:flex;flex-direction:column;gap:8px"><span class="anton" style="font-size:52px;line-height:1;color:var(--accent)">03</span><span class="anton" style="font-size:34px;line-height:1">COMPTE</span><span style="font-size:17px;line-height:1.4"><span id="rule3">1 pt le titre + 1 pt l'artiste.</span> <span data-count>30</span> titres = <span data-base>60</span> pts.</span></div>
     </div>
     <div style="margin-top:30px;background:var(--ink);color:var(--cream);padding:20px 26px;display:flex;align-items:center;gap:28px;transform:rotate(-1deg)" data-bonusband>
       <div style="display:flex;flex-direction:column;flex-shrink:0"><span class="anton" style="font-size:52px;line-height:1;color:var(--yellow)"><span data-nbonus>3</span> BONUS</span><span class="marker" style="font-size:24px;color:var(--accent)">points doublés !</span></div>
@@ -2670,7 +2670,7 @@ const pad = (n) => String(n).padStart(2, '0');
 function setText(sel, txt) { $$(sel).forEach((e) => { e.textContent = txt; }); }
 
 function prepareStatic(normals, bonus) {
-  const base = normals.length * 2, max = base + bonus.length * 4;
+  const base = normals.length * ((PRESETS[PRESET] || {}).introQ ? 3 : 2), max = base + bonus.length * 4;
   setText('[data-title]', S.title);
   setText('[data-decade]', /RAP/i.test(S.title) ? 'RAP' : /ANNÉES\s*\d+/i.test(S.title) ? S.title.match(/ANNÉES\s*(\d+)/i)[1] : /1970/.test(S.title) ? '70-26' : (S.title.match(/\d+/) || ['♪'])[0]);
   setText('[data-count]', normals.length);
@@ -2678,6 +2678,14 @@ function prepareStatic(normals, bonus) {
   setText('[data-scope]', /RAP FR/i.test(S.title) ? '100 % RAP FR' : /RAP/i.test(S.title) ? 'RAP FR + US' : 'FR + INTERNATIONAL');
   setText('[data-base]', base);
   setText('[data-max]', max);
+  // règles adaptées aux jeux spéciaux
+  { const P0 = PRESETS[PRESET] || {}, r1 = $('#rule1'), r2 = $('#rule2');
+    if (r1 && !r1.dataset.o) { r1.dataset.o = r1.innerHTML; r2.dataset.o = r2.innerHTML; }
+    if (r1) {
+      r1.innerHTML = P0.introQ ? "1 seconde du début, puis 3 s, puis 5 s. Trouve le plus vite possible !" : P0.yearQ ? "Le titre et l'artiste sont donnés : écoute et trouve l'année de sortie." : r1.dataset.o;
+      const r3 = $('#rule3'); r3.textContent = P0.introQ ? 'Jusqu’à 3 pts par son.' : P0.yearQ ? 'Jusqu’à 2 pts par son.' : "1 pt le titre + 1 pt l'artiste.";
+      r2.innerHTML = P0.introQ ? "3 pts à 1 s · 2 pts à 3 s · 1 pt à 5 s. Note ta réponse dès que tu sais !" : P0.yearQ ? "2 pts l'année pile · 1 pt à ± 1 an. Pas de triche !" : (P0.tracks || []).some((t) => t[6] && t[6].emo) ? "3 émojis t'aident à deviner. Le titre et l'artiste avant la fin du chrono !" : r2.dataset.o;
+    } }
   setText('[data-nbonus]', bonus.length);
   $('[data-bonusband]').classList.toggle('hide', !bonus.length);
   const bl = $('[data-bonuslist]'); bl.textContent = '';
