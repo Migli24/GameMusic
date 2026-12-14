@@ -1572,11 +1572,11 @@ const PLGEN = {
   ]
 };
 const EMO1 = {
-  name: 'emo1', group: 'Émoji blind test', label: 'Émoji blind test · Tubes · Vol. 1', bake: 1,
+  name: 'emo1', group: 'Émoji blind test', label: 'Émoji blind test · Tubes · Vol. 1', bake: 2,
   title: 'ÉMOJI BLIND TEST · TUBES', color: '#FFD23F', q: 14, a: 7, next: 'ÉMOJI BLIND TEST · RAP',
   intro: ['YQHsXMglC9A', 229.6, 'Hello · Adele'],
   shortIntro: 'YQHsXMglC9A@231.6',
-  shorts: [[1,3,2,5],[4,7,6,9],[8,11,10,13],[12,15,14,17],[16,18,19,20]],
+  shorts: [[1,3,2],[5,4,7],[6,9,8],[11,10,13],[12,15,14],[17,16,18]],
   tracks: [
     ['normal','Old Town Road','Lil Nas X ft. Billy Ray Cyrus',2019,'7ysFgElQtjI r7qovpFAGrQ',100,{sfix:1,sok:1,emo:'🐎🛣️🤠'}],
     ['normal','Dancing Queen','ABBA',1976,'xFrGuyw1V8s',20.4,{emo:'👑💃🪩'}],
@@ -1601,11 +1601,11 @@ const EMO1 = {
   ]
 };
 const EMO2 = {
-  name: 'emo2', group: 'Émoji blind test', label: 'Émoji blind test · Rap FR/US · Vol. 1', bake: 1,
+  name: 'emo2', group: 'Émoji blind test', label: 'Émoji blind test · Rap FR/US · Vol. 1', bake: 2,
   title: 'ÉMOJI BLIND TEST · RAP', color: '#7CFF6B', q: 14, a: 7, next: 'ÉMOJI BLIND TEST · VOL.2',
   intro: ['-68Y711xMGY hGsnX_t1yKw', 10.5, 'Mask Off · Future'],
   shortIntro: '-68Y711xMGY@12.5',
-  shorts: [[1,2,3,4],[6,5,8,7],[9,10,11,12],[14,13,16,15],[17,18,19,20]],
+  shorts: [[1,2,3],[4,5,6],[7,8,9],[10,11,12],[13,14,15],[16,19,20]],
   tracks: [
     ['normal','In Da Club','50 Cent',2003,'5qm8PH4xAss',50,{emo:'🎂🍾🎉'}],
     ['normal','Marly-Gomont','Kamini',2006,'GGPXjiwlWZc',134.4,{emo:'🐄🚜👨🏿'}],
@@ -2782,7 +2782,8 @@ const pad = (n) => String(n).padStart(2, '0');
 function setText(sel, txt) { $$(sel).forEach((e) => { e.textContent = txt; }); }
 
 function prepareStatic(normals, bonus) {
-  const base = normals.length * ((PRESETS[PRESET] || {}).introQ ? 3 : 2), max = base + bonus.length * 4;
+  const P00 = PRESETS[PRESET] || {}, isEmo = (P00.tracks || []).some((t) => t[6] && t[6].emo);
+  const base = normals.length * (P00.introQ || isEmo ? 3 : 2), max = base + bonus.length * 4;
   setText('[data-title]', S.title);
   setText('[data-decade]', /RAP/i.test(S.title) ? 'RAP' : /ANNÉES\s*\d+/i.test(S.title) ? S.title.match(/ANNÉES\s*(\d+)/i)[1] : /1970/.test(S.title) ? '70-26' : (S.title.match(/\d+/) || ['♪'])[0]);
   setText('[data-count]', normals.length);
@@ -2795,8 +2796,8 @@ function prepareStatic(normals, bonus) {
     if (r1 && !r1.dataset.o) { r1.dataset.o = r1.innerHTML; r2.dataset.o = r2.innerHTML; }
     if (r1) {
       r1.innerHTML = P0.introQ ? "1 seconde du début, puis 3 s, puis 5 s. Trouve le plus vite possible !" : P0.yearQ ? "Le titre et l'artiste sont donnés : écoute et trouve l'année de sortie." : r1.dataset.o;
-      const r3 = $('#rule3'); r3.textContent = P0.introQ ? 'Jusqu’à 3 pts par son.' : P0.yearQ ? 'Jusqu’à 2 pts par son.' : "1 pt le titre + 1 pt l'artiste.";
-      r2.innerHTML = P0.introQ ? "3 pts à 1 s · 2 pts à 3 s · 1 pt à 5 s. Note ta réponse dès que tu sais !" : P0.yearQ ? "2 pts l'année pile · 1 pt à ± 1 an. Pas de triche !" : (P0.tracks || []).some((t) => t[6] && t[6].emo) ? "3 émojis t'aident à deviner. Le titre et l'artiste avant la fin du chrono !" : r2.dataset.o;
+      const r3 = $('#rule3'); r3.textContent = P0.introQ || (P0.tracks || []).some((t) => t[6] && t[6].emo) ? 'Jusqu’à 3 pts par son.' : P0.yearQ ? 'Jusqu’à 2 pts par son.' : "1 pt le titre + 1 pt l'artiste.";
+      r2.innerHTML = P0.introQ ? "3 pts à 1 s · 2 pts à 3 s · 1 pt à 5 s. Note ta réponse dès que tu sais !" : P0.yearQ ? "2 pts l'année pile · 1 pt à ± 1 an. Pas de triche !" : (P0.tracks || []).some((t) => t[6] && t[6].emo) ? "D'abord les 3 émojis SEULS (4 s, +1 pt bonus si tu trouves), puis la musique !" : r2.dataset.o;
     } }
   setText('[data-nbonus]', bonus.length);
   $('[data-bonusband]').classList.toggle('hide', !bonus.length);
@@ -2999,6 +3000,15 @@ async function playTrack(tr, nextTr, number, total, bonusIdx, bonusTotal) {
     } else {
       const o = await ready(tr);
       kick(other(o));
+      if (emo) {
+        // jeu Émoji : d'abord les émojis seuls, sans musique (4 s), puis la musique
+        const nE = SHORT ? 3 : 4;
+        $('#qAsk').textContent = 'Émojis seuls… pas de musique !';
+        $('#qPts').textContent = '+1 PT BONUS SI TU TROUVES AVANT LA MUSIQUE';
+        for (let k = nE; k > 0; k--) { $('#qCount').textContent = pad(k); ringSet(k / nE, 300); await wait(1000); }
+        $('#qAsk').textContent = 'Et maintenant avec le son !';
+        $('#qPts').textContent = '1 PT LE TITRE · 1 PT L’ARTISTE';
+      }
       await startOn(o, tr, rateOf(tr));
       setReels(tr.type === 'accelere' ? 'spinfast' : (tr.type === 'ralenti' || tr.type === 'envers') ? 'spinslow' : 'spin');
       await countdown(TT.q);
