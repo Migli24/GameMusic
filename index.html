@@ -249,7 +249,7 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
 
 <!-- =================== SCÈNE =================== -->
 <div id="show" class="hide" aria-live="off">
- <div id="ctrl" class="hide"><button id="cPause">Pause</button><button id="cNext">Suivant</button><button id="cQuit">Quitter</button></div>
+ <div id="ctrl" class="hide"><button id="cPrev" title="Son précédent (←)">◀ Préc.</button><button id="cPause">Pause</button><button id="cNext" title="Son suivant (→)">Suivant ▶</button><input id="cJump" type="number" min="1" placeholder="n°" title="Aller directement au son n° (Entrée)" style="width:70px;border:0;border-radius:999px;padding:0 12px;font-weight:700;text-align:center"><button id="cGo">Aller</button><button id="cQuit">Quitter</button></div>
  <div id="frame">
  <div class="fband" id="fTop">
    <span class="fb-bt" style="font-size:22px;font-weight:700;letter-spacing:6px">GAMEMUSIC · BLINDTEST</span>
@@ -1511,6 +1511,66 @@ const PL1 = {
   tracks: PL_V1.map(PL_FIND).filter(Boolean)
 };
 const PL2 = Object.assign({}, PL1, { name: 'pl2', label: 'Paroles · Rap FR 2020-2026 · Facile · Vol. 2', title: 'RAP FR 2020-2026 · VOL.2', next: 'COMPLÈTE LES PAROLES · RAP FR · MOYEN', tracks: PL_V2.map(PL_FIND).filter(Boolean) });
+// Complète les paroles · Rap 21e siècle FR/US (12 FR + 8 US, en alternance) — vidéos audio/lyrics quand le clip a une longue intro
+const PLR21 = {
+  name: 'plr21', group: 'Complète les paroles', label: 'Paroles · Rap 21e siècle FR/US · Vol. 1', mode: 'paroles', lvl: 'FACILE', bake: 1,
+  title: 'RAP 21e SIÈCLE · FR/US', color: '#FF3B6B', q: 14, a: 7, next: 'COMPLÈTE LES PAROLES · TOUTES GÉNÉRATIONS',
+  intro: ['-68Y711xMGY hGsnX_t1yKw', 10.5, 'Mask Off · Future'],
+  shortIntro: '-68Y711xMGY@12.5',
+  shorts: [[1,2,3],[4,5,7],[8,10,9],[13,12,16],[14,18,15],[11,20,19]],
+  tracks: [
+    ['normal','Wati by Night','Sexion d\'Assaut',2011,'YvsZf70Cqzk',0],
+    ['normal','Lose Yourself','Eminem',2002,'xFYQQPAOz7Y 7YuAzR2XVAM',0],
+    ['normal','Je réalise','Sinik',2006,'vNbvRV641Lk vy-313FF7u0',0],
+    ['normal','In Da Club','50 Cent',2003,'QAZHSMvsUGo 5qm8PH4xAss',0],
+    ['normal','DJ','Diam\'s',2003,'oRVivXC83hA',0],
+    ['normal','Tchikita','Jul',2016,'qmtWgkxMlRw 4fhP8eFsdWo',0],
+    ['normal','Without Me','Eminem',2002,'YVkUvmDQ3HY',0],
+    ['normal','Marly-Gomont','Kamini',2006,'GGPXjiwlWZc',0],
+    ['normal','Gravé dans la roche','Sniper',2003,'Iy1gH00vkMw',0],
+    ['normal','Love the Way You Lie','Eminem ft. Rihanna',2010,'uelHwf8o7_U YXTuV8iCTxg',0],
+    ['normal','Réseaux','Niska',2017,'tul6zYBp9tA uG8n5mkPLTE',0],
+    ['normal','Bella','Maître Gims',2013,'rMltoD1jCGI',0],
+    ['normal','Empire State of Mind','JAY-Z ft. Alicia Keys',2009,'vk6014HuxcE',0],
+    ['normal','Maman ne le sait pas','Ninho ft. Niska',2019,'yGJLE1UXBjo 0fTDoxWdqT8',0],
+    ['normal','Désolé','Sexion d\'Assaut',2010,'NLAbYWKwrfk',0],
+    ['normal','Old Town Road','Lil Nas X ft. Billy Ray Cyrus',2019,'7ysFgElQtjI r7qovpFAGrQ',0],
+    ['normal','Sapés comme jamais','GIMS ft. Niska',2015,'4bPGxLxogvw LySMyOVcoRk',0],
+    ['normal','Drop It Like It\'s Hot','Snoop Dogg ft. Pharrell',2004,'y3Lvh3wvYIA GtUVQei3nX4',0],
+    ['normal','Sur ma route','Black M',2014,'U-Z_bZS8t3M',0],
+    ['normal','Not Like Us','Kendrick Lamar',2024,'T6eK-2OQtew H58vbez_m4E',0]
+  ]
+};
+// Complète les paroles · Toutes générations 1970-2026 (14 FR + 6 EN, refrains que tout le monde chante)
+const PLGEN = {
+  name: 'plgen', group: 'Complète les paroles', label: 'Paroles · Toutes générations 1970-2026 · Vol. 1', mode: 'paroles', lvl: 'FACILE', bake: 1,
+  title: 'TOUTES GÉNÉRATIONS · VOL.1', color: '#39E8FF', q: 14, a: 7, next: 'COMPLÈTE LES PAROLES · ANNÉES 80',
+  intro: ['YQHsXMglC9A', 229.6, 'Hello · Adele'],
+  shortIntro: 'YQHsXMglC9A@231.5',
+  shorts: [[1,2,3],[4,5,7],[6,10,8],[13,9,17],[11,20,12],[14,16,15]],
+  tracks: [
+    ['normal','Les lacs du Connemara','Michel Sardou',1981,'bpEmjxobvbY',0],
+    ['normal','Dancing Queen','ABBA',1976,'xFrGuyw1V8s',0],
+    ['normal','Alexandrie Alexandra','Claude François',1978,'ZRaOzXS1slI NTY3LevaQQ0',0],
+    ['normal','Wannabe','Spice Girls',1996,'gJLIiF15wjQ',0],
+    ['normal','Envole-moi','Jean-Jacques Goldman',1984,'oltptNDHocw',0],
+    ['normal','Belle','Garou, Daniel Lavoie & Patrick Fiori',1998,'LlHxrI2O2aY',0],
+    ['normal','Billie Jean','Michael Jackson',1983,'Zi_XLOBDo_Y A9pd3M1Sxe8',0],
+    ['normal','Désenchantée','Mylène Farmer',1991,'vkiyW0vqat8 6S8XiESLnLc',0],
+    ['normal','Femme Like U','K.Maro',2004,'8qfM7offtiA',0],
+    ['normal','I Will Survive','Gloria Gaynor',1978,'FHhZPp08s74 eEof53s5lmo',0],
+    ['normal','Tomber la chemise','Zebda',1999,'TJR8BdJvNYg',0],
+    ['normal','Alors on danse','Stromae',2009,'7pKrVB5f2W0',0],
+    ['normal','Shape of You','Ed Sheeran',2017,'JGwWNGJdvx8',0],
+    ['normal','Joe le taxi','Vanessa Paradis',1987,'Ulay2FvUEd8',0],
+    ['normal','Je veux','Zaz',2010,'Tm88QAI8I5A',0],
+    ['normal','Djadja','Aya Nakamura',2018,'iPGgnzc34tY',0],
+    ['normal','Umbrella','Rihanna',2007,'CvBfHwUxHIk xXD5tltX9Pg',0],
+    ['normal','Andalouse','Kendji Girac',2014,'FndmvPkI1Ms',0],
+    ['normal','Tout oublier','Angèle ft. Roméo Elvis',2018,'Fy1xQSiLx8U',0],
+    ['normal','Flowers','Miley Cyrus',2023,'G7KNmW9a75Y',0]
+  ]
+};
 const R21 = {
   name: 'r21', group: 'Rap 21e siècle', label: 'Rap 21e siècle · FR/US · Vol. 1', bake: 8,
   title: 'RAP 21e SIÈCLE', color: '#FF3B6B', q: 14, a: 7, next: 'ANNÉES 80 · VOL.1',
@@ -1553,7 +1613,7 @@ const R21 = {
     ['puzzle','Sur ma route','Black M',2014,'U-Z_bZS8t3M',0]
   ]
 };
-const PRESETS = { facile: DEFAULT, moyen: MOYEN, difficile: DIFFICILE, r1520f: R1520F, r1520m: R1520M, r1520d: R1520D, fam1: FAM1, fam2: FAM2, fam3: FAM3, d80v1: D80V1, d80v2: D80V2, d80v3: D80V3, d90v1: D90V1, d90v2: D90V2, d90v3: D90V3, d00v1: D00V1, d00v2: D00V2, d00v3: D00V3, d10v1: D10V1, d10v2: D10V2, d10v3: D10V3, d20v1: D20V1, d20v2: D20V2, d20v3: D20V3, pl1: PL1, pl2: PL2, r21: R21 };
+const PRESETS = { facile: DEFAULT, moyen: MOYEN, difficile: DIFFICILE, r1520f: R1520F, r1520m: R1520M, r1520d: R1520D, fam1: FAM1, fam2: FAM2, fam3: FAM3, d80v1: D80V1, d80v2: D80V2, d80v3: D80V3, d90v1: D90V1, d90v2: D90V2, d90v3: D90V3, d00v1: D00V1, d00v2: D00V2, d00v3: D00V3, d10v1: D10V1, d10v2: D10V2, d10v3: D10V3, d20v1: D20V1, d20v2: D20V2, d20v3: D20V3, pl1: PL1, pl2: PL2, plr21: PLR21, plgen: PLGEN, r21: R21 };
 // sans préparation : accéléré x2, envers remplacé par un ralenti x0,5 (YouTube ne fait pas mieux)
 const rateOf = (tr) => tr.type === 'accelere' ? 2 : (tr.type === 'ralenti' || tr.type === 'envers') ? 0.5 : 1;
 const TYPES = { normal:'Titre', accelere:'Bonus accéléré', envers:"Bonus à l'envers", ralenti:'Bonus ralenti', puzzle:'Bonus 10 × 1 s' };
@@ -2764,10 +2824,16 @@ async function run(preview, test) {
       await song.stop();
     }
     const step = async (fn) => { try { await fn(); } catch (e) { if (e.message !== '__skip') throw e; stopYT(); stopBuffer(); clipVisible = false; $('#ytwrap').classList.remove('on'); placeClip(); } };
+    let b0 = 0;
     for (let i = from - 1; i < normals.length; i++) {
+      if (jumpTo) { const j = jumpTo; jumpTo = 0; if (j > normals.length) { b0 = Math.min(bonus.length, j - normals.length) - 1; break; } i = Math.max(0, j - 1); }
+      curNum = i + 1; $('#cJump').placeholder = 'n° ' + curNum;
       await step(() => playTrack(normals[i], normals[i + 1] || bonus[0], i + 1, normals.length));
+      if (jumpTo) i--; // le saut est traité en tête de boucle
     }
-    for (let b = 0; b < bonus.length; b++) {
+    if (jumpTo && jumpTo > normals.length) { b0 = Math.min(bonus.length, jumpTo - normals.length) - 1; jumpTo = 0; }
+    for (let b = Math.max(0, b0); b < bonus.length; b++) {
+      curNum = normals.length + b + 1; $('#cJump').placeholder = 'n° ' + curNum;
       await step(() => playTrack(bonus[b], bonus[b + 1], 0, normals.length, b + 1, bonus.length));
     }
     show('sEnd');
@@ -2946,11 +3012,18 @@ $('#btnPreview').addEventListener('click', () => run(true));
 $('#btnTest').addEventListener('click', () => run(false, true));
 $('#cPause').addEventListener('click', () => setPause(!paused));
 $('#cNext').addEventListener('click', () => { skipFlag = true; });
+// Aperçu : aller directement à un son (n°), ou revenir au précédent
+let jumpTo = 0, curNum = 0;
+const goTo = (n) => { n = parseInt(n); if (!running || !n || n < 1) return; jumpTo = n; skipFlag = true; $('#cJump').value = ''; };
+$('#cPrev').addEventListener('click', () => goTo(Math.max(1, curNum - 1)));
+$('#cGo').addEventListener('click', () => goTo($('#cJump').value));
+$('#cJump').addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') goTo($('#cJump').value); });
 $('#cQuit').addEventListener('click', () => { abortFlag = true; });
 addEventListener('keydown', (e) => {
   if (!running) return;
   if (e.key === 'Escape') abortFlag = true;
   else if (e.key === 'ArrowRight') { e.preventDefault(); skipFlag = true; }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(Math.max(1, curNum - 1)); }
   else if (e.key === ' ') { e.preventDefault(); setPause(!paused); }
 });
 // Échap en plein écran : le navigateur quitte le plein écran sans envoyer la touche
@@ -3562,7 +3635,10 @@ async function runParoles(preview, test) {
     if (wantIntro) { try { show('sPIntro'); song.start(); await wait(T.intro); if (!SHORT) { show('sPRules'); await wait(T.rules); } } catch (e) { if (e.message !== '__skip') throw e; } await song.stop(); }
     const step = async (fn) => { try { await fn(); } catch (e) { if (e.message !== '__skip') throw e; stopYT(); } };
     for (let i = i0; i < list.length; i++) {
+      if (jumpTo) { i = Math.min(list.length, Math.max(1, jumpTo)) - 1; jumpTo = 0; }
+      curNum = i + 1; $('#cJump').placeholder = 'n° ' + curNum;
       await step(() => playLyric(list[i], list[i + 1], i + 1, list.length));
+      if (jumpTo) i--;
     }
     if (SHORT) { $('#fpNum').textContent = 'fini !'; $('#fpWords').textContent = 'T\'AS EU COMBIEN ?'; }
     show('sPEnd'); playJingle(SHORT); await step(() => wait(T.end));
