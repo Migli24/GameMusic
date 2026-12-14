@@ -188,6 +188,24 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
     <button class="btn ghost" id="btnTest" title="Enchaîne 8 s de chaque titre (environ 5 min) : enregistre avec OBS, mets en ligne en privé, et YouTube te dit quels sons bloquent avant la vraie vidéo">🛡 Test droits (5 min)</button>
     <button class="btn go" id="btnGo">▶ Lancer en plein écran</button>
   </div>
+  <details id="mBox" style="margin:14px 0;border:1px solid #444;border-radius:12px;padding:12px 16px">
+    <summary style="cursor:pointer;font-weight:700">🎬 Marathon : enregistrer plusieurs vidéos d'un coup avec OBS (sans être devant)</summary>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;align-items:flex-end">
+      <label>Port OBS<input id="mPort" value="4455" style="width:80px"></label>
+      <label>Mot de passe OBS<input id="mPass" type="password" autocomplete="off" style="width:170px"></label>
+      <label>Profil vidéo longue<input id="mProfL" placeholder="ex. Sans nom" style="width:150px"></label>
+      <label>Profil Short<input id="mProfS" placeholder="ex. Shorts" style="width:150px"></label>
+      <label>Scène vidéo longue (option)<input id="mSceneL" style="width:150px"></label>
+      <label>Scène Short (option)<input id="mSceneS" style="width:150px"></label>
+      <button class="btn ghost" id="mTest">🔌 Tester OBS</button>
+    </div>
+    <p style="font-size:13px;opacity:.8;margin:10px 0 6px">Coche ce qu'il faut enregistrer. Chaque vidéo et chaque Short donne un fichier OBS séparé. Échap arrête tout.</p>
+    <div id="mList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:4px 16px;font-size:14px;max-height:260px;overflow:auto"></div>
+    <div style="display:flex;gap:10px;margin-top:12px;align-items:center;flex-wrap:wrap">
+      <button class="btn go" id="mGo">🎬 Lancer le marathon</button>
+      <span id="mEta" style="font-size:13px;opacity:.85"></span>
+    </div>
+  </details>
   <p id="msg" role="status"></p>
   <div id="calBox" class="hide" style="position:fixed;inset:0;z-index:50;background:rgba(10,10,12,.92);display:flex;align-items:center;justify-content:center">
     <div style="width:min(900px,92vw);background:#1e1e22;border-radius:16px;padding:28px 32px;color:#F1E9D8;display:flex;flex-direction:column;gap:14px">
@@ -3112,13 +3130,14 @@ async function run(preview, test) {
   if (!preview) { try { await document.documentElement.requestFullscreen(); } catch (e) {} }
   fit();
   // écran noir le temps que le bandeau « Pour quitter le plein écran… » de Chrome disparaisse (à couper au montage)
-  if (!preview && !test) {
+  if (!preview && !test && !MARATHON) {
     const blk = document.createElement('div');
     blk.style.cssText = 'position:fixed;inset:0;background:#000;z-index:99999';
     document.body.appendChild(blk);
     await new Promise((r) => setTimeout(r, 4000));
     blk.remove();
   }
+  if (MARATHON && mHook) await mHook();
   try {
     const from = SHORT ? 1 : from0;
     const queue = normals.slice(from - 1).concat(bonus);
@@ -3152,7 +3171,7 @@ async function run(preview, test) {
     if (e.message !== '__stop') console.error(e);
   }
   stopYT(); stopBuffer();
-  try { if (document.fullscreenElement) await document.exitFullscreen(); } catch (e) {}
+  if (!MARATHON) { try { if (document.fullscreenElement) await document.exitFullscreen(); } catch (e) {} }
   $('#show').classList.add('hide');
   $('#setup').classList.remove('hide');
   running = false;
@@ -3340,7 +3359,9 @@ let wasFS = false;
 document.addEventListener('fullscreenchange', () => {
   if (document.fullscreenElement) wasFS = true;
   else if (wasFS && running) { abortFlag = true; wasFS = false; }
+  if (!document.fullscreenElement && MARATHON) { mAbort = true; abortFlag = true; }
 });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && MARATHON) { mAbort = true; abortFlag = true; } });
 
 function shortPick(max) {
   return ($('#cfgShortList').value.match(/\d+/g) || []).map(Number).filter((n) => n >= 1 && n <= max).slice(0, 6);
@@ -3937,8 +3958,9 @@ async function runParoles(preview, test) {
   const wantIntro = SHORT || ($('#cfgIntro').checked && from0 === 1);
   const song = !wantIntro ? { start() {}, async stop() {} } : SHORT ? introSong({ def: shortIntroDef() || ['rDrIRNUaE6s', 0, ''], rate: 1, vol: 45 }) : introSong({ rate: 1 });
   if (!preview) { try { await document.documentElement.requestFullscreen(); } catch (e) {} fit(); }
-  if (!preview && !test) { const blk = document.createElement('div'); blk.style.cssText = 'position:fixed;inset:0;background:#000;z-index:99999'; document.body.appendChild(blk); await new Promise((r) => setTimeout(r, 4000)); blk.remove(); }
+  if (!preview && !test && !MARATHON) { const blk = document.createElement('div'); blk.style.cssText = 'position:fixed;inset:0;background:#000;z-index:99999'; document.body.appendChild(blk); await new Promise((r) => setTimeout(r, 4000)); blk.remove(); }
   const plans = await plansP;
+  if (MARATHON && mHook) await mHook();
   pMax = plans.reduce((m, p) => m + (p.hid ? p.hid.length : 0), 0);
   $$('[data-pmax]').forEach((e) => e.textContent = pMax);
   const a = Math.round(pMax / 3), b = Math.round(pMax * 2 / 3);
@@ -3960,10 +3982,121 @@ async function runParoles(preview, test) {
     show('sPEnd'); playJingle(SHORT); await step(() => wait(T.end));
   } catch (e) { if (e.message !== '__stop') console.error(e); }
   stopYT();
-  try { if (document.fullscreenElement) await document.exitFullscreen(); } catch (e) {}
+  if (!MARATHON) { try { if (document.fullscreenElement) await document.exitFullscreen(); } catch (e) {} }
   $('#show').classList.add('hide'); $('#show').classList.remove('pmode', 'short'); SHORT = false; $('#setup').classList.remove('hide'); running = false;
   say((abortFlag ? 'Arrêté.' : preview ? 'Aperçu terminé.' : 'Terminé ! Tu peux arrêter l’enregistrement OBS.') + (failures.length ? ' Sons passés : ' + failures.join(', ') + '.' : ''));
 }
+
+
+// ================== MARATHON : plusieurs vidéos enregistrées d'un coup (OBS WebSocket 5) ==================
+let MARATHON = false, mHook = null, mAbort = false;
+function obsConnect(port, pass) {
+  return new Promise((res, rej) => {
+    let ws; try { ws = new WebSocket('ws://127.0.0.1:' + (parseInt(port) || 4455)); } catch (e) { rej(new Error('OBS injoignable')); return; }
+    let id = 0, done = false; const pend = {};
+    const fail = (m) => { if (!done) { done = true; rej(new Error(m)); } };
+    const sha = async (t) => btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))));
+    const api = {
+      req: (type, data) => new Promise((ok, ko) => { const rid = 'r' + (++id); pend[rid] = { ok, ko }; ws.send(JSON.stringify({ op: 6, d: { requestType: type, requestId: rid, requestData: data || {} } })); }),
+      close: () => { try { ws.close(); } catch (e) {} }
+    };
+    ws.onmessage = async (ev) => {
+      const m = JSON.parse(ev.data);
+      if (m.op === 0) {
+        const d = { op: 1, d: { rpcVersion: 1 } };
+        if (m.d.authentication) { const { challenge, salt } = m.d.authentication; d.d.authentication = await sha((await sha((pass || '') + salt)) + challenge); }
+        ws.send(JSON.stringify(d));
+      } else if (m.op === 2) { done = true; res(api); }
+      else if (m.op === 7) { const p = pend[m.d.requestId]; if (p) { delete pend[m.d.requestId]; m.d.requestStatus.result ? p.ok(m.d.responseData || {}) : p.ko(new Error(m.d.requestStatus.comment || ('erreur OBS ' + m.d.requestStatus.code))); } }
+    };
+    ws.onerror = () => fail('OBS injoignable : OBS est-il ouvert, avec le serveur WebSocket activé (Outils → Paramètres du serveur WebSocket) ?');
+    ws.onclose = (e) => fail(e.code === 4009 ? 'mot de passe OBS incorrect' : 'connexion OBS fermée (' + e.code + ')');
+    setTimeout(() => fail('OBS ne répond pas'), 6000);
+  });
+}
+const M_KEYS = ['mPort', 'mProfL', 'mProfS', 'mSceneL', 'mSceneS'];
+function mLoad() { try { const o = JSON.parse(localStorage.getItem('gm-marathon') || '{}'); M_KEYS.forEach((k) => { if (o[k] != null) $('#' + k).value = o[k]; }); return o; } catch (e) { return {}; } }
+function mSave() { try { const o = {}; M_KEYS.forEach((k) => o[k] = $('#' + k).value); o.sel = [...$$('#mList input:checked')].map((c) => c.dataset.k); localStorage.setItem('gm-marathon', JSON.stringify(o)); } catch (e) {} }
+function mRender() {
+  const o = mLoad(), sel = new Set(o.sel || []);
+  $('#mList').innerHTML = Object.keys(PRESETS).map((k) => { const P0 = PRESETS[k], ns = (P0.shorts || []).length;
+    return '<div style="display:flex;gap:8px;align-items:center;border-bottom:1px dashed #333;padding:3px 0"><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + P0.label + '">' + P0.label + '</span>'
+      + '<label style="flex-direction:row;gap:4px;white-space:nowrap"><input type="checkbox" data-k="' + k + ':v"' + (sel.has(k + ':v') ? ' checked' : '') + '> vidéo</label>'
+      + (ns ? '<label style="flex-direction:row;gap:4px;white-space:nowrap"><input type="checkbox" data-k="' + k + ':s"' + (sel.has(k + ':s') ? ' checked' : '') + '> ' + ns + ' Shorts</label>' : '<span style="opacity:.4;font-size:12px">pas de Shorts prêts</span>') + '</div>'; }).join('');
+  $$('#mList input').forEach((c) => c.addEventListener('change', () => { mSave(); mEta(); }));
+  mEta();
+}
+function mJobs() {
+  const jobs = [];
+  $$('#mList input:checked').forEach((c) => { const [k, t] = c.dataset.k.split(':'); const P0 = PRESETS[k]; if (!P0) return;
+    if (t === 'v') jobs.push({ k, short: false, label: P0.label });
+    else (P0.shorts || []).forEach((l, i) => jobs.push({ k, short: true, list: l, label: P0.label + ' · Short ' + (i + 1) })); });
+  // d'abord toutes les vidéos longues, puis tous les Shorts (un seul changement de profil OBS)
+  return jobs.filter((j) => !j.short).concat(jobs.filter((j) => j.short));
+}
+function mEta() {
+  const j = mJobs(); if (!j.length) { $('#mEta').textContent = ''; return; }
+  const min = j.reduce((m, x) => m + (x.short ? 1.6 : 14.5), 0);
+  $('#mEta').textContent = j.filter((x) => !x.short).length + ' vidéo(s) + ' + j.filter((x) => x.short).length + ' Short(s) · environ ' + (min >= 60 ? Math.floor(min / 60) + ' h ' : '') + Math.round(min % 60) + ' min (préparation comprise)';
+}
+async function mUseProfile(obs, short) {
+  const prof = (short ? $('#mProfS') : $('#mProfL')).value.trim(), scene = (short ? $('#mSceneS') : $('#mSceneL')).value.trim();
+  if (prof) { const cur = (await obs.req('GetProfileList')).currentProfileName; if (cur !== prof) { await obs.req('SetCurrentProfile', { profileName: prof }); await wait(3000); } }
+  if (scene) { await obs.req('SetCurrentProgramScene', { sceneName: scene }); await wait(800); }
+}
+$('#mTest').addEventListener('click', async () => {
+  mSave();
+  try {
+    const obs = await obsConnect($('#mPort').value, $('#mPass').value);
+    const pl = await obs.req('GetProfileList'), sc = await obs.req('GetSceneList'), v = await obs.req('GetVersion');
+    const miss = [$('#mProfL').value.trim(), $('#mProfS').value.trim()].filter((x) => x && !pl.profiles.includes(x));
+    say('✅ OBS ' + v.obsVersion + ' connecté. Profils : ' + pl.profiles.join(', ') + ' (actuel : ' + pl.currentProfileName + '). Scènes : ' + sc.scenes.map((x) => x.sceneName).join(', ') + '.' + (miss.length ? ' ⚠️ Profil introuvable : ' + miss.join(', ') + ' (le nom doit être exactement le même).' : ''));
+    obs.close();
+  } catch (e) { say('❌ ' + e.message); }
+});
+$('#mGo').addEventListener('click', async () => {
+  if (running) return;
+  mSave();
+  const jobs = mJobs(); if (!jobs.length) { say('Coche au moins une vidéo ou des Shorts dans le Marathon.'); return; }
+  if (!ytReady) { say('YouTube pas encore prêt, réessaie dans quelques secondes.'); return; }
+  let obs; try { obs = await obsConnect($('#mPort').value, $('#mPass').value); } catch (e) { say('❌ ' + e.message); return; }
+  try { const st = await obs.req('GetRecordStatus'); if (st.outputActive) { say('❌ OBS est déjà en train d’enregistrer : arrête l’enregistrement puis relance.'); obs.close(); return; } } catch (e) {}
+  try { await document.documentElement.requestFullscreen(); } catch (e) {}
+  // écran noir le temps que le bandeau « plein écran » de Chrome disparaisse (avant le 1er enregistrement)
+  const blk = document.createElement('div'); blk.style.cssText = 'position:fixed;inset:0;background:#000;z-index:99999;color:#666;display:flex;align-items:center;justify-content:center;font:20px sans-serif'; blk.textContent = 'Marathon : préparation…'; document.body.appendChild(blk);
+  MARATHON = true; abortFlag = false; mAbort = false;
+  const report = [], t0 = Date.now(); let lastK = null;
+  const sel = $('#cfgPreset');
+  try {
+    for (let n = 0; n < jobs.length && !mAbort; n++) {
+      const j = jobs[n];
+      blk.style.display = 'flex'; blk.textContent = 'Marathon ' + (n + 1) + ' / ' + jobs.length + ' : ' + j.label + ' (préparation…)';
+      if (j.k !== lastK) { sel.value = j.k; sel.dispatchEvent(new Event('change')); await wait(1500); try { await prepAll(); } catch (e) {} lastK = j.k; }
+      const P0 = PRESETS[j.k] || {};
+      $('#cfgShort').checked = j.short;
+      if (j.short) { $('#cfgShortList').value = j.list.join(','); $('#cfgShortN').value = j.list.length; if (P0.shortIntro) $('#cfgShortIntro').value = P0.shortIntro; }
+      else { $('#cfgShortList').value = ''; $('#cfgFrom').value = 1; $('#cfgIntro').checked = true; }
+      try { await mUseProfile(obs, j.short); } catch (e) { report.push('❌ ' + j.label + ' : profil/scène OBS (' + e.message + ')'); continue; }
+      blk.style.display = 'none';
+      let started = false;
+      mHook = async () => { await obs.req('StartRecord'); started = true; await wait(600); };
+      try { await run(false); } catch (e) { console.error(e); }
+      mHook = null;
+      let path = '';
+      if (started) { await wait(800); try { path = (await obs.req('StopRecord')).outputPath || ''; } catch (e) { path = '(arrêt : ' + e.message + ')'; } }
+      report.push((started ? '✅ ' : '❌ ') + j.label + (path ? ' → ' + path.split(/[\\/]/).pop() : '') + (failures.length ? '  ⚠️ ' + failures.join(', ') : ''));
+      await wait(2500);
+    }
+  } finally {
+    try { const st = await obs.req('GetRecordStatus'); if (st.outputActive) await obs.req('StopRecord'); } catch (e) {}
+    obs.close(); MARATHON = false; mHook = null; blk.remove();
+    try { if (document.fullscreenElement) await document.exitFullscreen(); } catch (e) {}
+    const out = $('#prepOut'); out.style.display = 'block';
+    out.textContent = 'MARATHON ' + (mAbort ? '(arrêté)' : 'terminé') + ' en ' + Math.round((Date.now() - t0) / 60000) + ' min\n' + report.join('\n');
+    say('Marathon ' + (mAbort ? 'arrêté' : 'terminé') + ' : ' + report.filter((x) => x.startsWith('✅')).length + ' fichier(s) enregistré(s). Détail ci-dessous.');
+  }
+});
+mRender();
 
 // ?btcheck=fam1 : pour chaque son, durée du clip, décalage et paroles entendues dans l'extrait (contrôle)
 (async () => {
