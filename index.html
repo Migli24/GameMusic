@@ -2726,7 +2726,7 @@ async function run(preview, test) {
   if (SHORT) {
     $('#fN').textContent = normals.length;
     $('#fTitle').textContent = S.title;
-    $('#fFull').textContent = allNormals.length + ' TITRES SUR LA CHAÎNE';
+    $('#fFull').textContent = S.tracks.length + ' SONS SUR LA CHAÎNE';
   }
   {
     (async () => { for (const t of S.tracks) { const u = await findCover(t); if (u) { const im = new Image(); im.src = u; } } })();
