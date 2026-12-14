@@ -3755,11 +3755,11 @@ const STOPW = new Set('le la les l de des du d un une et a en je j tu il elle on
 const PL_FIX = {};
 const PL_AVOID = {};
 // fenêtre où chante l'artiste (Jefe : le couplet de Ninho, pas l'extrait d'Aznavour)
-const PL_WIN = { 'jefe|ninho': [29, 77], 'je réalise|sinik': [25, 150] };
+const PL_WIN = { 'jefe|ninho': [29, 77] };
 // au moins N secondes après la 1re phrase chantée (pas le tout début du son)
 const PL_AFTER = { "l'odeur de l'essence|orelsan": 40 };
 // phrase imposée (un bout du texte), ex. Cœur de ice : le refrain de Gazo
-const PL_PHRASE = { 'cœur de ice|naps ft. gazo': 'quattro' };
+const PL_PHRASE = { 'cœur de ice|naps ft. gazo': 'quattro', 'je réalise|sinik': 'leur justice ralentit' };
 // sons où le clip n'a pas la même intro que l'audio : décalage de départ connu (s)
 const PL_SHIFT = { 'cartier santos|sdm': 11 };
 const hideCount = (n) => Math.max(3, Math.min(6, n >= 8 ? 5 + (n >= 11 ? 1 : 0) : n - 2));
