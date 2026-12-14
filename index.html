@@ -2706,7 +2706,7 @@ async function run(preview, test) {
   const shortN = Math.min(6, Math.max(2, parseInt($('#cfgShortN').value) || 4));
   T = test ? { intro: 3000, rules: 0, bonus: 600, end: 2000, q: 8, a: 1, count: 0, fixed: true }
       : preview ? { intro: 2000, rules: 1500, bonus: 2000, end: 4000, q: 3, a: 2, count: 1, fixed: true }
-      : SHORT ? { intro: 2500, rules: 0, bonus: 0, end: 6000, q: 8, a: 4, count: 0, fixed: true }
+      : SHORT ? { intro: 2500, rules: 0, bonus: 0, end: 3000 /* fin courte + mini ding, comme les Shorts paroles */, q: 9, a: 3.5, count: 0, fixed: true }
               : { intro: 6000, rules: 4000, bonus: 5000, end: 15000, q: S.q, a: S.a, count: 0 };
   $('#show').classList.toggle('short', SHORT); $('#show').classList.remove('pmode');
   $('#show').classList.toggle('preview', !!preview);
@@ -2771,7 +2771,7 @@ async function run(preview, test) {
       await step(() => playTrack(bonus[b], bonus[b + 1], 0, normals.length, b + 1, bonus.length));
     }
     show('sEnd');
-    if (!test) playJingle();
+    if (!test) playJingle(SHORT);
     await step(() => wait(T.end));
   } catch (e) {
     if (e.message !== '__stop') console.error(e);
@@ -2976,12 +2976,12 @@ function shortInfo() {
   const n = pick.length || Math.min(6, Math.max(2, parseInt($('#cfgShortN').value) || 4));
   if (pick.length) {
     const nm = S.tracks.filter((t) => t.type === 'normal');
-    const sec = 2.5 + n * 12 + 5;
+    const sec = 2.5 + n * 12.5 + 3;
     say('Short : ' + pick.map((k) => nm[k - 1].t).join(', ') + ', environ ' + Math.round(sec) + ' s.' + (sec > 58 ? ' ⚠ Plus d’1 minute : mets moins de titres.' : ''));
     return;
   }
-  const sec = 2.5 + n * 12 + 5;
-  say('Short : ' + n + ' titres à partir du n°' + ($('#cfgFrom').value || 1) + ', extraits de 8 s + 4 s de réponse, environ ' + Math.round(sec) + ' s.' + (sec > 58 ? ' ⚠ Plus d’1 minute : YouTube bloquera le Short s’il reçoit une réclamation. Mets moins de titres.' : ''));
+  const sec = 2.5 + n * 12.5 + 3;
+  say('Short : ' + n + ' titres à partir du n°' + ($('#cfgFrom').value || 1) + ', extraits de 9 s + 3,5 s de réponse, environ ' + Math.round(sec) + ' s.' + (sec > 58 ? ' ⚠ Plus d’1 minute : YouTube bloquera le Short s’il reçoit une réclamation. Mets moins de titres.' : ''));
 }
 ['#cfgShort', '#cfgShortN', '#cfgFrom', '#cfgShortList'].forEach((id) => $(id).addEventListener('change', shortInfo));
 $('#cfgShortPick').addEventListener('change', (e) => {
