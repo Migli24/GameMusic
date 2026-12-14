@@ -1716,6 +1716,35 @@ const INTRO1 = {
     ['normal','Envole-moi','Jean-Jacques Goldman',1984,'oltptNDHocw',62.7]
   ]
 };
+const INTRO2 = {
+  name: 'intro2', group: 'Intro en 1 seconde', label: 'Intro en 1 seconde · Rap FR/US · Vol. 1', bake: 1, introQ: 1,
+  title: 'INTRO EN 1 SECONDE · RAP', color: '#FF3B6B', q: 14, a: 7, next: 'INTRO EN 1 SECONDE · VOL.2',
+  intro: ['xpVfcZ0ZcFM', 70, "God's Plan · Drake"],
+  shortIntro: 'xpVfcZ0ZcFM@72',
+  shorts: [[1,2,3],[4,5,6],[7,8,9],[11,10,13],[12,15,14],[17,16,18]],
+  tracks: [
+    ['normal','In Da Club','50 Cent',2003,'QAZHSMvsUGo 5qm8PH4xAss',0],
+    ['normal','Tchikita','Jul',2016,'qmtWgkxMlRw 4fhP8eFsdWo',65],
+    ['normal','Lose Yourself','Eminem',2002,'xFYQQPAOz7Y 7YuAzR2XVAM',60],
+    ['normal','Bella','Maître Gims',2013,'rMltoD1jCGI',162.2],
+    ['normal','Mask Off','Future',2017,'-68Y711xMGY hGsnX_t1yKw xvZqHgFz51I',0],
+    ['normal','Réseaux','Niska',2017,'tul6zYBp9tA uG8n5mkPLTE',60],
+    ['normal','DKR','Booba',2016,'Stet_4bnclk KbYpghM6d-g',75],
+    ['normal','Gangsta\'s Paradise','Coolio',1995,'fPO76Jlnz6c 6-IRnDofg6Y SQCSxqScSVQ',104],
+    ['normal','Macarena','Damso',2017,'GGhKPm18E48 W_2X6cVo7Gw',75],
+    ['normal','HUMBLE.','Kendrick Lamar',2017,'tvTRZJ-4EyI',60],
+    ['normal','Sapés comme jamais','GIMS ft. Niska',2015,'4bPGxLxogvw LySMyOVcoRk',60],
+    ['normal','Lucid Dreams','Juice WRLD',2018,'mzB1VGEGcSU',65],
+    ['normal','Jefe','Ninho',2021,'pxjsZK_fkO4',70],
+    ['normal','Without Me','Eminem',2002,'YVkUvmDQ3HY',44.6],
+    ['normal','Mwaka Moon','Kalash ft. Damso',2017,'UPnMFUsKm8w CU3SvsMLjdE',120],
+    ['normal','Hotline Bling','Drake',2015,'uxpDa-c-4Mc',75],
+    ['normal','Wati by Night','Sexion d\'Assaut',2011,'YvsZf70Cqzk',94.7,{wy:2010}],
+    ['normal','SICKO MODE','Travis Scott ft. Drake',2018,'6ONRf7h3Mdk',150],
+    ['normal','rockstar','Post Malone ft. 21 Savage',2017,'4GFAZBKZVJY F9ryLRmaBEM',40,{sfix:1,sok:1}],
+    ['normal','Old Town Road','Lil Nas X ft. Billy Ray Cyrus',2019,'7ysFgElQtjI r7qovpFAGrQ',100,{sfix:1,sok:1}]
+  ]
+};
 const R21 = {
   name: 'r21', group: 'Rap 21e siècle', label: 'Rap 21e siècle · FR/US · Vol. 1', bake: 8,
   title: 'RAP 21e SIÈCLE', color: '#FF3B6B', q: 14, a: 7, next: 'ANNÉES 80 · VOL.1',
@@ -1758,7 +1787,7 @@ const R21 = {
     ['puzzle','Sur ma route','Black M',2014,'U-Z_bZS8t3M',0]
   ]
 };
-const PRESETS = { facile: DEFAULT, moyen: MOYEN, difficile: DIFFICILE, r1520f: R1520F, r1520m: R1520M, r1520d: R1520D, fam1: FAM1, fam2: FAM2, fam3: FAM3, d80v1: D80V1, d80v2: D80V2, d80v3: D80V3, d90v1: D90V1, d90v2: D90V2, d90v3: D90V3, d00v1: D00V1, d00v2: D00V2, d00v3: D00V3, d10v1: D10V1, d10v2: D10V2, d10v3: D10V3, d20v1: D20V1, d20v2: D20V2, d20v3: D20V3, pl1: PL1, pl2: PL2, plr21: PLR21, plgen: PLGEN, r21: R21, emo1: EMO1, emo2: EMO2, an1: AN1, an2: AN2, intro1: INTRO1 };
+const PRESETS = { facile: DEFAULT, moyen: MOYEN, difficile: DIFFICILE, r1520f: R1520F, r1520m: R1520M, r1520d: R1520D, fam1: FAM1, fam2: FAM2, fam3: FAM3, d80v1: D80V1, d80v2: D80V2, d80v3: D80V3, d90v1: D90V1, d90v2: D90V2, d90v3: D90V3, d00v1: D00V1, d00v2: D00V2, d00v3: D00V3, d10v1: D10V1, d10v2: D10V2, d10v3: D10V3, d20v1: D20V1, d20v2: D20V2, d20v3: D20V3, pl1: PL1, pl2: PL2, plr21: PLR21, plgen: PLGEN, r21: R21, emo1: EMO1, emo2: EMO2, an1: AN1, an2: AN2, intro1: INTRO1, intro2: INTRO2 };
 // sans préparation : accéléré x2, envers remplacé par un ralenti x0,5 (YouTube ne fait pas mieux)
 const rateOf = (tr) => tr.type === 'accelere' ? 2 : (tr.type === 'ralenti' || tr.type === 'envers') ? 0.5 : 1;
 const TYPES = { normal:'Titre', accelere:'Bonus accéléré', envers:"Bonus à l'envers", ralenti:'Bonus ralenti', puzzle:'Bonus 10 × 1 s' };
