@@ -171,6 +171,7 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
     <label style="flex-direction:row;align-items:center;gap:8px"><input id="cfgShort" type="checkbox" style="width:auto">Format Short (vertical)</label>
     <label>Titres dans le Short<input id="cfgShortN" type="number" min="2" max="6" value="4"></label>
     <label>ou n° précis (ex. 9,7,5,18)<input id="cfgShortList" placeholder="vide = à la suite" style="width:170px"></label>
+    <label>Short prêt<select id="cfgShortPick" style="background:#141414;border:1px solid #444;color:var(--cream);border-radius:8px;padding:8px 10px"><option value="">—</option></select></label>
     <label>Son d'ouverture du Short (lien@seconde)<input id="cfgShortIntro" value="rDrIRNUaE6s@0" style="width:190px"></label> <button id="btnShortIntro" type="button" style="width:auto">▶ Écouter</button>
     <label style="flex-direction:row;align-items:center;gap:8px"><input id="cfgIntro" type="checkbox" checked style="width:auto">Intro + règles</label>
     <label style="flex-direction:row;align-items:center;gap:8px"><input id="cfgJingle" type="checkbox" checked style="width:auto">Jingle (résultats)</label> <button id="btnJingle" type="button" style="width:auto">▶ Écouter le jingle</button>
@@ -877,7 +878,9 @@ const FAM2 = {
 const FAM1 = {
   name: 'fam1', group: 'Familial', label: 'Familial 1970-2026 · Vol. 1', bake: 11,
   title: '1970-2026 · VOL.1', color: '#FF5A36', q: 12, a: 6, next: '1970-2026 · VOL.2',
-  intro: ['YQHsXMglC9A', 229.6, 'Hello · Adele'], // ~2,5 s avant « So hello from the other side » (clip décalé de 74,3 s)
+  intro: ['YQHsXMglC9A', 229.6, 'Hello · Adele'],
+  shortIntro: 'YQHsXMglC9A@231',
+  shorts: [[31,49,14,23],[40,39,30,7],[5,47,34,26],[35,27,36,10],[51,43,15,6],[37,54,1,20]], // ~2,5 s avant « So hello from the other side » (clip décalé de 74,3 s)
   tracks: [
     ['normal','Waka Waka','Shakira',2010,'pRpeEdMmmQ0',182.4],
     ['normal','I Like to Move It','Reel 2 Real ft. The Mad Stuntman',1994,'vuo8kD5zF5I 6KjSh3KSS5U',40,{yok:1}],
@@ -1512,6 +1515,8 @@ const R21 = {
   name: 'r21', group: 'Rap 21e siècle', label: 'Rap 21e siècle · FR/US · Vol. 1', bake: 8,
   title: 'RAP 21e SIÈCLE', color: '#FF3B6B', q: 14, a: 7, next: 'ANNÉES 80 · VOL.1',
   intro: ['-68Y711xMGY hGsnX_t1yKw', 10.5, 'Mask Off · Future'],
+  shortIntro: '-68Y711xMGY@12.5',
+  shorts: [[1,2,7,18],[4,12,16,27],[13,8,22,15],[19,3,25,11],[10,20,29,23],[30,5,6,9]],
   tracks: [
     ['normal','In Da Club','50 Cent',2003,'5qm8PH4xAss',50],
     ['normal','Wati by Night','Sexion d\'Assaut',2011,'YvsZf70Cqzk',94.7,{wy:2010}],
@@ -1771,6 +1776,14 @@ function setStatus(i, st) { status[i] = st; const td = document.getElementById('
 function loadCfg() {
   $('#cfgNext').value = S.next || ''; $('#cfgTitle').value = S.title; $('#cfgQ').value = S.q; $('#cfgA').value = S.a; $('#cfgColor').value = S.color;
   document.documentElement.style.setProperty('--accent', S.color);
+  fillShortPick();
+}
+// Shorts déjà choisis pour cette playlist (preset.shorts) : un clic remplit les réglages du Short
+function fillShortPick() {
+  const sel = $('#cfgShortPick'); if (!sel) return;
+  const P0 = PRESETS[PRESET] || {}, list = P0.shorts || [];
+  const nm = (S.tracks || []).filter((t) => t.type === 'normal');
+  sel.innerHTML = '<option value="">' + (list.length ? '— choisir —' : 'aucun') + '</option>' + list.map((l, k) => '<option value="' + k + '">Short ' + (k + 1) + ' : ' + l.map((n) => nm[n - 1] ? nm[n - 1].t : '?').join(' · ') + '</option>').join('');
 }
 $('#cfgTitle').addEventListener('change', (e) => { S.title = e.target.value.toUpperCase(); save(); });
 $('#cfgNext').addEventListener('change', (e) => { S.next = e.target.value.toUpperCase(); save(); });
@@ -2971,6 +2984,13 @@ function shortInfo() {
   say('Short : ' + n + ' titres à partir du n°' + ($('#cfgFrom').value || 1) + ', extraits de 8 s + 4 s de réponse, environ ' + Math.round(sec) + ' s.' + (sec > 58 ? ' ⚠ Plus d’1 minute : YouTube bloquera le Short s’il reçoit une réclamation. Mets moins de titres.' : ''));
 }
 ['#cfgShort', '#cfgShortN', '#cfgFrom', '#cfgShortList'].forEach((id) => $(id).addEventListener('change', shortInfo));
+$('#cfgShortPick').addEventListener('change', (e) => {
+  const P0 = PRESETS[PRESET] || {}, l = (P0.shorts || [])[+e.target.value];
+  if (e.target.value === '' || !l) return;
+  $('#cfgShort').checked = true; $('#cfgShortList').value = l.join(','); $('#cfgShortN').value = l.length;
+  if (P0.shortIntro) { $('#cfgShortIntro').value = P0.shortIntro; try { localStorage.setItem('gm-short-intro', P0.shortIntro); } catch (x) {} }
+  shortInfo();
+});
 // ------------------------------------------------------------------
 // ⚡ Préparation automatique d'une playlist
 //   1. lien YouTube (Wikidata) + vérification de l'année
