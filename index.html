@@ -1800,6 +1800,34 @@ const GEN1 = {
     ['normal','Olive et Tom','Jean-Claude Corbel',1988,'juQl2UbcD7w D9vEj5z_hD4',6,{sfix:1,sok:1,yok:1,nc:1}]
   ]
 };
+const JJG1 = {
+  name: 'jjg1', group: 'Un artiste par vidéo', label: 'Spécial Jean-Jacques Goldman · 19 tubes', bake: 1,
+  title: 'SPÉCIAL GOLDMAN', color: '#39E8FF', q: 14, a: 7, next: 'SPÉCIAL MICHAEL JACKSON',
+  intro: ['bpEmjxobvbY', 155.7, 'Les lacs du Connemara · Michel Sardou'],
+  shortIntro: 'bpEmjxobvbY@157',
+  shorts: [[1,2,3,4],[5,6,7,8],[9,10,11,12],[13,14,15,16]],
+  tracks: [
+    ['normal','Envole-moi','Jean-Jacques Goldman',1984,'oltptNDHocw',62.7],
+    ['normal','Je te donne','Jean-Jacques Goldman & Michael Jones',1985,'493R05ifNsI',60,{yok:1}],
+    ['normal','Quand la musique est bonne','Jean-Jacques Goldman',1982,'-boDeijWuOY 03X9u3v9DAM',90.4],
+    ['normal','Il suffira d\'un signe','Jean-Jacques Goldman',1981,'Vav-2sgJ4MI wEDHE1LQB5c',60,{yok:1}],
+    ['normal','Encore un matin','Jean-Jacques Goldman',1984,'QdCfruTbumU',60,{yok:1}],
+    ['normal','Là-bas','Jean-Jacques Goldman & Sirima',1987,'zFwaRmpzvjo',60,{yok:1}],
+    ['normal','Comme toi','Jean-Jacques Goldman',1982,'ySZBnMukO8g',60,{yok:1}],
+    ['normal','Je marche seul','Jean-Jacques Goldman',1985,'5AS0wPLnAhY',60,{yok:1}],
+    ['normal','Puisque tu pars','Jean-Jacques Goldman',1988,'dc40M9DEVWI',60,{yok:1}],
+    ['normal','Elle a fait un bébé toute seule','Jean-Jacques Goldman',1987,'zuNmzTLwjcc UL_4PndYSbM',60,{yok:1}],
+    ['normal','Au bout de mes rêves','Jean-Jacques Goldman',1983,'o3hX0DU1QoI',60,{yok:1}],
+    ['normal','Né en 17 à Leidenstadt','Fredericks Goldman Jones',1991,'ttw1KeiF9mA',60,{yok:1}],
+    ['normal','Pas toi','Jean-Jacques Goldman',1986,'6XMyHym9vGs dqUxHoYEM-Y',60,{yok:1}],
+    ['normal','Long Is the Road','Jean-Jacques Goldman',1984,'A_UdRJe2s5k',60,{yok:1}],
+    ['normal','C\'est ta chance','Jean-Jacques Goldman',1988,'xjbgRnpzBxE',60,{yok:1}],
+    ['normal','Il changeait la vie','Jean-Jacques Goldman',1987,'vxmYOZCnB5w',60,{yok:1}],
+    ['normal','Je commence demain','Fredericks Goldman Jones',1990,'50Mr5q2NUNY xgwp4fJNAsQ',60,{yok:1}],
+    ['normal','Sache que je','Jean-Jacques Goldman',1998,'qpB2TKt6D5U',60,{yok:1}],
+    ['normal','Nos mains','Jean-Jacques Goldman',2001,'LS_zEwDiOnc',60,{yok:1}]
+  ]
+};
 const R21 = {
   name: 'r21', group: 'Rap 21e siècle', label: 'Rap 21e siècle · FR/US · Vol. 1', bake: 8,
   title: 'RAP 21e SIÈCLE', color: '#FF3B6B', q: 14, a: 7, next: 'ANNÉES 80 · VOL.1',
@@ -1842,7 +1870,7 @@ const R21 = {
     ['puzzle','Sur ma route','Black M',2014,'U-Z_bZS8t3M',0]
   ]
 };
-const PRESETS = { facile: DEFAULT, moyen: MOYEN, difficile: DIFFICILE, r1520f: R1520F, r1520m: R1520M, r1520d: R1520D, fam1: FAM1, fam2: FAM2, fam3: FAM3, d80v1: D80V1, d80v2: D80V2, d80v3: D80V3, d90v1: D90V1, d90v2: D90V2, d90v3: D90V3, d00v1: D00V1, d00v2: D00V2, d00v3: D00V3, d10v1: D10V1, d10v2: D10V2, d10v3: D10V3, d20v1: D20V1, d20v2: D20V2, d20v3: D20V3, pl1: PL1, pl2: PL2, plr21: PLR21, plgen: PLGEN, r21: R21, emo1: EMO1, emo2: EMO2, an1: AN1, an2: AN2, intro1: INTRO1, intro2: INTRO2, mj1: MJ1, gen1: GEN1 };
+const PRESETS = { facile: DEFAULT, moyen: MOYEN, difficile: DIFFICILE, r1520f: R1520F, r1520m: R1520M, r1520d: R1520D, fam1: FAM1, fam2: FAM2, fam3: FAM3, d80v1: D80V1, d80v2: D80V2, d80v3: D80V3, d90v1: D90V1, d90v2: D90V2, d90v3: D90V3, d00v1: D00V1, d00v2: D00V2, d00v3: D00V3, d10v1: D10V1, d10v2: D10V2, d10v3: D10V3, d20v1: D20V1, d20v2: D20V2, d20v3: D20V3, pl1: PL1, pl2: PL2, plr21: PLR21, plgen: PLGEN, r21: R21, emo1: EMO1, emo2: EMO2, an1: AN1, an2: AN2, intro1: INTRO1, intro2: INTRO2, mj1: MJ1, gen1: GEN1, jjg1: JJG1 };
 // sans préparation : accéléré x2, envers remplacé par un ralenti x0,5 (YouTube ne fait pas mieux)
 const rateOf = (tr) => tr.type === 'accelere' ? 2 : (tr.type === 'ralenti' || tr.type === 'envers') ? 0.5 : 1;
 const TYPES = { normal:'Titre', accelere:'Bonus accéléré', envers:"Bonus à l'envers", ralenti:'Bonus ralenti', puzzle:'Bonus 10 × 1 s' };
