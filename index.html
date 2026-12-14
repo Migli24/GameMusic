@@ -1509,7 +1509,7 @@ const PL1 = {
 };
 const PL2 = Object.assign({}, PL1, { name: 'pl2', label: 'Paroles · Rap FR 2020-2026 · Facile · Vol. 2', title: 'RAP FR 2020-2026 · VOL.2', next: 'COMPLÈTE LES PAROLES · RAP FR · MOYEN', tracks: PL_V2.map(PL_FIND).filter(Boolean) });
 const R21 = {
-  name: 'r21', group: 'Rap 21e siècle', label: 'Rap 21e siècle · FR/US · Vol. 1', bake: 4,
+  name: 'r21', group: 'Rap 21e siècle', label: 'Rap 21e siècle · FR/US · Vol. 1', bake: 5,
   title: 'RAP 21e SIÈCLE', color: '#FF3B6B', q: 14, a: 7, next: 'ANNÉES 80 · VOL.1',
   intro: ['xvZqHgFz51I', 70, 'Mask Off · Future'],
   tracks: [
@@ -2601,7 +2601,8 @@ async function playTrack(tr, nextTr, number, total, bonusIdx, bonusTotal) {
       setActive(o); o.key = null; o.pendKey = null; o.p.unMute();
       const dur = o.p.getDuration() || 150;
       const times = [];
-      for (let k = 0; k < 10; k++) times.push(Math.max(1, dur * (0.06 + 0.86 * Math.random())));
+      if (Array.isArray(tr.pz) && tr.pz.length >= 10) { const z = tr.pz.slice(); for (let k = z.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [z[k], z[j]] = [z[j], z[k]]; } z.slice(0, 10).forEach((t) => times.push(t)); }
+      else for (let k = 0; k < 10; k++) times.push(Math.max(1, dur * (0.06 + 0.86 * Math.random())));
       const tiles = $$('#qTiles .tile');
       for (let k = 0; k < 10; k++) {
         $('#qCount').textContent = pad(10 - k); ringSet((10 - k) / 10, 300);
@@ -3109,6 +3110,20 @@ async function bestStart(tr) {
   return res;
 }
 function saveCovers() { try { localStorage.setItem('gm-covers2', JSON.stringify(covers)); } catch (e) {} save2(); }
+async function puzzleTimes(tr) {
+  const r = await lineTimes(tr, true); if (r.err) return null;
+  const L = r.lines, sh = r.shift || 0;
+  const offs = []; for (let o = Math.min(0, sh); o <= Math.max(0, sh) + 0.01; o += 1) offs.push(o); if (sh && offs[offs.length - 1] !== sh) offs.push(sh);
+  const endOf = (k) => (L[k + 1] ? Math.min(L[k + 1].t, L[k].t + 8) : L[k].t + 5);
+  const keys = titleKeys(tr, r.name);
+  const bad = (a, b) => offs.some((o) => L.some((l, k) => endOf(k) + 0.6 > a - o && l.t - 0.6 < b - o && keys.some((x) => l.n.includes(x))));
+  const dur = tr.d || tr.dz || (L[L.length - 1].t + 15);
+  const ok = []; for (let t = dur * 0.06; t < dur * 0.92; t += 0.5) if (!bad(t, t + 1)) ok.push(Math.round(t * 10) / 10);
+  if (ok.length < 20) return null;
+  const out = []; const n = 10;
+  for (let k = 0; k < n; k++) { const part = ok.slice(Math.floor(k * ok.length / n), Math.floor((k + 1) * ok.length / n)); if (part.length) out.push(part[Math.floor(Math.random() * part.length)]); }
+  return out;
+}
 async function prepTrack(i) {
   const tr = S.tracks[i]; const notes = [];
   setStatus(i, 'wait');
@@ -3140,6 +3155,14 @@ async function prepTrack(i) {
   if (!tr.d && dz && dz.dz) tr.dz = dz.dz;
   if (!covers[key] && firstId(tr)) covers[key] = ytThumb(tr);
   saveCovers();
+  // 4bis. bonus 10 × 1 s : 10 morceaux pris là où le titre n'est pas chanté
+  if (tr.type === 'puzzle') {
+    let z = null; try { z = await puzzleTimes(tr); } catch (e) {}
+    if (z && z.length >= 10) tr.pz = z; else { delete tr.pz; notes.push('morceaux du puzzle au hasard (paroles introuvables)'); }
+    tr.prep = 1;
+    setStatus(i, notes.length ? notes.join(' · ') : 'ok préparé (10 morceaux sans le titre)');
+    return notes;
+  }
   // 4. passage (sfix : début choisi à la main, on n'y touche pas)
   const b = tr.sfix ? { s: tr.s } : await bestStart(tr);
   if (b.err) {
