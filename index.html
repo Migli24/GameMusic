@@ -4159,6 +4159,39 @@ mRender();
   }
   out.textContent += 'FIN\n';
 })();
+// ?pltiming=plr21 : pour chaque son, durée du clip, décalage clip/paroles utilisé et moment de la coupure dans le clip (contrôle, son coupé)
+(async () => {
+  const m = location.search.match(/[?&]pltiming=(\w+)/); if (!m || !PRESETS[m[1]]) return;
+  const out = $('#prepOut'); out.style.display = 'block'; out.textContent = '';
+  document.querySelectorAll('table, main > p').forEach((e) => { e.style.display = 'none'; });
+  for (let n = 0; n < 60 && !ytReady; n++) await sleep(500);
+  const only = (location.search.match(/[?&]only=([^&]+)/) || [])[1];
+  const list = fromDefault(m[1]).tracks.filter((t) => t.type === 'normal').map((t, i) => [t, i + 1]).filter(([t]) => !only || norm(t.t).includes(norm(decodeURIComponent(only))));
+  for (const [tr, num] of list) {
+    const r = { n: num, t: tr.t };
+    try {
+      const o = await Promise.race([ready(tr), sleep(15000).then(() => { throw new Error('délai'); })]);
+      try { o.p.mute(); } catch (e) {}
+      r.id = (o.p.getVideoData() || {}).video_id; r.cd = Math.round(o.p.getDuration()) || 0;
+      const pl = await planLyric(tr, r.cd);
+      if (pl.err) r.err = pl.err;
+      else {
+        const L = pl.L, k = pl.k;
+        let sh = 0; if (r.cd && Math.abs(r.cd - pl.dur) > 2.5 && Math.abs(r.cd - pl.dur) < 40) sh = r.cd - pl.dur;
+        r.how = tr.po != null ? 'calé main' : PL_SHIFT[coverKey(tr)] != null ? 'PL_SHIFT' : sh ? 'estimé' : 'aucun';
+        if (PL_SHIFT[coverKey(tr)] != null) sh = PL_SHIFT[coverKey(tr)];
+        if (tr.po != null) sh = +tr.po;
+        r.ld = Math.round(pl.dur); r.sh = Math.round(sh * 10) / 10; r.cut = Math.round((L[k].t + sh) * 10) / 10;
+        r.line = L[k].text; r.prev = k > 0 ? L[k - 1].text : ''; r.prevT = k > 0 ? Math.round((L[k - 1].t + sh) * 10) / 10 : null;
+      }
+      try { o.p.stopVideo(); } catch (e) {}
+      o.key = null; o.pendKey = null;
+    } catch (e) { r.err = e.message; }
+    out.textContent += JSON.stringify(r) + '\n';
+  }
+  out.textContent += 'FIN\n';
+})();
+
 // ?plcheck=pl1 : vérifie le choix des phrases (sans afficher les paroles)
 (async () => {
   const m = location.search.match(/[?&]plcheck=(\w+)/); if (!m || !PRESETS[m[1]]) return;
