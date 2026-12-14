@@ -876,10 +876,10 @@ const FAM2 = {
   ]
 };
 const FAM1 = {
-  name: 'fam1', group: 'Familial', label: 'Familial 1970-2026 · Vol. 1', bake: 11,
-  title: '1970-2026 · VOL.1', color: '#FF5A36', q: 12, a: 6, next: '1970-2026 · VOL.2',
+  name: 'fam1', group: 'Familial', label: 'Familial 1970-2026 · Vol. 1', bake: 12,
+  title: '1970-2026 · VOL.1', color: '#39E8FF', q: 12, a: 6, next: '1970-2026 · VOL.2',
   intro: ['YQHsXMglC9A', 229.6, 'Hello · Adele'],
-  shortIntro: 'YQHsXMglC9A@231',
+  shortIntro: 'YQHsXMglC9A@231.5',
   shorts: [[31,5,49,26],[30,14,7,40],[23,47,34,35],[39,27,43,36],[6,51,10,15],[37,54,20,1]], // ~2,5 s avant « So hello from the other side » (clip décalé de 74,3 s)
   tracks: [
     ['normal','Waka Waka','Shakira',2010,'pRpeEdMmmQ0',182.4],
@@ -2706,7 +2706,7 @@ async function run(preview, test) {
   const shortN = Math.min(6, Math.max(2, parseInt($('#cfgShortN').value) || 4));
   T = test ? { intro: 3000, rules: 0, bonus: 600, end: 2000, q: 8, a: 1, count: 0, fixed: true }
       : preview ? { intro: 2000, rules: 1500, bonus: 2000, end: 4000, q: 3, a: 2, count: 1, fixed: true }
-      : SHORT ? { intro: 2500, rules: 0, bonus: 0, end: 3000 /* fin courte + mini ding, comme les Shorts paroles */, q: 9, a: 3.5, count: 0, fixed: true }
+      : SHORT ? { intro: 3500, rules: 0, bonus: 0, end: 3000 /* fin courte + mini ding, comme les Shorts paroles */, q: 9, a: 3.25, count: 0, fixed: true }
               : { intro: 6000, rules: 4000, bonus: 5000, end: 15000, q: S.q, a: S.a, count: 0 };
   $('#show').classList.toggle('short', SHORT); $('#show').classList.remove('pmode');
   $('#show').classList.toggle('preview', !!preview);
@@ -2879,7 +2879,7 @@ function introSong(opt) {
     start: () => { started = true; go(); if (!playing) fallback = setTimeout(() => { if (alive && !playing) { alive = false; fb(); } }, opt.def ? 700 : 2500); },
     stop: async () => {
       alive = false; clearTimeout(fallback);
-      if (playing) await fadeOut(o, 400);
+      if (playing) await fadeOut(o, opt.def ? 700 : 400);
       try { o.p.pauseVideo(); o.p.setPlaybackRate(1); o.p.setVolume(100); } catch (e) {}
     }
   };
@@ -2976,12 +2976,12 @@ function shortInfo() {
   const n = pick.length || Math.min(6, Math.max(2, parseInt($('#cfgShortN').value) || 4));
   if (pick.length) {
     const nm = S.tracks.filter((t) => t.type === 'normal');
-    const sec = 2.5 + n * 12.5 + 3;
+    const sec = 3.5 + n * 12.25 + 3;
     say('Short : ' + pick.map((k) => nm[k - 1].t).join(', ') + ', environ ' + Math.round(sec) + ' s.' + (sec > 58 ? ' ⚠ Plus d’1 minute : mets moins de titres.' : ''));
     return;
   }
-  const sec = 2.5 + n * 12.5 + 3;
-  say('Short : ' + n + ' titres à partir du n°' + ($('#cfgFrom').value || 1) + ', extraits de 9 s + 3,5 s de réponse, environ ' + Math.round(sec) + ' s.' + (sec > 58 ? ' ⚠ Plus d’1 minute : YouTube bloquera le Short s’il reçoit une réclamation. Mets moins de titres.' : ''));
+  const sec = 3.5 + n * 12.25 + 3;
+  say('Short : ' + n + ' titres à partir du n°' + ($('#cfgFrom').value || 1) + ', extraits de 9 s + 3,25 s de réponse, environ ' + Math.round(sec) + ' s.' + (sec > 58 ? ' ⚠ Plus d’1 minute : YouTube bloquera le Short s’il reçoit une réclamation. Mets moins de titres.' : ''));
 }
 ['#cfgShort', '#cfgShortN', '#cfgFrom', '#cfgShortList'].forEach((id) => $(id).addEventListener('change', shortInfo));
 $('#cfgShortPick').addEventListener('change', (e) => {
