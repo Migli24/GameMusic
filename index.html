@@ -1508,7 +1508,47 @@ const PL1 = {
   tracks: PL_V1.map(PL_FIND).filter(Boolean)
 };
 const PL2 = Object.assign({}, PL1, { name: 'pl2', label: 'Paroles · Rap FR 2020-2026 · Facile · Vol. 2', title: 'RAP FR 2020-2026 · VOL.2', next: 'COMPLÈTE LES PAROLES · RAP FR · MOYEN', tracks: PL_V2.map(PL_FIND).filter(Boolean) });
-const PRESETS = { facile: DEFAULT, moyen: MOYEN, difficile: DIFFICILE, r1520f: R1520F, r1520m: R1520M, r1520d: R1520D, fam1: FAM1, fam2: FAM2, fam3: FAM3, d80v1: D80V1, d80v2: D80V2, d80v3: D80V3, d90v1: D90V1, d90v2: D90V2, d90v3: D90V3, d00v1: D00V1, d00v2: D00V2, d00v3: D00V3, d10v1: D10V1, d10v2: D10V2, d10v3: D10V3, d20v1: D20V1, d20v2: D20V2, d20v3: D20V3, pl1: PL1, pl2: PL2 };
+const R21 = {
+  name: 'r21', group: 'Rap 21e siècle', label: 'Rap 21e siècle · FR/US · Vol. 1', bake: 1,
+  title: 'RAP 21e SIÈCLE', color: '#FF3B6B', q: 14, a: 7, next: 'ANNÉES 80 · VOL.1',
+  intro: ['xvZqHgFz51I', 70, 'Mask Off · Future'],
+  tracks: [
+    ['normal','In Da Club','50 Cent',2003,'5qm8PH4xAss',50],
+    ['normal','Wati by Night','Sexion d\'Assaut',2011,'YvsZf70Cqzk',94.7,{wy:2010}],
+    ['normal','DKR','Booba',2016,'Stet_4bnclk KbYpghM6d-g',75],
+    ['normal','Lose Yourself','Eminem',2002,'xFYQQPAOz7Y 7YuAzR2XVAM',60],
+    ['normal','Je réalise','Sinik',2006,'vNbvRV641Lk vy-313FF7u0',85.8,{wy:2008}],
+    ['normal','Basique','Orelsan',2017,'2bjk26RwjyU',55],
+    ['normal','HUMBLE.','Kendrick Lamar',2017,'tvTRZJ-4EyI',60],
+    ['normal','DJ','Diam\'s',2003,'oRVivXC83hA',50],
+    ['normal','Au DD','PNL',2019,'BtyHYIpykN0',70],
+    ['normal','Drop It Like It\'s Hot','Snoop Dogg ft. Pharrell',2004,'GtUVQei3nX4',50],
+    ['normal','Afro Trap Part. 3 (Champions League)','MHD',2016,'zi1D0MKWHU0 G3ANbDOOqYQ',60],
+    ['normal','Marly-Gomont','Kamini',2006,'GGPXjiwlWZc',134.4],
+    ['normal','Empire State of Mind','JAY-Z ft. Alicia Keys',2009,'vk6014HuxcE',70],
+    ['normal','Zoo','Kaaris',2013,'xX4Pxiwti4E r5okkCtWw50',60],
+    ['normal','Tchikita','Jul',2016,'qmtWgkxMlRw 4fhP8eFsdWo',65],
+    ['normal','God\'s Plan','Drake',2018,'xpVfcZ0ZcFM',70],
+    ['normal','Qui est l\'exemple ?','Rohff',2001,'KNIXqAnk8G4 a5aEzDxGt-E',60],
+    ['normal','Macarena','Damso',2017,'GGhKPm18E48 W_2X6cVo7Gw',75],
+    ['normal','Stronger','Kanye West',2007,'PsO6ZnUZI0g',60],
+    ['normal','Gravé dans la roche','Sniper',2003,'Iy1gH00vkMw',70],
+    ['normal','Réseaux','Niska',2017,'tul6zYBp9tA uG8n5mkPLTE',60],
+    ['normal','SICKO MODE','Travis Scott ft. Drake',2018,'6ONRf7h3Mdk',150],
+    ['normal','Maman ne le sait pas','Ninho ft. Niska',2019,'yGJLE1UXBjo 0fTDoxWdqT8',75],
+    ['normal','On verra','Nekfeu',2015,'YltjliK0ZeA GuDIenJQCgg',70],
+    ['normal','Old Town Road','Lil Nas X ft. Billy Ray Cyrus',2019,'w2Ov5jzm3j8',90],
+    ['normal','Mwaka Moon','Kalash ft. Damso',2017,'UPnMFUsKm8w CU3SvsMLjdE',120],
+    ['normal','Sapés comme jamais','GIMS ft. Niska',2015,'4bPGxLxogvw LySMyOVcoRk',60],
+    ['normal','rockstar','Post Malone ft. 21 Savage',2017,'UceaB4D0jpo',70],
+    ['normal','Hotline Bling','Drake',2015,'uxpDa-c-4Mc',75],
+    ['normal','Not Like Us','Kendrick Lamar',2024,'T6eK-2OQtew H58vbez_m4E',60],
+    ['accelere','Bella','Maître Gims',2013,'rMltoD1jCGI',162.2],
+    ['envers','Without Me','Eminem',2002,'YVkUvmDQ3HY',44.6],
+    ['puzzle','Sur ma route','Black M',2014,'U-Z_bZS8t3M',0]
+  ]
+};
+const PRESETS = { facile: DEFAULT, moyen: MOYEN, difficile: DIFFICILE, r1520f: R1520F, r1520m: R1520M, r1520d: R1520D, fam1: FAM1, fam2: FAM2, fam3: FAM3, d80v1: D80V1, d80v2: D80V2, d80v3: D80V3, d90v1: D90V1, d90v2: D90V2, d90v3: D90V3, d00v1: D00V1, d00v2: D00V2, d00v3: D00V3, d10v1: D10V1, d10v2: D10V2, d10v3: D10V3, d20v1: D20V1, d20v2: D20V2, d20v3: D20V3, pl1: PL1, pl2: PL2, r21: R21 };
 // sans préparation : accéléré x2, envers remplacé par un ralenti x0,5 (YouTube ne fait pas mieux)
 const rateOf = (tr) => tr.type === 'accelere' ? 2 : (tr.type === 'ralenti' || tr.type === 'envers') ? 0.5 : 1;
 const TYPES = { normal:'Titre', accelere:'Bonus accéléré', envers:"Bonus à l'envers", ralenti:'Bonus ralenti', puzzle:'Bonus 10 × 1 s' };
