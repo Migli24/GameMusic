@@ -4162,7 +4162,7 @@ $('#mGo').addEventListener('click', async () => {
   // écran noir le temps que le bandeau « plein écran » de Chrome disparaisse (avant le 1er enregistrement)
   const blk = document.createElement('div'); blk.style.cssText = 'position:fixed;inset:0;background:#000;z-index:99999;color:#666;display:flex;align-items:center;justify-content:center;font:20px sans-serif'; blk.textContent = 'Marathon : préparation…'; document.body.appendChild(blk);
   MARATHON = true; abortFlag = false; mAbort = false;
-  const report = [], t0 = Date.now(); let lastK = null;
+  const report = [], t0 = Date.now(); let lastK = null; const mFmt = {};
   const sel = $('#cfgPreset');
   try {
     for (let n = 0; n < jobs.length && !mAbort; n++) {
@@ -4180,6 +4180,13 @@ $('#mGo').addEventListener('click', async () => {
       try { await mUseProfile(obs, j.short); } catch (e) { report.push('❌ ' + j.label + ' : profil/scène OBS (' + e.message + ')'); continue; }
       blk.style.display = 'none';
       let started = false;
+      // nom du fichier = ce qu'il contient (ex. « GM Paroles · Années 80 · Short 3 2026-12-15 21-04-10.mp4 »)
+      try {
+        const prof = (j.short ? $('#mProfS') : $('#mProfL')).value.trim() || '_';
+        if (!mFmt[prof]) mFmt[prof] = (await obs.req('GetProfileParameter', { parameterCategory: 'Output', parameterName: 'FilenameFormatting' })).parameterValue || '%CCYY-%MM-%DD %hh-%mm-%ss';
+        const nm = ('GM ' + j.label).replace(/[\\/:*?"<>|%]/g, '').replace(/\s+/g, ' ').slice(0, 120);
+        await obs.req('SetProfileParameter', { parameterCategory: 'Output', parameterName: 'FilenameFormatting', parameterValue: nm + ' %CCYY-%MM-%DD %hh-%mm-%ss' });
+      } catch (e) {}
       mHook = async () => { await obs.req('StartRecord'); started = true; await wait(600); };
       // arrêt de l'enregistrement AVANT que la page du site réapparaisse (fin = écran du ding)
       let path = '', stopped = false;
@@ -4194,6 +4201,8 @@ $('#mGo').addEventListener('click', async () => {
     }
   } finally {
     try { const st = await obs.req('GetRecordStatus'); if (st.outputActive) await obs.req('StopRecord'); } catch (e) {}
+    // on remet le nom de fichier d'origine dans chaque profil utilisé
+    for (const [prof, fmt] of Object.entries(mFmt)) { try { if (prof !== '_') { await mUseProfile(obs, prof === $('#mProfS').value.trim()); } await obs.req('SetProfileParameter', { parameterCategory: 'Output', parameterName: 'FilenameFormatting', parameterValue: fmt }); } catch (e) {} }
     obs.close(); MARATHON = false; mHook = null; blk.remove();
     try { if (document.fullscreenElement) await document.exitFullscreen(); } catch (e) {}
     const out = $('#prepOut'); out.style.display = 'block';
