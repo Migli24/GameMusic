@@ -1540,7 +1540,7 @@ const PLR21 = {
   shortIntro: 'xpVfcZ0ZcFM@72',
   shorts: [[1,2,3],[4,5,7],[8,10,9],[13,12,16],[14,18,15],[11,20,19]],
   tracks: [
-    ['normal','Wati by Night','Sexion d\'Assaut',2011,'YvsZf70Cqzk',0],
+    ['normal','Wati by Night','Sexion d\'Assaut',2011,'zD80w-mPrKw YbitvUzSZ_8 YvsZf70Cqzk',0],
     ['normal','Lose Yourself','Eminem',2002,'xFYQQPAOz7Y 7YuAzR2XVAM',0],
     ['normal','Je réalise','Sinik',2006,'vNbvRV641Lk vy-313FF7u0',0],
     ['normal','In Da Club','50 Cent',2003,'QAZHSMvsUGo 5qm8PH4xAss',0],
@@ -4246,6 +4246,13 @@ mRender();
         const lineEnd = (x) => (L[x + 1] ? Math.min(L[x + 1].t, L[x].t + 9) : L[x].t + 5);
         r.k = k; r.st = Math.max(0, L[kd].t - 0.8 + sh); r.tc = L[k].t - 0.2 + sh; r.as = L[k].t + sh - 0.15; r.te = Math.max(L[k].t + 7.5, lineEnd(k) + 3.5) + sh;
         r.L = L.slice(Math.max(0, kd - 2), Math.min(L.length, k + 6)).map((l) => [Math.round((l.t + sh) * 100) / 100, l.text.length]);
+        // paroles « piégées » : une entrée LRCLIB à la durée du clip mais dont les horaires sont ceux de la version album
+        { const C = LYR[coverKey(tr)] || [], f1 = (x) => { const mm = String(x.syncedLyrics || '').match(/\[(\d+):(\d+\.\d+)\]/); return mm ? +mm[1] * 60 + +mm[2] : 0; };
+          const ch = C.slice().sort((x, y) => Math.abs(x.duration - r.cd) - Math.abs(y.duration - r.cd))[0];
+          const grp = {}; C.forEach((x) => { const g = Math.round(x.duration / 3); grp[g] = (grp[g] || 0) + 1; });
+          const gM = +Object.keys(grp).sort((x, y) => grp[y] - grp[x])[0]; const M = C.find((x) => Math.round(x.duration / 3) === gM);
+          r.mode = M ? Math.round(M.duration) + '×' + grp[gM] + '/' + C.length : '';
+          if (ch && M && Math.abs(ch.duration - M.duration) > 5 && Math.abs(f1(ch) - f1(M)) < 0.5) r.suspect = 'paroles de la version ' + Math.round(M.duration) + ' s sur un clip de ' + r.cd + ' s'; }
       }
       try { o.p.stopVideo(); } catch (e) {}
       o.key = null; o.pendKey = null;
