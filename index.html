@@ -3800,7 +3800,8 @@ const PL_PHRASE = { 'cœur de ice|naps ft. gazo': 'quattro', 'je réalise|sinik'
   "livin' on a prayer|bon jovi": "we're half way there", 'wake me up before you go-go|wham!': 'take me dancing tonight',
   "marche à l'ombre|renaud": "arrache-toi d'là", "viens boire un p'tit coup à la maison|licence iv": 'les crêpes étaient bonnes',
   'kids in america|kim wilde': 'downtown the young ones are going', 'place des grands hommes|patrick bruel': 'rendez-vous dans 10 ans',
-  'alors on danse|stromae': 'qui dit crédit dit créance', 'djadja|aya nakamura': 'tu cherches des problèmes' };
+  'alors on danse|stromae': 'qui dit crédit dit créance', 'djadja|aya nakamura': 'tu cherches des problèmes',
+  'tout oublier|angèle ft. roméo elvis': 'si je le veux, je l\'aurai' };
 // sons où le clip n'a pas la même intro que l'audio : décalage de départ connu (s)
 const PL_SHIFT = { 'cartier santos|sdm': 11 };
 const hideCount = (n) => Math.max(3, Math.min(6, n >= 8 ? 5 + (n >= 11 ? 1 : 0) : n - 2));
@@ -3828,7 +3829,7 @@ function pickLine(L, dur, tr, loose) {
     return true;
   };
   const phr = PL_PHRASE[coverKey(tr)];
-  if (phr) { const k = L.findIndex((l, x) => x >= 3 && norm(l.text).includes(norm(phr)) && wordsOf(l.text).length <= 7); if (k >= 0) return k; }
+  if (phr) { const k = L.findIndex((l, x) => x >= 3 && norm(l.text).includes(norm(phr)) && wordsOf(l.text).length <= 8); if (k >= 0) return k; }
   const fix = tr.pl != null ? tr.pl : PL_FIX[coverKey(tr)];
   if (fix != null) { const k = L.findIndex((l) => Math.abs(l.t - fix) < 0.6); if (k >= 0) return k; }
   // longueur visée qui varie d'un son à l'autre : courtes (3-4, pas évidentes), moyennes (5-6), longues (7-9)
