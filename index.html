@@ -4146,6 +4146,10 @@ $('#mGo').addEventListener('click', async () => {
       $('#cfgShort').checked = j.short;
       if (j.short) { $('#cfgShortList').value = j.list.join(','); $('#cfgShortN').value = j.list.length; const si = shortIntroOf(P0); if (si) $('#cfgShortIntro').value = si; }
       else { $('#cfgShortList').value = ''; $('#cfgFrom').value = 1; $('#cfgIntro').checked = true; }
+      // pas d'enregistrement si un son de cette vidéo n'a pas de lien YouTube
+      { const nm = S.tracks.filter((t) => t.type === 'normal'); const need = j.short ? j.list.map((n) => nm[n - 1]).filter(Boolean) : S.tracks;
+        const miss = need.filter((t) => !firstId(t)).map((t) => t.t);
+        if (miss.length) { report.push('⛔ ' + j.label + ' : pas enregistré, lien manquant pour ' + miss.join(', ')); continue; } }
       try { await mUseProfile(obs, j.short); } catch (e) { report.push('❌ ' + j.label + ' : profil/scène OBS (' + e.message + ')'); continue; }
       blk.style.display = 'none';
       let started = false;
@@ -4156,8 +4160,9 @@ $('#mGo').addEventListener('click', async () => {
       try { await run(false); } catch (e) { console.error(e); }
       if (started && !stopped) await mEndHook();
       mHook = null; mEndHook = null;
-      if (started && !abortFlag) mDoneSet([j.key], true);
-      report.push((started && !abortFlag ? '✅ ' : '❌ ') + j.label + (path ? ' → ' + path.split(/[\\/]/).pop() : '') + (failures.length ? '  ⚠️ ' + failures.join(', ') : ''));
+      // marqué « déjà enregistré » seulement si tout a joué ; sinon ⚠️ et la vidéo reste à refaire
+      if (started && !abortFlag && !failures.length) mDoneSet([j.key], true);
+      report.push((started && !abortFlag ? (failures.length ? '⚠️ À REFAIRE ' : '✅ ') : '❌ ') + j.label + (path ? ' → ' + path.split(/[\\/]/).pop() : '') + (failures.length ? '  ⚠️ ' + failures.join(', ') : ''));
       await wait(2500);
     }
   } finally {
