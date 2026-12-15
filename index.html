@@ -3802,7 +3802,7 @@ const PL_PHRASE = { 'cœur de ice|naps ft. gazo': 'quattro', 'je réalise|sinik'
   'love the way you lie|eminem ft. rihanna': "but when it's bad, it's awful", 'i will survive|gloria gaynor': "you're not welcome anymore",
   "livin' on a prayer|bon jovi": "we're half way there", 'wake me up before you go-go|wham!': 'take me dancing tonight',
   "marche à l'ombre|renaud": "arrache-toi d'là", "viens boire un p'tit coup à la maison|licence iv": 'les crêpes étaient bonnes',
-  'kids in america|kim wilde': 'everybody live for the music', 'under pressure|queen & david bowie': 'give ourselves one more chance', 'like a prayer|madonna': 'i can feel your power', 'place des grands hommes|patrick bruel': 'rendez-vous dans 10 ans',
+  'kids in america|kim wilde': 'everybody live for the music', 'under pressure|queen & david bowie': 'give ourselves one more chance', 'like a prayer|madonna': 'i can feel your power', "l'aventurier|indochine": 'bob morane contre tout chacal', 'place des grands hommes|patrick bruel': 'rendez-vous dans 10 ans',
   'alors on danse|stromae': 'qui dit crédit dit créance', 'djadja|aya nakamura': 'tu cherches des problèmes',
   'tout oublier|angèle ft. roméo elvis': 'si je le veux, je l\'aurai', "(i've had) the time of my life|bill medley & jennifer warnes": 'and i owe it all to you' };
 // sons où le clip n'a pas la même intro que l'audio : décalage de départ connu (s)
@@ -3930,6 +3930,8 @@ async function playLyric(tr, nextTr, num, total) {
   pShift = sh; pTrack = tr;
   // on affiche les phrases qui précèdent (3, jusqu'à 5 pour avoir ~8 s de musique) et la musique démarre sur la première affichée
   let kd = Math.max(0, k - (SHORT ? 1 : 3)); while (kd > 0 && k - kd < 6 && L[k].t - L[kd].t < (SHORT ? 6.5 : 8)) kd--;
+  // pas de trou musical dans ce qu'on écoute : on ne remonte pas avant le début de la partie (nouvelles playlists)
+  if (!(PRESETS[PRESET] || {}).oldPick) for (let x = k - 1; x > kd; x--) if (isSecStart(L, x)) { kd = x; break; }
   // Short : on démarre toujours au début d'une phrase, environ 7 à 9 s avant le trou ;
   // musique avant + réponse ≈ 13 s par son, pour un Short de 55 à 60 s
   const lineEnd = (x) => (L[x + 1] ? Math.min(L[x + 1].t, L[x].t + 9) : L[x].t + 5);
@@ -4263,6 +4265,7 @@ mRender();
         r.sec = isSecStart(L, k); r.line = L[k].text; r.prev = k > 0 ? L[k - 1].text : ''; r.prevT = k > 0 ? Math.round((L[k - 1].t + sh) * 10) / 10 : null;
         // même calcul que playLyric (vidéo, pas Short) : début de la musique, coupure, fin de la réponse
         let kd = Math.max(0, k - 3); while (kd > 0 && k - kd < 6 && L[k].t - L[kd].t < 8) kd--;
+        if (!(PRESETS[PRESET] || {}).oldPick) for (let x = k - 1; x > kd; x--) if (isSecStart(L, x)) { kd = x; break; }
         const lineEnd = (x) => (L[x + 1] ? Math.min(L[x + 1].t, L[x].t + 9) : L[x].t + 5);
         r.k = k; r.st = Math.max(0, L[kd].t - 0.8 + sh); r.tc = L[k].t - 0.2 + sh; r.as = L[k].t + sh - 0.15; r.te = Math.max(L[k].t + 7.5, lineEnd(k) + 3.5) + sh;
         r.L = L.slice(Math.max(0, kd - 2), Math.min(L.length, k + 6)).map((l) => [Math.round((l.t + sh) * 100) / 100, l.text.length]);
