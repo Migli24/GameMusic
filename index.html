@@ -3182,7 +3182,8 @@ async function run(preview, test) {
     await new Promise((r) => setTimeout(r, 4000));
     blk.remove();
   }
-  if (MARATHON && mHook) await mHook();
+  // marathon : l'écran de titre est affiché AVANT de lancer l'enregistrement (sinon on voit la fin de la vidéo précédente)
+  if (MARATHON && mHook) { show('sIntro'); fit(); await wait(400); await mHook(); }
   try {
     const from = SHORT ? 1 : from0;
     const queue = normals.slice(from - 1).concat(bonus);
@@ -4036,7 +4037,7 @@ async function runParoles(preview, test) {
   if (!preview) { try { await document.documentElement.requestFullscreen(); } catch (e) {} fit(); }
   if (!preview && !test && !MARATHON) { const blk = document.createElement('div'); blk.style.cssText = 'position:fixed;inset:0;background:#000;z-index:99999'; document.body.appendChild(blk); await new Promise((r) => setTimeout(r, 4000)); blk.remove(); }
   const plans = await plansP;
-  if (MARATHON && mHook) await mHook();
+  if (MARATHON && mHook) { show('sPIntro'); fit(); await wait(400); await mHook(); }
   pMax = plans.reduce((m, p) => m + (p.hid ? p.hid.length : 0), 0);
   $$('[data-pmax]').forEach((e) => e.textContent = pMax);
   const a = Math.round(pMax / 3), b = Math.round(pMax * 2 / 3);
