@@ -1534,7 +1534,7 @@ const PL1 = {
 const PL2 = Object.assign({}, PL1, { name: 'pl2', label: 'Paroles · Rap FR 2020-2026 · Facile · Vol. 2', title: 'RAP FR 2020-2026 · VOL.2', next: 'COMPLÈTE LES PAROLES · RAP FR · MOYEN', bake: 10, tracks: PL_V2.map(PL_FIND).filter(Boolean).map((r) => { if (r[1] === 'Je veux que toi') r[4] = 'qHmE3Ijvq_8 w3VOe5uP2EE'; return r; }) });
 // Complète les paroles · Rap 21e siècle FR/US (12 FR + 8 US, en alternance) — vidéos audio/lyrics quand le clip a une longue intro
 const PLR21 = {
-  name: 'plr21', group: 'Complète les paroles', label: 'Paroles · Rap 21e siècle FR/US · Vol. 1', mode: 'paroles', lvl: 'FACILE', bake: 5,
+  name: 'plr21', group: 'Complète les paroles', label: 'Paroles · Rap 21e siècle FR/US · Vol. 1', mode: 'paroles', lvl: 'FACILE', bake: 6,
   title: 'RAP 21e SIÈCLE · FR/US', color: '#FF3B6B', q: 14, a: 7, next: 'COMPLÈTE LES PAROLES · TOUTES GÉNÉRATIONS',
   intro: ['xpVfcZ0ZcFM', 70, "God's Plan · Drake"],
   shortIntro: 'xpVfcZ0ZcFM@72',
@@ -1950,8 +1950,9 @@ function loadPreset(name) {
   try { st = JSON.parse(localStorage.getItem(keyFor(name))); } catch (e) {}
   // paroles : on garde les calages (po) quand la liste change
   if (st && PRESETS[name] && PRESETS[name].mode === 'paroles' && st.bake !== PRESETS[name].bake) {
-    const fresh = fromDefault(name), old = {}; (st.tracks || []).forEach((t) => { if (t.po != null) old[(t.t + '|' + t.a).toLowerCase()] = t.po; });
-    fresh.tracks.forEach((t) => { const k = (t.t + '|' + t.a).toLowerCase(); if (old[k] != null) t.po = old[k]; });
+    // … sauf pour un son dont la version a changé (le calage ne vaut plus)
+    const fresh = fromDefault(name), old = {}; (st.tracks || []).forEach((t) => { if (t.po != null) old[(t.t + '|' + t.a).toLowerCase()] = [t.po, String(t.v || '').split(/\s+/)[0]]; });
+    fresh.tracks.forEach((t) => { const k = (t.t + '|' + t.a).toLowerCase(); if (old[k] && old[k][1] === String(t.v || '').split(/\s+/)[0]) t.po = old[k][0]; });
     st = Object.assign({}, st, { tracks: fresh.tracks, bake: fresh.bake });
   }
   if (st && PRESETS[name] && PRESETS[name].bake && st.bake !== PRESETS[name].bake) st = null;
