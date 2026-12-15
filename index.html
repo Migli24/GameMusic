@@ -4222,6 +4222,11 @@ mRender();
         if (tr.po != null) sh = +tr.po;
         r.ld = Math.round(pl.dur); r.sh = Math.round(sh * 10) / 10; r.cut = Math.round((L[k].t + sh) * 10) / 10;
         r.line = L[k].text; r.prev = k > 0 ? L[k - 1].text : ''; r.prevT = k > 0 ? Math.round((L[k - 1].t + sh) * 10) / 10 : null;
+        // même calcul que playLyric (vidéo, pas Short) : début de la musique, coupure, fin de la réponse
+        let kd = Math.max(0, k - 3); while (kd > 0 && k - kd < 6 && L[k].t - L[kd].t < 8) kd--;
+        const lineEnd = (x) => (L[x + 1] ? Math.min(L[x + 1].t, L[x].t + 9) : L[x].t + 5);
+        r.k = k; r.st = Math.max(0, L[kd].t - 0.8 + sh); r.tc = L[k].t - 0.2 + sh; r.as = L[k].t + sh - 0.15; r.te = Math.max(L[k].t + 7.5, lineEnd(k) + 3.5) + sh;
+        r.L = L.slice(Math.max(0, kd - 2), Math.min(L.length, k + 6)).map((l) => [Math.round((l.t + sh) * 100) / 100, l.text.length]);
       }
       try { o.p.stopVideo(); } catch (e) {}
       o.key = null; o.pendKey = null;
