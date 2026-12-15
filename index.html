@@ -1531,7 +1531,10 @@ const PL1 = {
   intro: DEFAULT.intro,
   tracks: PL_V1.map(PL_FIND).filter(Boolean)
 };
-const PL2 = Object.assign({}, PL1, { name: 'pl2', label: 'Paroles · Rap FR 2020-2026 · Facile · Vol. 2', title: 'RAP FR 2020-2026 · VOL.2', next: 'COMPLÈTE LES PAROLES · RAP FR · MOYEN', bake: 10, tracks: PL_V2.map(PL_FIND).filter(Boolean).map((r) => { if (r[1] === 'Je veux que toi') r[4] = 'qHmE3Ijvq_8 w3VOe5uP2EE'; return r; }) });
+// Paroles Vol. 2 : versions dont la durée est celle des paroles synchronisées les plus courantes (le clip reste en secours)
+const PL2_IDS = { 'Je veux que toi': 'qHmE3Ijvq_8 w3VOe5uP2EE', 'Spider': 'aUjAD7g2JWA dwoa5Eqn4ME', 'Toute la journée': 'egcCGHbN_BU mllcn7X9x_U', 'Location': '6j7l2ltyaYg sA28vvWJY4g',
+  'Macaroni': 'CJZf_qjP3dw Au8uW0iJs3Y', 'Demain': 'HCi9FVx5aig', 'Mon poto': '1r_UrRh_lXU', 'KYKY2BONDY': 'VJQxlYntkwA' };
+const PL2 = Object.assign({}, PL1, { name: 'pl2', label: 'Paroles · Rap FR 2020-2026 · Facile · Vol. 2', title: 'RAP FR 2020-2026 · VOL.2', next: 'COMPLÈTE LES PAROLES · RAP FR · MOYEN', bake: 11, tracks: PL_V2.map(PL_FIND).filter(Boolean).map((r) => { const v = PL2_IDS[r[1]]; if (v) r[4] = v + ' ' + r[4]; return r; }) });
 // Complète les paroles · Rap 21e siècle FR/US (12 FR + 8 US, en alternance) — vidéos audio/lyrics quand le clip a une longue intro
 const PLR21 = {
   name: 'plr21', group: 'Complète les paroles', label: 'Paroles · Rap 21e siècle FR/US · Vol. 1', mode: 'paroles', lvl: 'FACILE', bake: 6,
