@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>GM envoi miniature</title><body>Envoi…<script>
+(async()=>{const f=new URLSearchParams(location.search).get('f');
+try{const r=await fetch(f+'.jpg?v='+Date.now());const b=await r.arrayBuffer();
+window.opener.postMessage({gmThumb:f,buf:b},'https://studio.youtube.com',[b]);document.body.textContent='OK '+f;}
+catch(e){document.body.textContent='Erreur '+e;}
+setTimeout(()=>window.close(),1500);})();
+</script></body>
