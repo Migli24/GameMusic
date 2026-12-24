@@ -3612,6 +3612,7 @@ async function run(preview, test) {
   }
   // marathon : l'écran de titre est affiché AVANT de lancer l'enregistrement (sinon on voit la fin de la vidéo précédente)
   if (MARATHON && mHook) { show('sIntro'); fit(); await wait(400); await mHook(); }
+  const tShort0 = Date.now(); // Short : on ne dépasse jamais 57 s (au-delà de 60 s, YouTube bloque partout un Short avec musique)
   try {
     const from = SHORT ? 1 : from0;
     const queue = normals.slice(from - 1).concat(bonus);
@@ -3640,7 +3641,7 @@ async function run(preview, test) {
     }
     show('sEnd');
     if (!test) playJingle(SHORT);
-    await step(() => wait(T.end));
+    await step(() => wait(SHORT ? Math.max(1200, Math.min(T.end, 56000 - (Date.now() - tShort0))) : T.end));
   } catch (e) {
     if (e.message !== '__stop') console.error(e);
   }
@@ -4474,7 +4475,7 @@ async function runParoles(preview, test) {
   try {
     const i0 = SHORT ? 0 : from0 - 1;
     if (list[i0]) preload(other(cur), list[i0]);
-    pDeadline = SHORT ? Date.now() + (58.6 - T.end / 1000) * 1000 : 0;
+    pDeadline = SHORT ? Date.now() + (56.5 - T.end / 1000) * 1000 : 0;
     if (wantIntro) { try { show('sPIntro'); song.start(); await wait(T.intro); if (!SHORT) { show('sPRules'); await wait(T.rules); } } catch (e) { if (e.message !== '__skip') throw e; } await song.stop(); }
     const step = async (fn) => { try { await fn(); } catch (e) { if (e.message !== '__skip') throw e; stopYT(); } };
     for (let i = i0; i < list.length; i++) {
