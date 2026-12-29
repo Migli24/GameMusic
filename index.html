@@ -3627,7 +3627,10 @@ async function playTrack(tr, nextTr, number, total, bonusIdx, bonusTotal) {
         $('#qPts').textContent = pt + ' SI TU TROUVES MAINTENANT';
         $('#qCount').textContent = pad(d); ringSet(1, 0);
         o.p.seekTo(st(), true); o.p.playVideo(); setReels('spin');
-        const t0 = Date.now(); while (Date.now() - t0 < d * 1000) { await wait(100); ringSet(1 - (Date.now() - t0) / (d * 1000), 100); }
+        // le chrono ne démarre que quand le son démarre vraiment (sinon le chargement YouTube mange la seconde)
+        { const tw = Date.now(); while (Date.now() - tw < 4000) { let ct = 0; try { ct = o.p.getCurrentTime() || 0; } catch (e) {} if (o.p.getPlayerState && o.p.getPlayerState() === 1 && ct > st() + 0.02) break; await wait(20); } }
+        // on coupe sur la position réelle de la musique : exactement d secondes entendues
+        { const t0 = Date.now(); for (;;) { let ct = 0; try { ct = o.p.getCurrentTime() || 0; } catch (e) {} const el = Math.max(ct - st(), (Date.now() - t0) / 1000 - 0.15); ringSet(Math.max(0, 1 - el / d), 40); if (el >= d - 0.03 || Date.now() - t0 > d * 1000 + 1500) break; await wait(15); } }
         o.p.pauseVideo(); setReels(null);
         if (k < 2) { $('#qCount').textContent = '?'; await wait(SHORT ? 1500 : 2500); }
       }
@@ -3719,6 +3722,8 @@ async function playTrack(tr, nextTr, number, total, bonusIdx, bonusTotal) {
   if (ok) {
     if (useBuffer) { playBuffer(revBuf, Math.min(start, Math.max(0, revBuf.duration - T.a)), T.a, false); }
     else if (tr.type !== 'normal') { cur.p.setPlaybackRate(1); cur.p.seekTo(cur.startAt != null ? cur.startAt : start, true); cur.p.playVideo(); }
+    // Intro en 1 seconde : la musique était en pause, on la relance pour la réponse (refrain / passage connu)
+    else if (!isB && (PRESETS[PRESET] || {}).introQ) { try { cur.p.unMute(); cur.p.setVolume(100); cur.p.setPlaybackRate(1); cur.p.seekTo(start > 0 ? start : (+tr.is || 0), true); cur.p.playVideo(); } catch (e) {} }
   }
   if (useBuffer && !cov) $('#aSleeve').textContent = 'au ralenti !';
   show('sA');
