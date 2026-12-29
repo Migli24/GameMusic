@@ -2822,7 +2822,7 @@ function mkPlayer(i) {
   return o;
 }
 function flush(o) { while (o.waiters.length) o.waiters.shift()(); }
-window.onYouTubeIframeAPIReady = () => { P.push(mkPlayer(0), mkPlayer(1)); cur = P[0]; };
+window.onYouTubeIframeAPIReady = () => { P.push(mkPlayer(0), mkPlayer(1)); cur = P[0]; window.__gmP = P; };
 const ytScript = document.createElement('script');
 ytScript.src = 'https://www.youtube.com/iframe_api';
 ytScript.onerror = () => say("Impossible de charger YouTube. Vérifie ta connexion, puis ouvre la page depuis GitHub Pages (voir le mode d'emploi).");
