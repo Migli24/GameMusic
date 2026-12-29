@@ -47,6 +47,9 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
 #frame{width:1280px;height:720px;position:relative;flex:none;transform-origin:center center;display:flex;flex-direction:column}
 #slot{width:1280px;height:720px;position:relative;overflow:hidden;flex:none}
 #stage{width:1280px;height:720px;position:relative;overflow:hidden;transform-origin:0 0;flex:none}
+#subCard{position:absolute;top:10px;right:18px;z-index:60;display:flex;align-items:center;gap:14px;background:#F6F1E6;color:#141414;padding:8px 8px 8px 18px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.35);opacity:0;transform:translateY(-14px);transition:opacity .5s,transform .5s;pointer-events:none}
+#subCard.on{opacity:1;transform:none}
+#show.short #subCard{display:none}
 .fband{display:none}
 #show.short #frame{width:720px;height:1280px}
 #show.short #slot{width:720px;height:405px}
@@ -176,6 +179,7 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
     <label style="flex-direction:row;align-items:center;gap:8px"><input id="cfgIntro" type="checkbox" checked style="width:auto">Intro + règles</label>
     <label style="flex-direction:row;align-items:center;gap:8px"><input id="cfgJingle" type="checkbox" checked style="width:auto">Jingle (résultats)</label> <button id="btnJingle" type="button" style="width:auto">▶ Écouter le jingle</button>
     <label style="flex-direction:row;align-items:center;gap:8px"><input id="cfgDing" type="checkbox" checked style="width:auto">« Ding » à la réponse</label>
+    <label style="flex-direction:row;align-items:center;gap:8px" title="Encart « Abonnez-vous » + QR code en haut à droite : au milieu de la vidéo (8 s) et sur l’écran des résultats. Jamais dans les Shorts."><input id="cfgSub" type="checkbox" checked style="width:auto">Encart abonnement (QR code)</label>
     <label>À la réponse, montrer<select id="cfgReveal" style="background:#141414;border:1px solid #444;color:var(--cream);border-radius:8px;padding:8px 10px"><option value="clip">clip dans le cadre + pochette sur le disque</option><option value="cover">pochette seulement (si pubs)</option></select></label>
     <button class="btn ghost" id="btnCovers">Chercher les pochettes</button>
     <button class="btn ghost" id="btnSync">Caler sur les phrases</button>
@@ -286,6 +290,7 @@ textarea{width:100%;min-height:140px;background:#141414;color:var(--cream);borde
  </div>
  <div id="slot">
  <div id="stage">
+  <div id="subCard" aria-hidden="true"><div style="display:flex;flex-direction:column;line-height:1.05"><span style="font-size:13px;font-weight:700;letter-spacing:3px">ÇA VOUS PLAÎT ?</span><span class="anton" style="font-size:30px">ABONNEZ-VOUS <span style="color:#E3241B">●</span></span><span style="font-size:13px;font-weight:700;letter-spacing:1px;opacity:.75">scannez avec votre téléphone →</span></div><img src="tools/qr-abo.png" alt="" style="width:80px;height:80px;image-rendering:pixelated;display:block"></div>
 
 
 
@@ -3403,6 +3408,8 @@ function placeClip() {
   w.style.cssText = 'left:' + (r.left + 52 * K) + 'px;top:' + (r.top + 176 * K) + 'px;width:' + (368 * K) + 'px;height:' + (368 * K) + 'px;right:auto;bottom:auto;transform:rotate(-4deg)';
 }
 addEventListener('resize', fit);
+let subT = 0;
+function subCard(ms) { const c = $('#subCard'); clearTimeout(subT); if (!ms) { c.classList.remove('on'); return; } if (SHORT || !$('#cfgSub').checked) return; c.classList.add('on'); subT = setTimeout(() => c.classList.remove('on'), ms); }
 function show(id) { $$('.scr').forEach((s) => s.classList.toggle('on', s.id === id)); $('#ytwrap').classList.toggle('on', id === 'sA' && clipVisible); placeClip(); }
 let clipVisible = false;
 
@@ -3728,6 +3735,7 @@ async function playTrack(tr, nextTr, number, total, bonusIdx, bonusTotal) {
   if (useBuffer && !cov) $('#aSleeve').textContent = 'au ralenti !';
   show('sA');
   fitTitle();
+  if (!isB && total > 6 && number === Math.ceil(total / 2)) subCard(Math.min(8000, TT.a * 1000 - 300));
   eqWipe('#aEq', Math.round(TT.a * 1000 * 0.8), true, 'rtl');
   // la musique continue, puis baisse en fondu (jamais coupée sec)
   const fade = Math.min(1500, TT.a * 1000 * 0.4);
@@ -3820,7 +3828,7 @@ async function run(preview, test) {
       await step(() => playTrack(bonus[b], bonus[b + 1], 0, normals.length, b + 1, bonus.length));
     }
     show('sEnd');
-    if (!test) playJingle(SHORT);
+    if (!test) { playJingle(SHORT); subCard(T.end); }
     await step(() => wait(SHORT ? Math.max(1200, Math.min(T.end, 56000 - (Date.now() - tShort0))) : T.end));
   } catch (e) {
     if (e.message !== '__stop') console.error(e);
@@ -3828,6 +3836,7 @@ async function run(preview, test) {
   if (MARATHON && mEndHook) { try { await mEndHook(); } catch (e) {} }
   stopYT(); stopBuffer();
   if (!MARATHON) { try { if (document.fullscreenElement) await document.exitFullscreen(); } catch (e) {} }
+  subCard(0);
   $('#show').classList.add('hide');
   $('#setup').classList.remove('hide');
   running = false;
@@ -4661,15 +4670,17 @@ async function runParoles(preview, test) {
     for (let i = i0; i < list.length; i++) {
       if (jumpTo) { i = Math.min(list.length, Math.max(1, jumpTo)) - 1; jumpTo = 0; }
       curNum = i + 1; $('#cJump').placeholder = 'n° ' + curNum;
+      if (!SHORT && list.length > 6 && i + 1 === Math.ceil(list.length / 2)) subCard(9000);
       await step(() => playLyric(list[i], list[i + 1], i + 1, list.length));
       if (jumpTo) i--;
     }
     if (SHORT) { $('#fpNum').textContent = 'fini !'; $('#fpWords').textContent = 'T\'AS EU COMBIEN ?'; }
-    show('sPEnd'); playJingle(SHORT); await step(() => wait(T.end));
+    show('sPEnd'); playJingle(SHORT); subCard(T.end); await step(() => wait(T.end));
   } catch (e) { if (e.message !== '__stop') console.error(e); }
   if (MARATHON && mEndHook) { try { await mEndHook(); } catch (e) {} }
   stopYT();
   if (!MARATHON) { try { if (document.fullscreenElement) await document.exitFullscreen(); } catch (e) {} }
+  subCard(0);
   $('#show').classList.add('hide'); $('#show').classList.remove('pmode', 'short'); SHORT = false; $('#setup').classList.remove('hide'); running = false;
   say((abortFlag ? 'Arrêté.' : preview ? 'Aperçu terminé.' : 'Terminé ! Tu peux arrêter l’enregistrement OBS.') + (failures.length ? ' Sons passés : ' + failures.join(', ') + '.' : ''));
 }
