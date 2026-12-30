@@ -4539,7 +4539,7 @@ function splitLines(raw, LW, dur, cut) {
     const real = toks.filter((x) => x.n && !GIMMICK.has(x.n)).length;
     // fin de ligne choisie à la main (PL_CUT) : on coupe la ligne juste avant
     const forced = cutN && toks.length > cutN.length && toks.slice(-cutN.length).map((x) => x.n).join(' ') === cutN.join(' ');
-    if (forced) segs = [toks.slice(0, -cutN.length), toks.slice(-cutN.length)];
+    if (forced) { const tk = toks[toks.length - cutN.length]; tk.t = Math.max(tk.t, l.t + span * tk.pos / tot); segs = [toks.slice(0, -cutN.length), toks.slice(-cutN.length)]; } // jamais avant l'estimation
     else if (real > 7) {
       segs = []; let cur = [];
       toks.forEach((tk) => { cur.push(tk); if (/[,;:!?]$/.test(tk.w)) { segs.push(cur); cur = []; } });
