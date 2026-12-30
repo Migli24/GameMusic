@@ -4594,6 +4594,18 @@ Object.assign(PL_PHRASE, {
   'sapés comme jamais|maître gims': 'je vais te faire vivre un dream', 'on écrit sur les murs|kids united': 'mélangeons demain dans un refrain',
   'balance ton quoi|angèle': 'le plus beau des poèmes',
 });
+// Famille Vol. 3 : passages choisis (30/12)
+Object.assign(PL_CUT, {
+  'le sud|nino ferrer': "il faudra qu'il y ait la guerre", 'y.m.c.a.|village people': 'are you listening to me?',
+  'laissez-moi danser|dalida': "d'amour et de danse", 'je te donne|jean-jacques goldman': 'notre indicible espoir',
+  'les rois du monde|roméo et juliette': 'pour un pas pour deux', 'bella|maître gims': "la chaise sur laquelle elle s'assoit",
+  'uptown funk|mark ronson ft. bruno mars': 'get the stretch!', 'toi + moi|grégoire': 'la force et le courage',
+  'sur ma route|black m': 'disparaissent un par un', 'bad romance|lady gaga': 'the touch of your hand', 'espresso|sabrina carpenter': 'I guess so',
+});
+Object.assign(PL_PHRASE, {
+  "wonderwall|oasis": "you're my wonderwall", 'toxic|britney spears': "i'm addicted to you", 'rolling in the deep|adele': 'remind me of us',
+  "je vole|louane": "vous n'aurez plus d'enfant",
+});
 for (const [k, v] of Object.entries(PL_CUT)) PL_PHRASE[k] = v;
 const PL_SHIFT = { 'cartier santos|sdm': 11 };
 const hideCount = (n) => Math.max(3, Math.min(6, n >= 8 ? 5 + (n >= 11 ? 1 : 0) : n - 2));
