@@ -4617,6 +4617,19 @@ Object.assign(PL_CUT, {
   "c'est la fête|daniel beretta": 'laissez-vous faire', "l'air du vent|laura mayne": 'des torrents, sœur des rivières',
 });
 Object.assign(PL_PHRASE, { 'il en faut peu pour être heureux|jean stout': 'ça se fait sans astuce', "l'histoire de la vie|debbie davis": "recueillir l'héritage" });
+// Chanson française : passages choisis (30/12)
+Object.assign(PL_CUT, {
+  'non, je ne regrette rien|édith piaf': "tout ça m'est bien égal", "comme d'habitude|claude françois": 'à faire semblant',
+  "l'été indien|joe dassin": "lorsque l'amour sera mort", 'une belle histoire|michel fugain': 'penser aux lendemains?',
+  'siffler sur la colline|joe dassin': "elle n'est jamais venue", 'la groupie du pianiste|michel berger': 'pour un geste tendre',
+  "on va s'aimer|gilbert montagné": 'au cœur des banquises', 'il jouait du piano debout|france gall': "qu'il était patriote",
+});
+Object.assign(PL_PHRASE, {
+  'les champs-élysées|joe dassin': 'deux amoureux tout étourdis', 'la bohème|charles aznavour': 'contre un bon repas chaud',
+  'le lion est mort ce soir|pow wow': 'plus de rage, plus de carnage', 'mistral gagnant|renaud': "bousiller nos godasses et s'marrer",
+  'emmenez-moi|charles aznavour': 'serait moins pénible au soleil', 'pour un flirt|michel delpech': 'pour un seul baiser volé',
+  'belle-île-en-mer, marie-galante|laurent voulzy': "de solitude et d'isolement",
+});
 for (const [k, v] of Object.entries(PL_CUT)) PL_PHRASE[k] = v;
 const PL_SHIFT = { 'cartier santos|sdm': 11 };
 const hideCount = (n) => Math.max(3, Math.min(6, n >= 8 ? 5 + (n >= 11 ? 1 : 0) : n - 2));
