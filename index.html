@@ -4487,7 +4487,7 @@ async function lyricsOf(tr, cd) {
     best._lfTried = true;
     try { const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 6000); const r = await fetch('https://lrclib.net/api/get/' + best.id, { signal: ac.signal }); const j = await r.json(); clearTimeout(tm); best.lyricsfile = j.lyricsfile || ''; } catch (e) {}
   }
-  const lines = splitLines(raw, lfWords(best.lyricsfile || ''), best.duration);
+  const lines = splitLines(raw, lfWords(best.lyricsfile || ''), best.duration, PL_CUT[k]);
   if (lines.length < 6) return { err: 'paroles introuvables' };
   lines.sec = sec;
   return { lines, dur: best.duration, id: best.id };
@@ -4504,8 +4504,9 @@ function lfWords(lf) {
 // gimmicks / ad-libs : jamais affichés ni à trouver
 const GIMMICK = new Set('okay ok oké ouais ouai yeah yeh yea hey eh ah oh ouh han hein wow woah skrt skrrt brr binks gang yah ya yo wesh hmm mmh huh uh aha'.split(' '));
 // une ligne de paroles -> morceaux propres (coupés aux virgules si la ligne est longue)
-function splitLines(raw, LW, dur) {
+function splitLines(raw, LW, dur, cut) {
   const out = [];
+  const cutN = cut ? wordsOf(cut).map((w) => norm(bare(w))) : null;
   raw.forEach((l, i) => {
     const D = (raw[i + 1] ? raw[i + 1].t : Math.min(dur, l.t + 6)) - l.t;
     // jetons sans les parenthèses (ad-libs)
@@ -4534,7 +4535,10 @@ function splitLines(raw, LW, dur) {
     // morceaux
     let segs = [toks];
     const real = toks.filter((x) => x.n && !GIMMICK.has(x.n)).length;
-    if (real > 7) {
+    // fin de ligne choisie à la main (PL_CUT) : on coupe la ligne juste avant
+    const forced = cutN && toks.length > cutN.length && toks.slice(-cutN.length).map((x) => x.n).join(' ') === cutN.join(' ');
+    if (forced) segs = [toks.slice(0, -cutN.length), toks.slice(-cutN.length)];
+    else if (real > 7) {
       segs = []; let cur = [];
       toks.forEach((tk) => { cur.push(tk); if (/[,;:!?]$/.test(tk.w)) { segs.push(cur); cur = []; } });
       if (cur.length) segs.push(cur);
@@ -4543,7 +4547,7 @@ function splitLines(raw, LW, dur) {
     segs = segs.map(clean).filter((sg) => sg.length);
     // les petits bouts (1-2 mots) se collent au morceau d'à côté
     const merged = [];
-    segs.forEach((sg) => { if (merged.length && (sg.length < 3 || merged[merged.length - 1].length < 3)) merged[merged.length - 1] = merged[merged.length - 1].concat(sg); else merged.push(sg); });
+    segs.forEach((sg) => { if (!forced && merged.length && (sg.length < 3 || merged[merged.length - 1].length < 3)) merged[merged.length - 1] = merged[merged.length - 1].concat(sg); else merged.push(sg); });
     merged.forEach((sg, x) => out.push({ t: x === 0 ? l.t : sg[0].t, text: sg.map((tk) => tk.w).join(' ').replace(/[,;:]$/, ''), seg: merged.length > 1, ap: merged.length > 1 && x > 0 && !exact }));
   });
   return out.sort((a, b) => a.t - b.t);
@@ -4578,6 +4582,19 @@ const PL_PHRASE = { 'cœur de ice|naps ft. gazo': 'quattro', 'je réalise|sinik'
   'alors on danse|stromae': 'qui dit crédit dit créance', 'djadja|aya nakamura': 'tu cherches des problèmes',
   'tout oublier|angèle ft. roméo elvis': 'si je le veux, je l\'aurai', "(i've had) the time of my life|bill medley & jennifer warnes": 'and i owe it all to you' };
 // sons où le clip n'a pas la même intro que l'audio : décalage de départ connu (s)
+
+// fin de ligne à faire deviner, choisie à la main : le début de la ligne reste affiché (30/12)
+const PL_CUT = {
+  'mamma mia|abba': 'how can I resist you', 'les démons de minuit|images': 'à mettre dans mon cœur',
+  'la tribu de dana|manau': "l'herbe verte de la plaine", 'hey oh|tragédie': 'personne ne répond', 'happy|pharrell williams': 'is the truth',
+  'dance monkey|tones and i': 'make me wanna cry', 'pookie|aya nakamura': 'bébé tu vaux ça', 'apt.|rosé & bruno mars': 'but tonight go crazy',
+};
+Object.assign(PL_PHRASE, {
+  "je l'aime à mourir|francis cabrel": "et l'amour aussi", "pour que tu m'aimes encore|céline dion": 'dans les froids, dans les flammes',
+  'sapés comme jamais|maître gims': 'je vais te faire vivre un dream', 'on écrit sur les murs|kids united': 'mélangeons demain dans un refrain',
+  'balance ton quoi|angèle': 'le plus beau des poèmes',
+});
+for (const [k, v] of Object.entries(PL_CUT)) PL_PHRASE[k] = v;
 const PL_SHIFT = { 'cartier santos|sdm': 11 };
 const hideCount = (n) => Math.max(3, Math.min(6, n >= 8 ? 5 + (n >= 11 ? 1 : 0) : n - 2));
 // 1re phrase d'une nouvelle partie : ligne vide juste avant dans les paroles, ou vraie pause après la phrase précédente
