@@ -4527,6 +4527,8 @@ function splitLines(raw, LW, dur, cut) {
         const delta = l.t - LW[best].t; let j = best, okc = 0;
         toks.forEach((tk) => { let f = -1; for (let q = j; q < Math.min(LW.length, j + 4); q++) if (LW[q].w === tk.n) { f = q; break; } if (f >= 0) { tk.t = LW[f].t + delta; j = f + 1; okc++; } });
         exact = okc >= toks.length - 1;
+        // horaires de mots tassés au début de la ligne (fichier généré) : on ne s'y fie pas
+        if (exact && toks.length >= 4 && toks[toks.length - 1].t != null && toks[0].t != null && toks[toks.length - 1].t - toks[0].t < 0.35 * Math.min(D, l.text.length * 0.065 + 0.3)) exact = false;
       }
     }
     const span = Math.min(D, l.text.length * 0.065 + 0.3);
@@ -4608,7 +4610,7 @@ Object.assign(PL_PHRASE, {
 });
 // Disney : passages choisis (30/12)
 Object.assign(PL_CUT, {
-  'ce rêve bleu|karine costa et paolo domingo': 'est dans les cieux', 'hakuna matata|jean-philippe puymartin': 'peut plus vous sentir!',
+  'ce rêve bleu|karine costa et paolo domingo': 'dans les cieux', 'hakuna matata|jean-philippe puymartin': 'peut plus vous sentir!',
   'je suis ton meilleur ami|anthony kavanagh': 'un peu de baklava', 'le bleu lumière|cerise calixte': 'que tous ignorent',
   'ne parlons pas de bruno|sharon laloum': "c'est pas de chance pour toi", 'partir là-bas|claire guyot': 'voir le monde danser',
   'tout le monde veut devenir un cat|les aristochats': 'mal éclairée', 'je suis ton ami|charlelie couture': 'plus puissant aussi.',
