@@ -4759,9 +4759,11 @@ async function playLyric(tr, nextTr, num, total) {
   if (tr.po != null) sh = +tr.po;
   pShift = sh; pTrack = tr;
   // on affiche les phrases qui précèdent (3, jusqu'à 5 pour avoir ~8 s de musique) et la musique démarre sur la première affichée
-  let kd = Math.max(0, k - (SHORT ? 1 : 3)); while (kd > 0 && k - kd < 6 && L[k].t - L[kd].t < (SHORT ? 6.5 : 8)) kd--;
-  // pas de trou musical dans ce qu'on écoute : on ne remonte pas avant le début de la partie (nouvelles playlists)
-  if (!(PRESETS[PRESET] || {}).oldPick) for (let x = k - 1; x > kd; x--) if (isSecStart(L, x)) { kd = x; break; }
+  let kd = Math.max(0, k - (SHORT ? 1 : 3)); while (kd > 0 && k - kd < (SHORT ? 6 : 10) && L[k].t - L[kd].t < (SHORT ? 6.5 : 13)) kd--;
+  // vidéo : ~13 s de musique avant le trou (30/12 : +5 s), mais pas de long passage instrumental au milieu
+  if (!SHORT) { for (let x = k - 1; x > kd; x--) if (L[x].t - L[x - 1].t > 7) { kd = x; break; } }
+  // Short : pas de trou musical, on ne remonte pas avant le début de la partie (nouvelles playlists)
+  else if (!(PRESETS[PRESET] || {}).oldPick) for (let x = k - 1; x > kd; x--) if (isSecStart(L, x)) { kd = x; break; }
   // Short : on démarre toujours au début d'une phrase, environ 7 à 9 s avant le trou ;
   // musique avant + réponse ≈ 13 s par son, pour un Short de 55 à 60 s
   const lineEnd = (x) => (L[x + 1] ? Math.min(L[x + 1].t, L[x].t + 9) : L[x].t + 5);
@@ -4779,7 +4781,8 @@ async function playLyric(tr, nextTr, num, total) {
     const d = document.createElement('div'); d.className = 'prow'; d.textContent = L[x].text;
     $('#psList').appendChild(d); rowFit(d); rows[x] = d;
   }
-  const layout = (j) => { for (let x = kd; x < k; x++) { rows[x].classList.toggle('past', x < j); rows[x].classList.toggle('cur', x === j); } };
+  // 5 lignes affichées au plus : la liste défile avec la chanson
+  const layout = (j) => { const w0 = Math.max(kd, Math.min(j - 2, k - 5)); for (let x = kd; x < k; x++) { rows[x].classList.toggle('past', x < j); rows[x].classList.toggle('cur', x === j); rows[x].style.display = x >= w0 && x < w0 + 5 ? '' : 'none'; } };
   layout(-1);
   $('#psSlots').innerHTML = slotsHTML(hid);
   o.p.setVolume(0); o.p.unMute(); o.p.setPlaybackRate(1); o.p.seekTo(startT, true); o.state = -1; o.p.playVideo();
@@ -4821,14 +4824,14 @@ async function playLyric(tr, nextTr, num, total) {
   try { o.p.seekTo(Math.max(0, L[k].t + pShift - 0.15), true); o.p.playVideo(); } catch (e) {}
   $('#psDisc').classList.remove('stop'); $('#psEq').classList.remove('stop');
   { const sl = $$('#psSlots .pslot'), span = Math.min(3, Math.max(1, (lineEnd(k) - L[k].t) * 0.7)) * 1000; sl.forEach((x, i) => setTimeout(() => x.classList.add('show'), 150 + span * i / Math.max(1, sl.length))); }
-  let tEnd = SHORT ? L[k].t + Math.min(7, Math.max(4, 13.7 - (L[k].t - t0L))) : Math.max(L[k].t + 7.5, lineEnd(k) + 3.5);
+  let tEnd = SHORT ? L[k].t + Math.min(7, Math.max(4, 13.7 - (L[k].t - t0L))) : Math.max(L[k].t + 10.5, lineEnd(k) + 6.5); // vidéo : +3 s de musique après la réponse (30/12)
   if (SHORT && pDeadline) tEnd = Math.min(tEnd, now() + Math.max(2.5, (pDeadline - Date.now()) / 1000));
   const tFade = tEnd - (SHORT ? 1.5 : 2.5);
   let fading = false; const t1 = Date.now();
   for (;;) {
     guard();
     const ct = now();
-    if (ct >= tEnd || Date.now() - t1 > 12000) break;
+    if (ct >= tEnd || Date.now() - t1 > 16000) break;
     if (!fading && ct >= tFade) { fading = true; fadeOut(o, 2500); }
     await wait(80);
   }
