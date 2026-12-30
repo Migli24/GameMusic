@@ -3317,7 +3317,7 @@ async function lineTimes(tr, loose) {
   if (Math.abs(shift) > 2.5 && !loose) return { err: 'clip ≠ version album : marque à la main' };
   if (Math.abs(shift) > 40) return { err: 'clip trop différent de la version album : marque à la main' };
   const times = [], lines = [];
-  best.syncedLyrics.split('\n').forEach((l) => { const m = l.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/); if (m && m[3].trim()) { const t = +m[1] * 60 + +m[2]; times.push(t); lines.push({ t, n: norm(m[3]) }); } });
+  best.syncedLyrics.split(/\r?\n/).forEach((l) => { const m = l.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/); if (m && m[3].trim()) { const t = +m[1] * 60 + +m[2]; times.push(t); lines.push({ t, n: norm(m[3]) }); } });
   lines.sort((a, b) => a.t - b.t);
   return times.length ? { times: times.sort((a, b) => a - b), lines, shift: Math.abs(shift) > 2.5 ? shift : 0, name: best.trackName || best.name || '' } : { err: 'paroles introuvables' };
 }
@@ -4479,7 +4479,7 @@ async function lyricsOf(tr, cd) {
   const best = c[0], raw = [];
   // une ligne vide dans les paroles minutées = pause entre deux parties (couplet, refrain…)
   let brk = true; const sec = [];
-  best.syncedLyrics.split('\n').forEach((l) => { const m = l.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/); if (!m) return; if (!m[3].trim()) { brk = true; return; } const t = +m[1] * 60 + +m[2]; if (brk) sec.push(t); brk = false; raw.push({ t, text: m[3].trim() }); });
+  best.syncedLyrics.split(/\r?\n/).forEach((l) => { const m = l.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/); if (!m) return; if (!m[3].trim()) { brk = true; return; } const t = +m[1] * 60 + +m[2]; if (brk) sec.push(t); brk = false; raw.push({ t, text: m[3].trim() }); });
   raw.sort((a, b) => a.t - b.t);
   if (raw.length < 6) return { err: 'paroles introuvables' };
   // temps de chaque mot (si le site les a) pour couper au milieu d'une ligne
@@ -4562,6 +4562,14 @@ const PL_WIN = { 'jefe|ninho': [29, 77] };
 const PL_AFTER = { "l'odeur de l'essence|orelsan": 40 };
 // phrase imposée (un bout du texte), ex. Cœur de ice : le refrain de Gazo
 const PL_PHRASE = { 'cœur de ice|naps ft. gazo': 'quattro', 'je réalise|sinik': 'leur justice ralentit',
+  // Complète les paroles famille / Disney / chanson française (30/12)
+  'mamma mia|abba': 'how can i resist you', 'barbie girl|aqua': "it's fantastic", 'dance monkey|tones and i': 'i see the way you shine',
+  'les démons de minuit|images': 'au bout de la nuit', 'allumer le feu|johnny hallyday': 'les diables et les dieux',
+  'papaoutai|stromae': 'comment on fait des papas', 'dragostea din tei|o-zone': 'nu mă, nu mă iei',
+  'y.m.c.a.|village people': 'hang out with all the boys', 'je te donne|jean-jacques goldman': 'qui sont autant de chances',
+  'rolling in the deep|adele': 'we could have had it all', 'espresso|sabrina carpenter': "say you can't sleep",
+  'bad romance|lady gaga': 'i want your ugly', 'les champs-élysées|joe dassin': "tout ce que vous voulez",
+
   // phrases choisies à la main : les passages les plus connus (15/12)
   'love the way you lie|eminem ft. rihanna': "but when it's bad, it's awful", 'i will survive|gloria gaynor': "you're not welcome anymore",
   "livin' on a prayer|bon jovi": "we're half way there", 'wake me up before you go-go|wham!': 'take me dancing tonight',
