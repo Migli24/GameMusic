@@ -4606,6 +4606,15 @@ Object.assign(PL_PHRASE, {
   "wonderwall|oasis": "you're my wonderwall", 'toxic|britney spears': "i'm addicted to you", 'rolling in the deep|adele': 'remind me of us',
   "je vole|louane": "vous n'aurez plus d'enfant",
 });
+// Disney : passages choisis (30/12)
+Object.assign(PL_CUT, {
+  'ce rêve bleu|karine costa et paolo domingo': 'est dans les cieux', 'hakuna matata|jean-philippe puymartin': 'peut plus vous sentir!',
+  'je suis ton meilleur ami|anthony kavanagh': 'un peu de baklava', 'le bleu lumière|cerise calixte': 'que tous ignorent',
+  'ne parlons pas de bruno|sharon laloum': "c'est pas de chance pour toi", 'partir là-bas|claire guyot': 'voir le monde danser',
+  'tout le monde veut devenir un cat|les aristochats': 'mal éclairée', 'je suis ton ami|charlelie couture': 'plus puissant aussi.',
+  "c'est la fête|daniel beretta": 'laissez-vous faire', "l'air du vent|laura mayne": 'des torrents, sœur des rivières',
+});
+Object.assign(PL_PHRASE, { 'il en faut peu pour être heureux|jean stout': 'ça se fait sans astuce', "l'histoire de la vie|debbie davis": "recueillir l'héritage" });
 for (const [k, v] of Object.entries(PL_CUT)) PL_PHRASE[k] = v;
 const PL_SHIFT = { 'cartier santos|sdm': 11 };
 const hideCount = (n) => Math.max(3, Math.min(6, n >= 8 ? 5 + (n >= 11 ? 1 : 0) : n - 2));
